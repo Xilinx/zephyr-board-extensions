@@ -1,0 +1,1538 @@
+version 2.0
+marker 0x64 "AIE_METADATA"
+marker 0 "Xilinx ASCII NPI Deviceimage"
+marker 0x2 "versal_gen2_platform_wrapper"
+marker 0x3 "versalaiedge2"
+marker 0x4 "xc2ve3858-ssva2112-2MP-e-S"
+marker 0x5 "0"
+marker 0x65 "AIE_METADATA"
+marker 0x64 "AIE_INIT"
+begin
+  # 1.a.	Release PMC POR input to ME
+  # Set input port pmc_por_rst_b=1
+  # 1.b.	Wait for VCCINT_ME to be powered
+  # Poll until AIE2_PWR_SUPPLY_STATUS=1
+  # if poll(AIE2P_S_NPI_0.REG_PCSR_STATUS.ME_PWR_SUPPLY, 0x1, 0x100000):
+  mask_poll 0xf6d50008 0x8000 0x8000 0x100000
+  # if (AIE2P_S_NPI_0.REG_PCSR_CONTROL.ME_IPOR == 0):
+  begin
+    begin
+      mask_poll 0xf6d50004 0x1000000 0 0x1 0x1000003
+      # if AIE2P_S_NPI_0.REG_PCSR_CONTROL[3:2] == 0:
+      begin
+        begin
+          mask_poll 0xf6d50004 0xc 0 0x1 0x1000003
+          log_string "AIE Pre-config is already done."
+          break 0x5
+          break 0x2
+        end
+        # log_address(AIE2P_S_NPI_0.REG_PCSR_CONTROL.addr)
+        log_address 0xf6d50004
+        begin
+          log_string "AIE Invalid state"
+          # if poll(PM_HOUSECLEAN_DISABLE.REG1, 0, 1, 1):
+          mask_poll 0xf2014170 0 0x1 0x1
+        end
+      end
+      break 0x2
+    end
+    # if AIE2P_S_NPI_0.REG_PCSR_CONTROL[3:2] == 0b11:
+    begin
+      begin
+        mask_poll 0xf6d50004 0xc 0xc 0x1 0x1000003
+        begin "aie2_preconfig"
+          begin
+            proc 0xca
+              # ######## Security Lockdown Procedure #############
+              log_string "AIE security lockdown version 0.13"
+              # 1.c.	Unlock AIE NPI register
+              # Write AIE2_NPI.REG_PCSR_LOCK=0xF9E8D7C6
+              # AIE2P_S_NPI_0.REG_PCSR_LOCK = 0xF9E8D7C6
+              write 0xf6d5000c 0xf9e8d7c6
+              # 1.d.	Release ME_IPOR register to 0
+              # Write REG_PCSR_MASK.ME_IPOR=0x1
+              # Write REG_PCSR_CONTROL.ME_IPOR=0x0
+              # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.ME_IPOR.MASK, 0]
+              write 0xf6d50000 0x1000000
+              # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.ME_IPOR.MASK, 0]
+              write 0xf6d50004 0
+              # 2.a.	Set ME_TOP_ROW registers
+              # Write ME_TOP_ROW.ME_TOP_ROW
+              # Write ME_TOP_ROW.ROW_OFFSET
+              # shim tile => noc, pl, uc; memory tile => mem_tile; core tile => core, memory
+              # shim: 1; memory: 2; core: 4
+              # AIE2P_S_NPI_0.ME_TOP_ROW.ME_TOP_ROW = int(NUM_ROW-1)
+              mask_write 0xf6d50148 0x1f 0x6
+              # AIE2P_S_NPI_0.ME_TOP_ROW.ROW_OFFSET = 0
+              mask_write 0xf6d50148 0x3e0 0
+              # 3.a.	Release SYS_RST
+              # If sys_rst_n inputs are used:
+              # Set input port sys_rst_n=3'b111
+              # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.SYS_RST_MASK.MASK,\ AIE2P_S_NPI_0.REG_PCSR_CONTROL.SYS_RST_MASK.MASK]
+              write 0xf6d50000 0x38000
+              # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.SYS_RST_MASK.MASK,\ AIE2P_S_NPI_0.REG_PCSR_CONTROL.SYS_RST_MASK.MASK]
+              write 0xf6d50004 0x38000
+              # 3.b.	Release INITSTATE
+              # Write REG_PCSR_MASK.INITSTATE=0x1
+              # Write REG_PCSR_CONTROL.INITSTATE=0x0
+              # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.INITSTATE.MASK, 0]
+              write 0xf6d50000 0x40
+              # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.INITSTATE.MASK, 0]
+              write 0xf6d50004 0
+              # 3.d.	Release ME_ARRAY_RESET
+              # Write REG_PCSR_MASK.ME_ARRAY_RESET=0x1
+              # Write REG_PCSR_CONTROL.ME_ARRAY_RESET=0x0
+              # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.ME_ARRAY_RESET.MASK, 0]
+              write 0xf6d50000 0x4000000
+              # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.ME_ARRAY_RESET.MASK, 0]
+              write 0xf6d50004 0
+              # 4.a.	Open scan_clear gasket and half-array isolation, but keep isolating functional signals
+              # Write REG_PCSR_MASK.ODISABLE=0xF
+              # Write REG_PCSR_CONTROL.ODISABLE=0b1101
+              # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.ODISABLE.MASK,\ 0b1101<<AIE2P_S_NPI_0.REG_PCSR_MASK.ODISABLE.OFFSET]
+              write 0xf6d50000 0x3c
+              # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.ODISABLE.MASK,\ 0b1101<<AIE2P_S_NPI_0.REG_PCSR_MASK.ODISABLE.OFFSET]
+              write 0xf6d50004 0x34
+              # scan clear
+              # run_proc(AIE_SCAN_CLEAR_PROC_ID)
+              run_proc 0x1282
+              # 5.a.	Open ISO Gasket to allow all I/Os to pass, eg. ref_clk. Set ODISABLE[3:0] to 0x1100
+              # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.ODISABLE.MASK,\ 0b1100<<AIE2P_S_NPI_0.REG_PCSR_MASK.ODISABLE.OFFSET]
+              write 0xf6d50000 0x3c
+              # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.ODISABLE.MASK,\ 0b1100<<AIE2P_S_NPI_0.REG_PCSR_MASK.ODISABLE.OFFSET]
+              write 0xf6d50004 0x30
+              begin
+                # AIE clock setting
+                # "MPLL INIT"
+                # "Helper data. Values are to be looked up in a table from Data Sheet"
+                # mask_write(AIE2P_S_NPI_0.MPLL_CFG, 0xfe7fedef, 0x7e4b0cac)
+                mask_write 0xf6d50104 0xfe7fedef 0x7e4b0cac
+                # "UPDATE FB_DIV"
+                # "PLL Basic Control"
+                # mask_write(AIE2P_S_NPI_0.MPLL_CTRL, 0xf73ff00, 0x0017800)
+                mask_write 0xf6d50100 0xf73ff00 0x17800
+                # "BYPASS PLL"
+                # "PLL Basic Control"
+                # AIE2P_S_NPI_0.MPLL_CTRL.BYPASS = 1
+                mask_write 0xf6d50100 0x8 0x8
+                # "ASSERT RESET"
+                # "PLL Basic Control"
+                # AIE2P_S_NPI_0.MPLL_CTRL.RESET = 1
+                mask_write 0xf6d50100 0x1 0x1
+                # "CLEAR ERROR STATUS AFTER RESET"
+                # "PMC Error Status Register.
+                # If any of the bits in this register is 1, it could generate any of the following events:
+                # (1) ERROR_OUT pin assertion, (2) POR, (3) IRQ to PPU1 MB, (4) SRST.
+                # Writing a 1 to any bit will clear the request.
+                # The register is only reset by the External Power-on Reset and maintains its state
+                # through a System Reset or Internal Power-on Reset."
+                # PMC_GLOBAL.PMC_ERR1_STATUS = PMC_GLOBAL.PMC_ERR1_STATUS.ME_NCR.MASK
+                write 0xf1130000 0x20000
+                # "DEASSERT RESET"
+                # "PLL Basic Control"
+                # AIE2P_S_NPI_0.MPLL_CTRL.RESET = 0
+                mask_write 0xf6d50100 0x1 0
+                # "CHECK PLL STATUS"
+                # "Tells the status of the PLLs.
+                # Note: All Status Registers have no predefined Reset value.
+                # The value shown in reset is a typical value that will be read after reset.
+                # The actual value read can differ from this."
+                # if poll(AIE2P_S_NPI_0.ME_PLL_STATUS.MPLL_LOCK, 0x1, 0x1000):
+                mask_poll 0xf6d5010c 0x1 0x1 0x1000
+                # "REMOVE PLL BY PASS"
+                # "PLL Basic Control"
+                # AIE2P_S_NPI_0.MPLL_CTRL.BYPASS = 0
+                mask_write 0xf6d50100 0x8 0
+                # "ME CLOCK CONTROL REGISTER"
+                # "This register controls ME clock"
+                # mask_write(AIE2P_S_NPI_0.ME_CORE_REF_CTRL, 0x203ff00, 0x2000200)
+                mask_write 0xf6d50138 0x203ff00 0x2000200
+                # "This clock is unused in ME"
+                # mask_write(AIE2P_S_NPI_0.ME_DBG_REF_CTRL, 0x203ff00, 0x2001300)
+                mask_write 0xf6d50140 0x203ff00 0x2001300
+                # "This clock is unused in ME"
+                # mask_write(AIE2P_S_NPI_0.ME_LSBUS_REF_CTRL, 0x203ff00, 0x2001400)
+                mask_write 0xf6d5013c 0x203ff00 0x2001400
+              end
+              # Pre Mbist
+              # run_proc(AIE_PRE_MEM_CLEAR_PROC_ID)
+              run_proc 0x1283
+              # MBIST
+              # run_proc(AIE_MEM_CLEAR_PROC_ID)
+              run_proc 0x1284
+              # end()
+            end
+          end
+          # ######## Boot Up Procedure #######################
+          # pm_init_node(POWER_ME2, 0)
+          pm_init_node 0x421c028 0
+          log_string "AIE2ps T50 house cleaning sequence version 0.42"
+          # 1.c.	Unlock AIE NPI register
+          # Write AIE2_NPI.REG_PCSR_LOCK=0xF9E8D7C6
+          # AIE2P_S_NPI_0.REG_PCSR_LOCK = 0xF9E8D7C6
+          write 0xf6d5000c 0xf9e8d7c6
+          # 1.d.	Release ME_IPOR register to 0
+          # Write REG_PCSR_MASK.ME_IPOR=0x1
+          # Write REG_PCSR_CONTROL.ME_IPOR=0x0
+          # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.ME_IPOR.MASK, 0]
+          write 0xf6d50000 0x1000000
+          # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.ME_IPOR.MASK, 0]
+          write 0xf6d50004 0
+          begin "aie_efuse_secure_transfer"
+            # 1.e.	Trigger efuse packet transfer by writing to external SYSMON register.
+            # Check for efuse packet transfer completion by reading external SYSMON register.
+            # Efuse packet [30:23] assigned for AIE2PS
+            # Efuse packet [26:23] used for performance throttling
+            # if PM_HOUSECLEAN_DISABLE.REG1.AIE_LBIST == 1:
+            begin
+              begin
+                mask_poll 0xf2014170 0x80000 0x80000 0x1 0x1000003
+                # if PM_HOUSECLEAN_DISABLE.REG1.AIE_LBIST == 1:
+                begin
+                  mask_poll 0xf2014170 0x80000 0x80000 0x1 0x1000003
+                  log_string "Skip efuse secure transfer"
+                  break 0x4
+                end
+                break 0x2
+              end
+            end
+            # run_proc(NPD_SSC_TRANSFER_PROC_ID)
+            run_proc 0x1088
+            log_string "AIE efuse transfer done"
+          end
+          # 2.a.	Set ME_TOP_ROW registers
+          # Write ME_TOP_ROW.ME_TOP_ROW
+          # Write ME_TOP_ROW.ROW_OFFSET
+          # shim tile => noc, pl, uc; memory tile => mem_tile; core tile => core, memory
+          # shim: 1; memory: 2; core: 4
+          # AIE2P_S_NPI_0.ME_TOP_ROW.ME_TOP_ROW = int(NUM_ROW-1)
+          mask_write 0xf6d50148 0x1f 0x6
+          # AIE2P_S_NPI_0.ME_TOP_ROW.ROW_OFFSET = 0
+          mask_write 0xf6d50148 0x3e0 0
+          # 3.a.	Release SYS_RST
+          # If sys_rst_n inputs are used:
+          # Set input port sys_rst_n=3'b111
+          # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.SYS_RST_MASK.MASK,\ AIE2P_S_NPI_0.REG_PCSR_CONTROL.SYS_RST_MASK.MASK]
+          write 0xf6d50000 0x38000
+          # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.SYS_RST_MASK.MASK,\ AIE2P_S_NPI_0.REG_PCSR_CONTROL.SYS_RST_MASK.MASK]
+          write 0xf6d50004 0x38000
+          # 3.b.	Release INITSTATE
+          # Write REG_PCSR_MASK.INITSTATE=0x1
+          # Write REG_PCSR_CONTROL.INITSTATE=0x0
+          # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.INITSTATE.MASK, 0]
+          write 0xf6d50000 0x40
+          # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.INITSTATE.MASK, 0]
+          write 0xf6d50004 0
+          begin "aie_check_efuse_secure_transfer"
+            # if PM_HOUSECLEAN_DISABLE.REG1.AIE_LBIST == 1:
+            begin
+              begin
+                mask_poll 0xf2014170 0x80000 0x80000 0x1 0x1000003
+                # if PM_HOUSECLEAN_DISABLE.REG1.AIE_LBIST == 1:
+                begin
+                  mask_poll 0xf2014170 0x80000 0x80000 0x1 0x1000003
+                  log_string "Skip check efuse secure transfer"
+                  break 0x4
+                end
+                break 0x2
+              end
+            end
+            # 3.c.	Read ME_ISR[3:1] == 0x110 to check efuse programming status
+            # [efuse_done, efuse_valid, efuse_error] == [1, 1, 0]
+            # (Optional) Write ME_ISR[3:1] = 0x111 to clear the efuse status
+            # if poll(AIE2P_S_NPI_0.ME_ISR[3:1], 0b110, 1):
+            mask_poll 0xf6d50030 0xe 0xc 0x1
+          end
+          # AIE2P_S_NPI_0.ME_ISR = 0b1110
+          write 0xf6d50030 0xe
+          # 3.d.	Release ME_ARRAY_RESET
+          # Write REG_PCSR_MASK.ME_ARRAY_RESET=0x1
+          # Write REG_PCSR_CONTROL.ME_ARRAY_RESET=0x0
+          # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.ME_ARRAY_RESET.MASK, 0]
+          write 0xf6d50000 0x4000000
+          # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.ME_ARRAY_RESET.MASK, 0]
+          write 0xf6d50004 0
+          # 4.a.	Open scan_clear gasket and half-array isolation, but keep isolating functional signals
+          # Write REG_PCSR_MASK.ODISABLE=0xF
+          # Write REG_PCSR_CONTROL.ODISABLE=0b1101
+          # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.ODISABLE.MASK,\ 0b1101<<AIE2P_S_NPI_0.REG_PCSR_MASK.ODISABLE.OFFSET]
+          write 0xf6d50000 0x3c
+          # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.ODISABLE.MASK,\ 0b1101<<AIE2P_S_NPI_0.REG_PCSR_MASK.ODISABLE.OFFSET]
+          write 0xf6d50004 0x34
+          begin
+            proc 0x1282
+              # 4.b.	Disable low power scan clear (optional)
+              # Enable: lower power but less performance (longer boot time)
+              # Disable: the opposite
+              # Write REG_PCSR_MASK.SCAN_CLEAR_LOWPOW_EN=0x1
+              # Write REG_PCSR_CONTROL.SCAN_CLEAR_LOWPOW_EN=0x0
+              # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.SCAN_CLEAR_LOWPOW_EN.MASK, 0]
+              write 0xf6d50000 0x2000000
+              # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.SCAN_CLEAR_LOWPOW_EN.MASK, 0]
+              write 0xf6d50004 0
+              # 4.c.	Assert Scan Clear trigger
+              # Write REG_PCSR_MASK.SCAN_CLEAR_TRIGGER=0x1
+              # Write REG_PCSR_CONTROL.SCAN_CLEAR_TRIGGER=0x1
+              # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.SCAN_CLEAR_TRIGGER.MASK,\ AIE2P_S_NPI_0.REG_PCSR_CONTROL.SCAN_CLEAR_TRIGGER.MASK]
+              write 0xf6d50000 0x800
+              # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.SCAN_CLEAR_TRIGGER.MASK,\ AIE2P_S_NPI_0.REG_PCSR_CONTROL.SCAN_CLEAR_TRIGGER.MASK]
+              write 0xf6d50004 0x800
+              # 4.d.	Wait for Scan Clear to be done
+              # Poll for REG_PCSR_STATUS.SCAN_CLEAR_PASS = 1 and
+              # REG_PCSR_STATUS.SCAN_CLEAR_DONE= 1
+              # if poll([AIE2P_S_NPI_0.REG_PCSR_STATUS.SCAN_CLEAR_DONE, AIE2P_S_NPI_0.REG_PCSR_STATUS.SCAN_CLEAR_PASS], [1, 1], LARGE_TIMEOUT):
+              mask_poll 0xf6d50008 0x6 0x6 0x100000
+              # 4.e.	Deassert Scan Clear trigger
+              # Write REG_PCSR_CONTROL.SCAN_CLEAR_TRIGGER=0x0
+              # AIE2P_S_NPI_0.REG_PCSR_MASK.SCAN_CLEAR_TRIGGER = [AIE2P_S_NPI_0.REG_PCSR_MASK.SCAN_CLEAR_TRIGGER.MASK, 0]
+              write 0xf6d50000 0x800
+              # AIE2P_S_NPI_0.REG_PCSR_MASK.SCAN_CLEAR_TRIGGER = [AIE2P_S_NPI_0.REG_PCSR_MASK.SCAN_CLEAR_TRIGGER.MASK, 0]
+              write 0xf6d50004 0
+              # 4.f.	Assert ME_ARRAY_RESET (duration: num_columns + num_rows + 16 cycles)
+              # Write REG_PCSR_CONTROL.ME_ARRAY_RESET = 0x1
+              # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.ME_ARRAY_RESET.MASK,\ AIE2P_S_NPI_0.REG_PCSR_CONTROL.ME_ARRAY_RESET.MASK]
+              write 0xf6d50000 0x4000000
+              # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.ME_ARRAY_RESET.MASK,\ AIE2P_S_NPI_0.REG_PCSR_CONTROL.ME_ARRAY_RESET.MASK]
+              write 0xf6d50004 0x4000000
+              # For T50, there is (4 Tile rows + 2 Mem rows) x 36 columns,
+              # so it comes to 58 cycles as the upper bound if all are active.
+              # T20 is smaller, (4 Tile rows + 1 Mem row) x 24 columns, for it comes to 45 cycles.
+              # cycle is the order of ns
+              # wait_us(1)
+              delay 1
+              # 4.g.	Release ME_ARRAY_RESET
+              # Write REG_PCSR_CONTROL.ME_ARRAY_RESET = 0x0
+              # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.ME_ARRAY_RESET.MASK, 0]
+              write 0xf6d50000 0x4000000
+              # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.ME_ARRAY_RESET.MASK, 0]
+              write 0xf6d50004 0
+              # end()
+            end
+          end
+          begin "aie_scanclear"
+            # if PM_HOUSECLEAN_DISABLE.REG1.AIE_SCAN_CLEAR == 1:
+            begin
+              begin
+                mask_poll 0xf2014170 0x10000 0x10000 0x1 0x1000003
+                # if PM_HOUSECLEAN_DISABLE.REG1.AIE_SCAN_CLEAR == 1:
+                begin
+                  mask_poll 0xf2014170 0x10000 0x10000 0x1 0x1000003
+                  log_string "Skipping AIE SCAN CLEAR"
+                  break 0x4
+                end
+                break 0x2
+              end
+            end
+            # run_proc(AIE_SCAN_CLEAR_PROC_ID)
+            run_proc 0x1282
+            log_string "AIE scan clear pass"
+          end
+          # 5.a.	Open ISO Gasket to allow all I/Os to pass, eg. ref_clk. Set ODISABLE[3:0] to 0x1100
+          # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.ODISABLE.MASK,\ 0b1100<<AIE2P_S_NPI_0.REG_PCSR_MASK.ODISABLE.OFFSET]
+          write 0xf6d50000 0x3c
+          # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.ODISABLE.MASK,\ 0b1100<<AIE2P_S_NPI_0.REG_PCSR_MASK.ODISABLE.OFFSET]
+          write 0xf6d50004 0x30
+          marker 0x65 "AIE_INIT"
+          marker 0x64 "AIE_PRE"
+          marker 0x65 "AIE_PRE"
+          marker 0x64 "AIE_DATA"
+          marker 0 "UNLOCK REG_PCSR_LOCK"
+          marker 0 "NPI Lock Register"
+          write 0xf6d5000c 0xf9e8d7c6
+          marker 0 "MPLL INIT"
+          marker 0 "Helper data. Values are to be looked up in a table from Data Sheet"
+          mask_write 0xf6d50104 0xfe7fedef 0x7e578c6c
+          marker 0 "UPDATE FB_DIV"
+          marker 0 "PLL Basic Control"
+          mask_write 0xf6d50100 0x73ff00 0x14b00
+          marker 0 "BYPASS PLL"
+          marker 0 "PLL Basic Control"
+          mask_write 0xf6d50100 0x8 0x8
+          marker 0 "ASSERT RESET"
+          marker 0 "PLL Basic Control"
+          mask_write 0xf6d50100 0x1 0x1
+          marker 0 "CLEAR ERROR STATUS AFTER RESET"
+          marker 0 "PMC Error Status Register. If any of the bits in this register is 1, it could generate any of the following events: (1) ERROR_OUT pin assertion, (2) POR, (3) IRQ to PPU1 MB, (4) SRST. Writing a 1 to any bit will clear the request. The register is only reset by the External Power-on Reset and maintains its state through a System Reset or Internal Power-on Reset."
+          write 0xf1130000 0x20000
+          marker 0 "DEASSERT RESET"
+          marker 0 "PLL Basic Control"
+          mask_write 0xf6d50100 0x1 0
+          marker 0 "CHECK PLL STATUS"
+          marker 0 "Tells the status of the PLLs. Note: All Status Registers have no predefined Reset value. The value shown in reset is a typical value that will be read after reset. The actual value read can differ from this."
+          mask_poll 0xf6d5010c 0x1 0x1 0x1000
+          marker 0 "REMOVE PLL BY PASS"
+          marker 0 "PLL Basic Control"
+          mask_write 0xf6d50100 0x8 0
+          marker 0 "ME CLOCK CONTROL REGISTER"
+          marker 0 "This register controls ME clock"
+          mask_write 0xf6d50138 0x203ff00 0x2000100
+          marker 0 "This clock is unused in ME"
+          mask_write 0xf6d50140 0x203ff00 0x2001300
+          marker 0 "This clock is unused in ME"
+          mask_write 0xf6d5013c 0x203ff00 0x2001400
+          marker 0x65 "AIE_DATA"
+          marker 0x64 "AIE_POST"
+          marker 0x65 "AIE_POST"
+          marker 0x64 "AIE_BISR"
+          # Unlock AIE NPI register
+          # Write AIE2_NPI.REG_PCSR_LOCK=0xF9E8D7C6
+          # AIE2P_S_NPI_0.REG_PCSR_LOCK = 0xF9E8D7C6
+          write 0xf6d5000c 0xf9e8d7c6
+          begin
+            proc 0x1283
+              # 6.a.	Configure Secure Bit
+              # Write ME_SECURE_REG.ME_SECURE=0x0 (if non-secure access desired)
+              # CR-1236439
+              # We prefer non-secure access since for non privileged register access, APU does not need to go through PLM.
+              # AIE2P_S_NPI_0.ME_SECURE_REG = 0
+              write 0xf6d50208 0
+              # 6.b.	Configure RAM_EMA bits
+              # If EMA bits are used for RAM macros: Write to RAM_EMA_CTRL registers
+              # Default values should be okay
+              # 7.a.	Open aperature
+              # Write ME_PROT_REG_CTRL.PROTECTED_REG_EN=1
+              # If smaller aperture desired, e.g. in case of partial/partition-based reset,
+              # write to WE_COL_ID_FIRST and WE_COL_ID_LAST to open only the desired partition(s)
+              # AIE2P_S_NPI_0.ME_PROT_REG_CTRL = int(NUM_COLUMN-1)<<AIE2P_S_NPI_0.ME_PROT_REG_CTRL.WE_COL_ID_LAST.OFFSET|\ 0<<AIE2P_S_NPI_0.ME_PROT_REG_CTRL.WE_COL_ID_FIRST.OFFSET|\ AIE2P_S_NPI_0.ME_PROT_REG_CTRL.PROTECTED_REG_EN.MASK
+              write 0xf6d50200 0x2301
+              # AIE2P_S_NPI_0.ME_PROT_REG_CTRL = int(NUM_COLUMN-1)<<AIE2P_S_NPI_0.ME_PROT_REG_CTRL.WE_COL_ID_LAST.OFFSET|\ 0<<AIE2P_S_NPI_0.ME_PROT_REG_CTRL.WE_COL_ID_FIRST.OFFSET|\ AIE2P_S_NPI_0.ME_PROT_REG_CTRL.PROTECTED_REG_EN.MASK
+              write 0xf6d50200 0x2301
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2003a07ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2002a07ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2002e07ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2003207ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2003607ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2003807ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2003007ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2002807ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2002c07ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2003407ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2004207ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2003e07ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2004607ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2001607ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2001e07ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2002207ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2001a07ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2002407ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2000607ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2000e07ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2000207ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2004007ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2003c07ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2004407ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2000a07ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2001207ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2001c07ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2002007ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2001407ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2001807ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2002607ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2000407ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2000c07ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2000007ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2000807ff20 0x1
+              # sm.Column_Clock_Control = aie2ps_pl_module_0_0.Column_Clock_Control.Clock_Buffer_Enable.MASK
+              write 0x2001007ff20 0x1
+              # log_address(aie2ps_pl_module_30_0.Column_Clock_Control.addr)
+              log_address 0x2003c07ff20
+              # log_address(aie2ps_pl_module_31_0.Column_Clock_Control.addr)
+              log_address 0x2003e07ff20
+              # log_address(aie2ps_pl_module_32_0.Column_Clock_Control.addr)
+              log_address 0x2004007ff20
+              # log_address(aie2ps_pl_module_33_0.Column_Clock_Control.addr)
+              log_address 0x2004207ff20
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2003a07ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2002a07ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2002e07ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2003207ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2003607ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2003807ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2003007ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2002807ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2002c07ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2003407ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2004207ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2003e07ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2004607ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2001607ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2001e07ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2002207ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2001a07ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2002407ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2000607ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2000e07ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2000207ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2004007ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2003c07ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2004407ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2000a07ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2001207ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2001c07ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2002007ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2001407ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2001807ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2002607ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2000407ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2000c07ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2000007ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2000807ff28 0x1
+              # sm.Column_Reset_Control = aie2ps_pl_module_0_0.Column_Reset_Control.Reset.MASK
+              write 0x2001007ff28 0x1
+              # cycle is the order of ns
+              # wait_us(1)
+              delay 1
+              # sm.Column_Reset_Control = 0
+              write 0x2003a07ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2002a07ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2002e07ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2003207ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2003607ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2003807ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2003007ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2002807ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2002c07ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2003407ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2004207ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2003e07ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2004607ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2001607ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2001e07ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2002207ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2001a07ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2002407ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2000607ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2000e07ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2000207ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2004007ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2003c07ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2004407ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2000a07ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2001207ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2001c07ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2002007ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2001407ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2001807ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2002607ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2000407ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2000c07ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2000007ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2000807ff28 0
+              # sm.Column_Reset_Control = 0
+              write 0x2001007ff28 0
+              # end()
+            end
+          end
+          begin "aie_pre_mbist"
+            # run_proc(AIE_PRE_MEM_CLEAR_PROC_ID)
+            run_proc 0x1283
+          end
+          begin "aie_bisr"
+            # if PM_HOUSECLEAN_DISABLE.REG1.AIE_BISR == 1:
+            begin
+              begin
+                mask_poll 0xf2014170 0x20000 0x20000 0x1 0x1000003
+                # if PM_HOUSECLEAN_DISABLE.REG1.AIE_BISR == 1:
+                begin
+                  mask_poll 0xf2014170 0x20000 0x20000 0x1 0x1000003
+                  log_string "Skipping AIE BISR"
+                  break 0x4
+                end
+                break 0x2
+              end
+            end
+          end
+          begin
+            proc 0x1284
+              # 10.a.	Enable fast mem clear (optional, higher power)
+              # Enable: higher performance and higher power (less boot time)
+              # Disable: opposite
+              # Write REG_PCSR_MASK.MEM_CLEAR_EN_ALL=0x1
+              # Write REG_PCSR_CONTROL.MEM_CLEAR_EN_ALL=0x1
+              # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.MEM_CLEAR_EN_ALL.MASK,\ AIE2P_S_NPI_0.REG_PCSR_CONTROL.MEM_CLEAR_EN_ALL.MASK]
+              write 0xf6d50000 0x800000
+              # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.MEM_CLEAR_EN_ALL.MASK,\ AIE2P_S_NPI_0.REG_PCSR_CONTROL.MEM_CLEAR_EN_ALL.MASK]
+              write 0xf6d50004 0x800000
+              # 10.b.	Trigger MEM Clear
+              # Write REG_PCSR_MASK.MEM_CLEAR_TRIGGER=0x1
+              # Write REG_PCSR_CONTROL.MEM_CLEAR_TRIGGER=0x1
+              # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.MEM_CLEAR_TRIGGER.MASK,\ AIE2P_S_NPI_0.REG_PCSR_CONTROL.MEM_CLEAR_TRIGGER.MASK]
+              write 0xf6d50000 0x40000
+              # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.MEM_CLEAR_TRIGGER.MASK,\ AIE2P_S_NPI_0.REG_PCSR_CONTROL.MEM_CLEAR_TRIGGER.MASK]
+              write 0xf6d50004 0x40000
+              # 10.c.	Wait for MEM Clear to be done
+              # Poll for REG_PCSR_STATUS.MEM_CLEAR_PASS = 1 and
+              # REG_PCSR_STATUS.MEM_CLEAR_DONE = 1
+              # if poll([AIE2P_S_NPI_0.REG_PCSR_STATUS.MEM_CLEAR_DONE, AIE2P_S_NPI_0.REG_PCSR_STATUS.MEM_CLEAR_PASS], [1, 1], LARGE_TIMEOUT):
+              mask_poll 0xf6d50008 0xc0 0xc0 0x100000
+              # 10.d.	Release Mem Clear
+              # Write REG_PCSR_CONTROL.MEM_CLEAR_TRIGGER=0x0
+              # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.MEM_CLEAR_TRIGGER.MASK, 0]
+              write 0xf6d50000 0x40000
+              # AIE2P_S_NPI_0.REG_PCSR_MASK = [AIE2P_S_NPI_0.REG_PCSR_MASK.MEM_CLEAR_TRIGGER.MASK, 0]
+              write 0xf6d50004 0
+              # end()
+            end
+          end
+          begin "aie_mbist"
+            # if PM_HOUSECLEAN_DISABLE.REG1.AIE_MBIST == 1:
+            begin
+              begin
+                mask_poll 0xf2014170 0x40000 0x40000 0x1 0x1000003
+                # if PM_HOUSECLEAN_DISABLE.REG1.AIE_MBIST == 1:
+                begin
+                  mask_poll 0xf2014170 0x40000 0x40000 0x1 0x1000003
+                  log_string "Skipping AIE MBIST"
+                  break 0x4
+                end
+                break 0x2
+              end
+            end
+            # run_proc(AIE_MEM_CLEAR_PROC_ID)
+            run_proc 0x1284
+            log_string "AIE MBIST pass"
+          end
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20044636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20044536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20044436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20044336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20040436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20040336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20040636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20040536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2001c636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2001e336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20008636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20008536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20008436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20008336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20004436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20004336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20004636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20004536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20026536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20026636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20000636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20000536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20000436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20000336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20016336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20016436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20016636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2001a536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2001a636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2001a336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2001a436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20012536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20012636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20012336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20012436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20042336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20042436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20042536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20042636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2003e536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2003e636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2003e336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2003e436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2000e336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2000e436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2000e536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2000e636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20046536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20046636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20046336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20046436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2000c336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2000c636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20022636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2000a536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2000a636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2000a336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2000a436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20006336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20006436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20006536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20006636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20016536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20002536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20002636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20002336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20002436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20010636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20010536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20010436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20010336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2000c436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2000c536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2001e436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2001e536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2001e636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20028336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20028536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20028636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2001c436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2002c536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2002c636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2002c336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2002c436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20028436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20022536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20030336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20030436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20030536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20030636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20022336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20034536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20034636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20034336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20022436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20026336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20026436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20038336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20038436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20038536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20038636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20014436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2002e636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2002e536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2002e436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2002e336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2002a436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2002a336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20032436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20032336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20032636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20032536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20036636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20036536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20036436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20036336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2003a436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2003a336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2003a636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2003a536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2002a636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2002a536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20034436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20020636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20020536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20020436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20020336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2001c336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2001c536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20014336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20014636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20014536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20018636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20018536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20018436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20018336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20024436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20024336070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20024636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20024536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2003c636070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2003c536070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2003c436070 0x1
+          # sm.Memory_Control = aie2ps_core_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2003c336070 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20030616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20030316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20030416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20034316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20034416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20034516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20034616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20028516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20028616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20028316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20028416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2002c316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2002c416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2002c516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2002c616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20006516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20006616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2003a616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2003a516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2003a416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2001a516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20022316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2000c616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2000c516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20018616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20018516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20026516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20026616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20026316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20026416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20016516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20016616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20016316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20016416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2001a316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2001a416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2001a616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2001e516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2001e616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2001e316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2001e416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20022416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20022516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20030516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20042516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20042616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20042316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20042416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2003e316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2003e416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2003e516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2003e616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2001c316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2002e516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20024616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20024516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20000416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20000316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20000616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20000516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20008416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20008316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20004616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20004516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20004416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20004316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2001c616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2001c516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2001c416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20014616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20014516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20014416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20014316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20010416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20010316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20010616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20010516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20018416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20018316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2000c416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2000c316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20020416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20020316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20020616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20020516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2003c416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2003c316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2003c616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2003c516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20024416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20024316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2002e316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2003a316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20002316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20002416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20002516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20002616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2000a316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2000a416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2000a516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2000a616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20046316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20046416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20006316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20006416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2000e516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2000e616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2000e316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2000e416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20012316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20012416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20012516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20012616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20022616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2002a616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2002a516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2002a416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2002a316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20032616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20032516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20032416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20032316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20036416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20036316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20036616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20036516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2002e416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x2002e616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20046516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20044416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20044316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20044616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20044516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20038516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20038616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20038316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20038416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20046616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20040616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20008616010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20040516010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20040416010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20040316010 0x1
+          # sm.Memory_Control = aie2ps_memory_module_0_0.Memory_Control.Memory_Zeroisation.MASK
+          write 0x20008516010 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20010196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20010296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20038296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20038196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x2002e196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x2002e296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20002296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20002196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x2000e296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x2000e196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20006296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20006196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x2002a196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x2002a296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20024196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20024296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x2000a296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20036196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20036296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20032196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x2003a196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x2003a296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x2002c296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x2002c196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20028296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20028196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20034296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20034196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20008196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20000296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20020296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x2001c196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x2001c296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20018196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20018296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20014196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20014296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20020196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x2003c196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x2003c296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20040196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20040296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20026296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20026196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20046296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20046196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x2003e296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x2003e196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x2001a296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x2001a196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20022296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20022196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x2001e296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x2001e196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20016296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20016196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20042296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20044196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20044296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x2000a196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20042196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20012296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20012196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20008296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x2000c196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x2000c296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20004196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20004296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20000196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20030296048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20030196048 0x1 0x1
+          # sm.Memory_Control.Memory_Zeroisation = 1
+          mask_write 0x20032296048 0x1 0x1
+          # Poll until MEMORY_CONTROL.Memory_Zeroisation=0x0
+          # only poll the last one
+          # if poll(aie2ps_core_module_30_0.Memory_Control.Memory_Zeroisation, 0, 0x100000):
+          mask_poll 0x2003c336070 0x1 0 0x100000
+          # if poll(aie2ps_memory_module_4_2.Memory_Control.Memory_Zeroisation, 0, 0x100000):
+          mask_poll 0x20008516010 0x1 0 0x100000
+          # if poll(aie2ps_mem_tile_module_25_1.Memory_Control.Memory_Zeroisation, 0, 0x100000):
+          mask_poll 0x20032296048 0x1 0 0x100000
+          # sm.Column_Clock_Control = 0
+          write 0x2003a07ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2002a07ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2002e07ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2003207ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2003607ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2003807ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2003007ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2002807ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2002c07ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2003407ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2004207ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2003e07ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2004607ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2001607ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2001e07ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2002207ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2001a07ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2002407ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2000607ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2000e07ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2000207ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2004007ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2003c07ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2004407ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2000a07ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2001207ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2001c07ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2002007ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2001407ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2001807ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2002607ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2000407ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2000c07ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2000007ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2000807ff20 0
+          # sm.Column_Clock_Control = 0
+          write 0x2001007ff20 0
+          # 13.a.	Close aperture
+          # Write ME_PROT_REG_CTRL.PROTECTED_REG_EN=0x0
+          # AIE2P_S_NPI_0.ME_PROT_REG_CTRL.PROTECTED_REG_EN = 0
+          mask_write 0xf6d50200 0x1 0
+          # AIE2P_S_NPI_0.ME_PROT_REG_CTRL.PROTECTED_REG_EN = 0
+          mask_write 0xf6d50200 0x1 0
+          # Add
+          # AIE2P_S_NPI_0.REG_PCSR_MASK = 0
+          write 0xf6d50000 0
+          # AIE2P_S_NPI_0.REG_PCSR_MASK = 0
+          write 0xf6d50000 0
+          # 13.b.	Lock NPI
+          # Write AIE2_NPI_REG_PCSR_LOCK=0x0
+          # AIE2P_S_NPI_0.REG_PCSR_LOCK = 0x0
+          write 0xf6d5000c 0
+          # AIE2P_S_NPI_0.REG_PCSR_LOCK = 0x0
+          write 0xf6d5000c 0
+          marker 0x65 "AIE_BISR"
+          marker 0x64 "AIE_EM"
+          marker 0x65 "AIE_EM"
+          marker 0x64 "AIE_FINISH"
+          # pm_init_node(POWER_ME2, 1)
+          pm_init_node 0x421c028 0x1
+          log_string "Done AIE power up"
+        end
+        break 0x4
+        break 0x2
+      end
+      # log_address(AIE2P_S_NPI_0.REG_PCSR_CONTROL.addr)
+      log_address 0xf6d50004
+      begin
+        log_string "AIE Invalid state"
+        # if poll(PM_HOUSECLEAN_DISABLE.REG1, 0, 1, 1):
+        mask_poll 0xf2014170 0 0x1 0x1
+      end
+    end
+  end
+end
+marker 0x65 "AIE_FINISH"
+# End of AIE CDO
