@@ -1,0 +1,16 @@
+identifier: versal2_rpu_vek385
+name: AMD Development board for Versal Gen 2 RPU
+arch: arm
+simulation: qemu
+toolchain:
+  - zephyr
+supported:
+  - scsi
+  - ufs
+  - sdhc
+  - watchdog
+testing:
+  ignore_tags:
+    - net
+    - bluetooth
+vendor: amd

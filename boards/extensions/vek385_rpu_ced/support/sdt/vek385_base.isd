@@ -1,0 +1,13 @@
+{
+  "spec_file_version": 4,
+  "info": {
+    "device_name": "2ve3858",
+    "format": "deep"
+  },
+  "flags": {},
+  "modules": {},
+  "design": {
+    "name": "versal_gen2_platform_wrapper_1",
+    "base_protection": {}
+  }
+}
