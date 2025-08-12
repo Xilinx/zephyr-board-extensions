@@ -52,7 +52,7 @@ If you have a custom Vivado design, you can use these overlays with the Lopper f
    export BOARD_ROOT=$(pwd)/boards_repo
    ```
 
-3. Build a Zephyr application for a supported board (example: `versalnet_rpu0`):
+3. Build a Zephyr application for a supported board (example: `versal2_apu_ced`):
 
    ```bash
    west build -b versal2_apu_ced <path-to-zephyr-sample>
