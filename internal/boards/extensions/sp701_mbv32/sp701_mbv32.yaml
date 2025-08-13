@@ -1,0 +1,34 @@
+#
+# Copyright (c) 2025 Advanced Micro Devices, Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+
+identifier: sp701_mbv32
+name: MBV32 softcore CPU for SP701
+type: mcu
+simulation: qemu
+arch: riscv
+toolchain:
+  - zephyr
+ram: 128
+supported:
+  - net
+  - socket
+  - netif
+testing:
+  ignore_tags:
+    - bluetooth
+    - coredump
+    - crypto
+    - jwt
+    - logging
+    - lwm2m
+    - mcumgr
+    - sensor
+    - shell
+    - smf
+    - tinycrypt
+    - xip
+    - zdsp
+vendor: amd

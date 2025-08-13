@@ -1,0 +1,74 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * dts file for AMD MicroBlaze V, Spartan SP701
+ *
+ * (C) Copyright 2025, Advanced Micro Devices, Inc.
+ *
+ * Michal Simek <michal.simek@amd.com>
+ */
+
+#include "mbv32.dts"
+
+&cpu_0 {
+	riscv,isa = "rv32i_zicsr_zifencei_zicbom";
+};
+
+&ram0 {
+	reg = <0x80000000 0x20000000>;
+};
+
+&axi_intc {
+	xlnx,num-intr-inputs = <8>;
+};
+
+&uart0 {
+	interrupts = <1 0>;
+};
+
+&axi {
+	axi_ethernet_dma: dma@41e00000 {
+		compatible = "xlnx,eth-dma";
+		#dma-cells = <1>;
+		reg = <0x41e00000 0x10000>;
+		status = "okay";
+		interrupt-parent = <&axi_intc>;
+		interrupts = <6 2 7 2>;
+		xlnx,addrwidth = <0x20>;
+		dma-channels = <2>;
+		clock-frequency = <1000000000>;
+		xlnx,include-dre;
+	};
+
+	axi_enet: axi-ethernet-subsystem@40c00000 {
+		reg = <0x40c00000 0x40000>;
+		compatible = "xlnx,axi-ethernet-subsystem-7.2";
+		status = "okay";
+
+		axi_ethernet: ethernet-mac {
+			local-mac-address = [00 0A 23 00 00 00];
+			compatible = "xlnx,axi-ethernet-1.00.a";
+			clock-frequency = <1000000000>;
+			axistream-connected = <&axi_ethernet_dma>;
+			axistream-control-connected = <&axi_ethernet_dma>;
+			interrupt-parent = <&axi_intc>;
+			phy-handle = <&axi_ethernetphy1>;
+			interrupts = <5 2 4 0>;
+			xlnx,rxcsum = <0>;
+			xlnx,txcsum = <0>;
+		};
+		axi_ethernet_mdio: mdio {
+			#address-cells = <1>;
+			#size-cells = <0>;
+			compatible = "xlnx,axi-ethernet-1.00.a-mdio";
+
+			axi_ethernetphy1: phy@1 {
+				device_type = "ethernet-phy";
+				compatible = "ti,dp83867";
+				ti,rx-internal-delay = <3>;
+				ti,tx-internal-delay = <3>;
+				ti,interface-type = "rgmii-id";
+				reg = <1>;
+			};
+		};
+	};
+};
