@@ -1,0 +1,5 @@
+board:
+  name: versalnet_apu_se9
+  vendor: amd
+  socs:
+  - name: amd_versalnet_apu
