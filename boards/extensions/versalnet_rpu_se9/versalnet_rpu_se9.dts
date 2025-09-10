@@ -178,35 +178,30 @@
                 wwdt0: watchdog@ecc10000 {
                         compatible = "xlnx,versal-wwdt-1.0", "xlnx,versal-wwdt";
                         reg = <0x0 0xecc10000 0x0 0x10000>;
-                        timeout-sec = <0x1e>;
                         clocks = <&wwdt0_ref_clock>;
                 };
 
                 wwdt1: watchdog@ecd10000 {
                         compatible = "xlnx,versal-wwdt-1.0", "xlnx,versal-wwdt";
                         reg = <0x0 0xecd10000 0x0 0x10000>;
-                        timeout-sec = <0x1e>;
                         clocks = <&wwdt0_ref_clock>;
                 };
 
                 wwdt2: watchdog@ece10000 {
                         compatible = "xlnx,versal-wwdt-1.0", "xlnx,versal-wwdt";
                         reg = <0x0 0xece10000 0x0 0x10000>;
-                        timeout-sec = <0x1e>;
                         clocks = <&wwdt0_ref_clock>;
                 };
 
                 wwdt3: watchdog@ecf10000 {
                         compatible = "xlnx,versal-wwdt-1.0", "xlnx,versal-wwdt";
                         reg = <0x0 0xecf10000 0x0 0x10000>;
-                        timeout-sec = <0x1e>;
                         clocks = <&wwdt0_ref_clock>;
                 };
 
                 lpd_wwdt0: watchdog@ea420000 {
                         compatible = "xlnx,versal-wwdt-1.0", "xlnx,versal-wwdt";
                         reg = <0x0 0xea420000 0x0 0x10000>;
-                        timeout-sec = <0x1e>;
                         clocks = <&wwdt0_ref_clock>;
                 };
 
