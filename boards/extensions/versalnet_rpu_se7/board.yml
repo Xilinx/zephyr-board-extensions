@@ -1,0 +1,5 @@
+boards:
+  - name: versalnet_rpu_se7
+    vendor: amd
+    socs:
+      - name: amd_versalnet_rpu
