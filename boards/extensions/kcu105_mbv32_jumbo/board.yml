@@ -1,0 +1,5 @@
+boards:
+  - name: kcu105_mbv32_jumbo
+    vendor: amd
+    socs:
+    - name: mbv32
