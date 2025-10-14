@@ -17,6 +17,7 @@ supported:
   - watchdog
   - spi
   - flash
+  - eeprom
 testing:
   ignore_tags:
     - bluetooth
