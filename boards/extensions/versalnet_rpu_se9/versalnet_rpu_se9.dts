@@ -38,6 +38,7 @@
                 mmc0 = "/axi/mmc@f1040000";
                 i2c0 = "/axi/i2c@f1940000";
                 i2c1 = "/axi/i2c@f1950000";
+                watchdog0 = "/axi/watchdog@ecc10000";
         };
 
         timer: timer {
