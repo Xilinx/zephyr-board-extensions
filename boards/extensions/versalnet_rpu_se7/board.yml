@@ -3,3 +3,5 @@ boards:
     vendor: amd
     socs:
       - name: amd_versalnet_rpu
+        variants:
+        - name: ospi

@@ -1,4 +1,8 @@
 
 if(EXISTS "${BOARD_DIR}/${BOARD}.overlay")
-	list(APPEND EXTRA_DTC_OVERLAY_FILE "${BOARD_DIR}/${BOARD}.overlay")
+	if("${BOARD_QUALIFIERS}" STREQUAL "/amd_versalnet_rpu/ospi")
+		list(APPEND EXTRA_DTC_OVERLAY_FILE "${BOARD_DIR}/versalnet_rpu_se7_amd_versalnet_rpu_ospi.overlay")
+	else()
+		list(APPEND EXTRA_DTC_OVERLAY_FILE "${BOARD_DIR}/${BOARD}.overlay")
+	endif()
 endif()
