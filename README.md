@@ -1,86 +1,128 @@
-## Zephyr-board-extensions Repository Overview
+# 🧩 Zephyr Board Extensions Repository Overview
 
-This repository serves as a central collection of **hardware-related board definitions and overlays** for Zephyr builds targeting Xilinx/AMD SoCs. It is organized into two main categories:
+This repository helps users to **build and run Zephyr applications** on **Xilinx/AMD SoCs** easily.  
+It provides:
+- ⚙️ **Ready-to-use board definitions** for supported evaluation boards  
+- 🧱 **Overlay files** to extend support for **custom hardware designs**
 
----
-
-### **1. Boards**
-
-* Contains **predefined board configurations** (including DTS, overlays, and other hardware artifacts).
-* Designed for use with Zephyr’s `BOARD_ROOT` mechanism, allowing users to **build and flash images directly** without relying on Xilinx-specific tooling.
-* These boards are derived from **CED (Common Evaluation Design) reference designs**, ensuring that they are tested and compatible with standard hardware setups.
-* Ideal for users who want a ready-to-use configuration for supported evaluation kits or reference platforms.
-
-**Example use case:**
-Users can clone this repository, set the `BOARD_ROOT` to point here, and run a Zephyr build for one of the supported boards without generating new hardware descriptions via Vivado.
+With this repo, users can quickly bring up Zephyr on user hardware **without manually editing DTS files or using full Vivado flows**.
 
 ---
 
-### **2. Board Overlays**
+## 📂 Repository Structure
 
-* Provides **overlay files** (DTS fragments) for use with **custom hardware designs**.
-* These overlays are consumed by the **Lopper** flow to modify or extend the base DTS for your hardware.
-* Intended for situations where the hardware deviates from the standard CED design (e.g., additional peripherals, modified connections, or different memory layouts).
-* Allows integrating custom hardware support into Zephyr without rebuilding from scratch.
+### 🔹 1. Boards (Ready-to-Use Configurations)
 
-**Example use case:**
-If you have a custom Vivado design, you can use these overlays with the Lopper flow to generate a tailored DTS for your design, enabling correct device driver bindings and hardware access in Zephyr.
+These are **complete Zephyr board definitions** — including device trees, overlays, and configuration files — based on **Common Evaluation Design (CED)** reference platforms.
 
----
+**Use this when:**  
+Users are working with a standard Xilinx/AMD evaluation board (like Versal or Zynq kits).
 
-### **Benefits of this Structure**
+**What it gives users:**
+- ✅ Fully validated Zephyr board configurations  
+- 🧭 Direct compatibility with Zephyr’s `BOARD_ROOT` mechanism  
+- 🚫 No Vivado or XSCT needed for standard bring-up
 
-* **Flexibility:** Use ready-made boards for quick development or overlays for custom designs.
-* **Tool Independence:** Avoid full Vivado/XSCT flows when not required.
-* **Consistency:** Base configurations are aligned with official CED designs for predictable behavior.
+<details>
+<summary><strong>💡 Example Workflow</strong></summary>
 
----
+```bash
+# Clone this repository
+git clone <repo-url> zephyr-boards
+cd zephyr-boards
 
-## **Quick Start**
+# Point Zephyr to this repo
+export BOARD_ROOT=$(pwd)
 
-### **Using Predefined Boards**
+# Build and flash a sample app
+west build -b versal2_apu_ced <path-to-zephyr-sample>
+west flash --runner xsdb
+```
 
-1. Clone this repository:
+**Note:** If you plan to use Twister for testing, you need to pass `--board-root` along with setting the `BOARD_ROOT` variable:
 
-   ```bash
-   git clone <repo-url> boards_repo
-   ```
+```bash
+west twister -p kcu105_mbv32_ced -T samples/drivers/eeprom/ --board-root <path-to-cloned-repo>
+```
 
-2. Set the `BOARD_ROOT` environment variable to point to this repo:
-
-   ```bash
-   export BOARD_ROOT=$(pwd)/boards_repo
-   ```
-
-3. Build a Zephyr application for a supported board (example: `versal2_apu_ced`):
-
-   ```bash
-   west build -b versal2_apu_ced <path-to-zephyr-sample>
-   ```
-
-4. Flash the binary to the target:
-
-   ```bash
-   west flash --runner xsdb
-   ```
+</details>
 
 ---
 
-### **Using Board Overlays for Custom Designs**
+### 🔹 2. Board Overlays (For Custom Designs)
 
-1. Generate system device-tree(`system-top.dts`) for your design.
+When users Vivado design is **different from the standard CED setup** — for example, it adds new peripherals or changes memory maps — users can use **board overlays**.
 
-2. For the Custom design find if the corresponding overlay file exists in the repository's boards/overlays folder. If it is available, pass it to the -b option in the next step for processing.
+**Use this when:**  
+User has a custom Vivado hardware design (e.g., modified IP blocks or connections).
 
-3. Run the west lopper-command:
+**What it gives users:**
+- 🧩 DTS fragments (overlays) that extend or add board-specific information — such as EEPROM nodes for I²C, flash nodes for SPI, and PHY nodes for Ethernet, etc.  
+- ⚡ Integration with the **Lopper** tool to automatically generate the correct Zephyr device tree  
+- 🔁 A consistent flow for custom hardware bring-up
 
-   ```bash
-   west lopper-command -s <path to system-top.dts> -b board_overlay.dts -p <processor name> -w <workspace path>
-   ```
-   Above command generates Zephyr-specific device tree and board overlay files, and places them into the generic board directory corresponding to the targeted processor.
+<details>
+<summary><strong>💡 Example Workflow</strong></summary>
 
-4. Build the Zephyr application with the generated DTS:
+```bash
+# 1. Export the system device tree from user Vivado design
+#    (system-top.dts file)
 
-   ```bash
-   west build -b <board-name> <path-to-zephyr-app>
-   ```
+# 2. Check if a matching overlay exists in boards/overlays/<board>.dts
+#    If no matching overlay exists, create a custom overlay for your board
+#    with board-specific peripherals (EEPROM, flash, PHY, etc.) and use it in the next step
+
+# 3. Run Lopper to apply the overlay
+west lopper-command   -s <path-to-system-top.dts>   -b <overlay-file.dts>   -p <processor-name>   -w <workspace-path>
+
+# 4. Build Zephyr using the generated DTS
+west build -b <generated-board-name> <path-to-zephyr-app>
+```
+</details>
+
+---
+
+## 🚀 Why Use This Repository?
+
+| Benefit | Description |
+|----------|--------------|
+| ⚡ **Faster Bring-Up** | Quickly run Zephyr without full Vivado/XSCT flows |
+| 🧠 **Flexible** | Works for both standard and custom hardware designs |
+| 🧩 **Consistent** | All configurations align with official Xilinx/AMD CED references |
+| 🧰 **Tool-Independent** | Uses Zephyr’s own mechanisms (`BOARD_ROOT`, `Lopper`) |
+
+---
+
+## 🧠 Quick Reference
+
+| Term | Meaning |
+|------|----------|
+| **BOARD_ROOT** | Zephyr variable that tells where to look for custom board definitions |
+| **CED** | Common Evaluation Design — standard Xilinx hardware reference setup |
+| **Overlay (DTS fragment)** | A small file that modifies or extends an existing device tree |
+| **Lopper** | Tool that converts hardware descriptions into Zephyr-compatible device trees |
+
+---
+
+## 📘 Learn More
+
+📖 [Zephyr BOARD_ROOT Documentation](https://docs.zephyrproject.org/latest/build/board_root.html)  
+🧰 [Lopper GitHub Repository](https://github.com/devicetree-org/lopper)  
+🚀 [Zephyr Getting Started Guide](https://docs.zephyrproject.org/latest/getting_started/index.html)
+
+---
+
+## 🧩 Summary
+
+| Scenario | Recommended Approach |
+|-----------|----------------------|
+| 🧱 Standard evaluation board | Use predefined board under `/boards/` |
+| 🧩 Custom Vivado design | Use overlay under `/boards/overlays/` with `lopper-command` |
+| ⚡ Quick prototyping | Use `BOARD_ROOT` + ready board definition |
+| 🔧 Custom IP additions | Apply DTS overlays to extend base hardware |
+
+---
+
+<p align="center">
+  <sub>Maintained by AMD/Xilinx Zephyr Board Extensions Team • Simplifying Zephyr bring-up for AMD SoCs</sub>
+</p>
