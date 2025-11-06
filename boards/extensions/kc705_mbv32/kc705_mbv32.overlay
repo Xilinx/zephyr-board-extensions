@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * (C) Copyright 2025, Advanced Micro Devices, Inc.
+ *
+ * Venkatesh Odela <venkatesh.odela@amd.com>
+ */
+
+/ {
+	aliases {
+	};
+};
+

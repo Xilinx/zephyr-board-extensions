@@ -1,0 +1,271 @@
+/dts-v1/;
+/ {
+        board = "kc705";
+        compatible = "xlnx,kc705";
+        device_id = "7k325t";
+        #address-cells = <0x1>;
+        variant = "kintex7";
+        model = "Microblaze RISCV";
+        #size-cells = <0x1>;
+        family = "microblaze_riscv";
+        speed_grade = "2";
+        pruned-sdt = <0x1>;
+
+        cpus_microblaze_riscv_0: cpus {
+                phandle = <0x12>;
+                #cpu-mask-cells = <0x1>;
+                #address-cells = <0x1>;
+                #size-cells = <0x0>;
+                #ranges-address-cells = <0x1>;
+                #ranges-size-cells = <0x1>;
+
+                microblaze_riscv_0: cpu@0 {
+                        phandle = <0x13>;
+                        reg = <0x0>;
+                        clock-frequency = <0xbebc200>;
+                        compatible = "amd,mbv32", "riscv";
+                        device_type = "cpu";
+                        riscv,isa = "rv32imc_zicsr_zifencei_zicbom";
+
+                        cpu_intc: interrupt-controller {
+                                phandle = <0x17>;
+                                compatible = "riscv,cpu-intc";
+                                interrupt-controller;
+                                #interrupt-cells = <0x1>;
+                        };
+                };
+        };
+
+        clock: clocks {
+                phandle = <0x14>;
+                #address-cells = <0x1>;
+                #size-cells = <0x0>;
+
+                clk_cpu_0: clk_cpu {
+                        phandle = <0x15>;
+                        compatible = "fixed-clock";
+                        clock-frequency = <0xbebc200>;
+                        #clock-cells = <0x0>;
+                };
+
+                clk_bus_0: clk_bus_0 {
+                        phandle = <0x11>;
+                        compatible = "fixed-clock";
+                        clock-frequency = <0xbebc200>;
+                        #clock-cells = <0x0>;
+                };
+        };
+
+        ddr3_sdram_memory: memory@80000000 {
+                phandle = <0x1>;
+                compatible = "xlnx,mig-7series-4.2";
+                device_type = "memory";
+                reg = <0x80000000 0x40000000>;
+        };
+
+        linear_flash_memory: memory@60000000 {
+                phandle = <0xf>;
+                compatible = "xlnx,axi-emc-3.0-memory";
+                device_type = "memory";
+                reg = <0x60000000 0x2000000>;
+        };
+
+        microblaze_riscv_0_local_memory_dlmb_bram_if_cntlr_memory: memory@0 {
+                phandle = <0x2>;
+                compatible = "mmio-sram";
+                device_type = "memory";
+                reg = <0x0 0x2000>;
+        };
+
+        chosen {
+                stdout-path = "serial0:115200n8";
+                zephyr,console = "serial0";
+                zephyr,shell-uart = "serial0";
+                zephyr,sram = "/memory@80000000";
+        };
+
+        aliases {
+                serial0 = "/soc/serial@40600000";
+                i2c0 = "/soc/i2c@40800000";
+        };
+
+        amba_pl: soc {
+                phandle = <0x10>;
+                #size-cells = <0x1>;
+                #address-cells = <0x1>;
+                compatible = "simple-bus";
+                ranges;
+
+                microblaze_riscv_0_axi_intc: interrupt-controller@41200000 {
+                        phandle = <0xc>;
+                        interrupt-controller;
+                        xlnx,is-fast = <0x1>;
+                        xlnx,num-intr-inputs = <0x4>;
+                        reg = <0x41200000 0x10000>;
+                        compatible = "xlnx,axi-intc-4.1", "xlnx,xps-intc-1.00.a";
+                        xlnx,kind-of-intr = <0x3>;
+                        #interrupt-cells = <0x2>;
+                        interrupt-parent = <&cpu_intc>;
+                        interrupts-extended = <&cpu_intc 11>;
+                };
+                
+                axi_ethernetlite@40E00000{
+
+                        reg = <0x40E00000 0x10000>;
+                        compatible = "xlnx,xps-ethernetlite-3.00.a";
+                        status = "okay";
+
+                        axi_ethernet_lite_mac:axi-ethernet-lite-mac {
+                               compatible = "xlnx,xps-ethernetlite-3.00.a-mac";
+                               interrupt-parent = <&microblaze_riscv_0_axi_intc>;
+                               interrupts = <1 0>;
+                               #clocks = <&clk_bus_0>;
+                               local-mac-address = [00 0a 35 00 00 01];
+                               xlnx,rx-ping-pong;
+                               xlnx,tx-ping-pong;
+                               phy-connection-type = "mii";
+                               status = "okay";
+                        };
+
+                        axi_ethernetlite_0_mdio: mdio {
+                               #address-cells = <1>;
+                               #size-cells = <0>;
+                               compatible = "xlnx,xps-ethernetlite-3.00.a-mdio";
+                               status = "okay";
+
+                               eth_phy0: phy@7 {
+                                      #address-cells = <1>;
+                                      #size-cells = <0>;
+                                      compatible = "ethernet-phy";
+                                      reg = <7>;
+                                      status="okay";
+                               };
+                         };
+                };
+
+                axi_timer_0: timer@41c00000 {
+                        phandle = <0xd>;
+                        clocks = <&clk_bus_0>;
+                        reg = <0x41c00000 0x10000>;
+                        xlnx,one-timer-only = <0x0>;
+                        interrupt-parent = <&microblaze_riscv_0_axi_intc>;
+                        compatible = "amd,xps-timer-1.00.a";
+                        interrupts = <0x3 0x2>;
+                };
+
+                calib_complete_gpio: gpio@40000000 {
+                        phandle = <0x4>;
+                        xlnx,all-inputs = <0x1>;
+                        xlnx,tri-default = <0xffffffff>;
+                        xlnx,gpio2-width = <0x20>;
+                        xlnx,dout-default-2 = <0x0>;
+                        gpio-controller;
+                        xlnx,all-outputs-2 = <0x0>;
+                        xlnx,all-inputs-2 = <0x0>;
+                        reg = <0x40000000 0x10000>;
+                        xlnx,tri-default-2 = <0xffffffff>;
+                        xlnx,is-dual = <0x0>;
+                        xlnx,dout-default = <0x0>;
+                        xlnx,gpio-width = <0x1>;
+                        #gpio-cells = <0x2>;
+                        xlnx,all-outputs = <0x0>;
+                        compatible = "xlnx,xps-gpio-1.00.a";
+                };
+
+                dip_switches_4bits: gpio@40010000 {
+                        phandle = <0x5>;
+                        xlnx,all-inputs = <0x1>;
+                        xlnx,tri-default = <0xffffffff>;
+                        xlnx,gpio2-width = <0x20>;
+                        xlnx,dout-default-2 = <0x0>;
+                        gpio-controller;
+                        xlnx,all-outputs-2 = <0x0>;
+                        xlnx,all-inputs-2 = <0x0>;
+                        reg = <0x40010000 0x10000>;
+                        xlnx,tri-default-2 = <0xffffffff>;
+                        xlnx,is-dual = <0x0>;
+                        xlnx,dout-default = <0x0>;
+                        xlnx,gpio-width = <0x4>;
+                        #gpio-cells = <0x2>;
+                        xlnx,all-outputs = <0x0>;
+                        compatible = "xlnx,xps-gpio-1.00.a";
+                };
+
+                iic_main: i2c@40800000 {
+                        phandle = <0xa>;
+                        #size-cells = <0x0>;
+                        #address-cells = <0x1>;
+                        reg = <0x40800000 0x10000>;
+                        interrupt-parent = <&microblaze_riscv_0_axi_intc>;
+                        compatible = "xlnx,xps-iic-2.1";
+                        interrupts = <0x2 0x2>;
+                };
+
+                led_8bits: gpio@40020000 {
+                        phandle = <0x6>;
+                        xlnx,all-inputs = <0x0>;
+                        xlnx,tri-default = <0xffffffff>;
+                        xlnx,gpio2-width = <0x20>;
+                        xlnx,dout-default-2 = <0x0>;
+                        gpio-controller;
+                        xlnx,all-outputs-2 = <0x0>;
+                        xlnx,all-inputs-2 = <0x0>;
+                        reg = <0x40020000 0x10000>;
+                        xlnx,tri-default-2 = <0xffffffff>;
+                        xlnx,is-dual = <0x0>;
+                        xlnx,dout-default = <0x0>;
+                        xlnx,gpio-width = <0x8>;
+                        #gpio-cells = <0x2>;
+                        xlnx,all-outputs = <0x1>;
+                        compatible = "xlnx,xps-gpio-1.00.a";
+                };
+
+                push_buttons_5bits: gpio@40030000 {
+                        phandle = <0x7>;
+                        xlnx,all-inputs = <0x1>;
+                        xlnx,tri-default = <0xffffffff>;
+                        xlnx,gpio2-width = <0x20>;
+                        xlnx,dout-default-2 = <0x0>;
+                        gpio-controller;
+                        xlnx,all-outputs-2 = <0x0>;
+                        xlnx,all-inputs-2 = <0x0>;
+                        reg = <0x40030000 0x10000>;
+                        xlnx,tri-default-2 = <0xffffffff>;
+                        xlnx,is-dual = <0x0>;
+                        xlnx,dout-default = <0x0>;
+                        xlnx,gpio-width = <0x5>;
+                        #gpio-cells = <0x2>;
+                        xlnx,all-outputs = <0x0>;
+                        compatible = "xlnx,xps-gpio-1.00.a";
+                };
+
+                reset_gpio: gpio@40040000 {
+                        phandle = <0x8>;
+                        xlnx,all-inputs = <0x0>;
+                        xlnx,tri-default = <0xffffffff>;
+                        xlnx,gpio2-width = <0x20>;
+                        xlnx,dout-default-2 = <0x0>;
+                        gpio-controller;
+                        xlnx,all-outputs-2 = <0x0>;
+                        xlnx,all-inputs-2 = <0x0>;
+                        reg = <0x40040000 0x10000>;
+                        xlnx,tri-default-2 = <0xffffffff>;
+                        xlnx,is-dual = <0x0>;
+                        xlnx,dout-default = <0x0>;
+                        xlnx,gpio-width = <0x1>;
+                        #gpio-cells = <0x2>;
+                        xlnx,all-outputs = <0x1>;
+                        compatible = "xlnx,xps-gpio-1.00.a";
+                };
+
+                rs232_uart: serial@40600000 {
+                        phandle = <0x9>;
+                        current-speed = <0x1c200>;
+                        clocks = <&clk_bus_0>;
+                        reg = <0x40600000 0x10000>;
+                        interrupt-parent = <&microblaze_riscv_0_axi_intc>;
+                        compatible = "xlnx,axi-uartlite-2.0", "xlnx,xps-uartlite-1.00.a";
+                        interrupts = <0x0 0x0>;
+                };
+        };
+};
