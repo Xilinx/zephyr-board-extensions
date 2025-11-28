@@ -14,9 +14,11 @@ toolchain:
 ram: 128
 supported:
   - net
+  - http
   - socket
   - netif
 testing:
+  timeout_multiplier: 6
   ignore_tags:
     - bluetooth
     - coredump
