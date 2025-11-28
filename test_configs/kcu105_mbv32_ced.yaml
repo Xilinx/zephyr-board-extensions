@@ -1,3 +1,22 @@
+# Board: kcu105_mbv32_ced
+# Description: Test configuration for KCU105 MicroBlaze V32 CED board
+#
+# Supported Drivers and Tests:
+# ----------------------------
+# - UART (uartlite): Console and communication driver
+#   Tests: drivers.console.uart
+#
+# - I2C (AXI I2C): Inter-Integrated Circuit bus driver  
+#   Tests: drivers.eeprom.api, drivers.eeprom.api.build
+#
+# - SPI (AXI SPI): Serial Peripheral Interface driver
+#   Tests: drivers.flash.common.default
+#
+# Additional validated drivers:
+# - Timer/Counter
+# - Kernel subsystems (context switching, threads, timers)
+# - Performance benchmarking
+
 platforms:
   override_default_platforms: true
 levels:

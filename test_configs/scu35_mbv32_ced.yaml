@@ -1,3 +1,16 @@
+# Board: scu35_mbv32_ced
+# Description: Test configuration for SCU35 MicroBlaze V32 CED board
+#
+# Supported Drivers and Tests:
+# ----------------------------
+# - UART (uartlite): Console and communication driver
+#   Tests: drivers.console.uart
+#
+# Additional validated drivers:
+# - Timer/Counter: Tests: kernel.timer.monotonic
+# - Kernel subsystems (context switching, threads, timers)
+# - Performance benchmarking
+
 platforms:
   override_default_platforms: true
 levels:

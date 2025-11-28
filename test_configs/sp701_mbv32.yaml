@@ -1,3 +1,19 @@
+# Board: sp701_mbv32
+# Description: Test configuration for SP701 MicroBlaze V32 board
+#
+# Supported Drivers and Tests:
+# ----------------------------
+# - UART (uartlite): Console and communication driver
+#   Tests: drivers.console.uart
+#
+# - Ethernet (AXI Ethernet): Network connectivity driver
+#   Tests: sample.net.dhcpv4_client
+#
+# Additional validated drivers:
+# - Timer/Counter: Tests: kernel.timer.monotonic
+# - Kernel subsystems (context switching, threads, timers)
+# - Performance benchmarking
+
 platforms:
   override_default_platforms: true
 levels:
