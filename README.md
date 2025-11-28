@@ -39,11 +39,40 @@ west build -b versal2_apu_ced <path-to-zephyr-sample>
 west flash --runner xsdb
 ```
 
-**Note:** If you plan to use Twister for testing, you need to pass `--board-root` along with setting the `BOARD_ROOT` variable:
+**Automated Testing with Twister:**
+
+This repository includes **test configuration files** and **automation scripts** for comprehensive hardware testing.
+
+Each board has a dedicated test configuration YAML file in `test_configs/` that defines different test levels (sanity, system, build_only, performance). Automation scripts are provided for board power cycling (`scripts/board_powercycle.sh`) and serial data capture (`scripts/serial_forward.sh`).
+
+**Example usage:**
 
 ```bash
-west twister -p kcu105_mbv32_ced -T samples/drivers/eeprom/ --board-root <path-to-cloned-repo>
+# Set the board root path
+export BOARD_ROOT=/path/to/zephyr-board-extensions/
+
+# Set the HW_SERVER_URL
+export HW_SERVER_URL=<your_hw_server_hostname>:3121
+
+# Run twister with board-specific test configuration
+# Replace <board-name> with your target board (e.g., vek385_rpu_ced, versalnet_apu_se9, kcu105_mbv32_ced, etc.)
+python3 scripts/twister \
+  -p <board-name> \
+  --board-root ${BOARD_ROOT} \
+  --test-config ${BOARD_ROOT}test_configs/<board-name>.yaml \
+  --level sanity \
+  --device-testing \
+  --west-flash \
+  --west-runner xsdb \
+  --device-serial-pty "${BOARD_ROOT}scripts/serial_forward.sh" \
+  --pre-script "${BOARD_ROOT}scripts/board_powercycle.sh" \
+  --detailed-skipped-report \
+  --ignore-platform-key \
+  --force-platform \
+  -O <output-folder>
 ```
+
+**Available test configurations:** `kcu105_mbv32_ced`, `kcu105_mbv32_jumbo`, `scu35_mbv32_ced`, `sp701_mbv32`, `vek385_apu_ced`, `vek385_rpu_ced`, `versalnet_apu_se9`, `versalnet_rpu_se7`, `versalnet_rpu_se9`
 
 </details>
 
