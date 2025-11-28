@@ -1,4 +1,4 @@
-identifier: versal2_rpu_vek385
+identifier: vek385_rpu_ced
 name: AMD Development board for Versal Gen 2 RPU
 arch: arm
 simulation: qemu
@@ -10,6 +10,7 @@ supported:
   - sdhc
   - watchdog
 testing:
+  timeout_multiplier: 6
   ignore_tags:
     - net
     - bluetooth

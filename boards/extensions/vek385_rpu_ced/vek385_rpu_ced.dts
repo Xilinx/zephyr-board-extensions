@@ -182,9 +182,9 @@
         };
 
         chosen {
-                stdout-path = "serial0:115200n8";
-                zephyr,console = "serial0";
-                zephyr,shell-uart = "serial0";
+                stdout-path = "serial1:115200n8";
+                zephyr,console = "serial1";
+                zephyr,shell-uart = "serial1";
                 zephyr,sram = "/memory@00000000";
         };
 
