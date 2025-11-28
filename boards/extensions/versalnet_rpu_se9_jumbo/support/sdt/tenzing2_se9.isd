@@ -1,0 +1,13 @@
+{
+  "spec_file_version": 4,
+  "info": {
+    "device_name": "vn3716",
+    "format": "deep"
+  },
+  "flags": {},
+  "modules": {},
+  "design": {
+    "name": "design_1_wrapper_0",
+    "base_protection": {}
+  }
+}

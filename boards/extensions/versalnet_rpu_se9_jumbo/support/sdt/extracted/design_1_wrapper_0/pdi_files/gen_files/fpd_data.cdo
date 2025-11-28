@@ -1,0 +1,885 @@
+version 2.0
+marker 0x64 "FPD_METADATA"
+marker 0 "Xilinx ASCII NPI Deviceimage"
+marker 0x2 "design_1_wrapper"
+marker 0x3 "versalnet"
+marker 0x4 "xcvn3716-vsvb2197-2LHPV-e-L"
+marker 0x5 "0"
+marker 0x65 "FPD_METADATA"
+marker 0x64 "FPD_INIT"
+# ################################
+# FPD secure lockdown procedure #
+# ################################
+proc 0xc4
+  # 2 Unlock PSX
+  # PSX_CRL.WPROT <= 0x0
+  write 0xeb5e001c 0
+  # 3 Ensure FPD.POR and SRST are asserted
+  # [PSX_CRL.RST_FPX.SRST, PSX_CRL.RST_FPX.POR] = [1,1]
+  mask_write 0xeb5e0370 0x3 0x3
+  # 4 Release LPD/FPD_DFX gasket in PSM
+  psm_sequence
+    # PSMX_LOCAL_REG.DOMAIN_ISO_CNTRL.LPD_FPD_DFX = 0x0
+    mask_write 0xebc88400 0x2 0
+  end
+  # 5 Release FPD.POR
+  # PSX_CRL.RST_FPX.POR = 0
+  mask_write 0xeb5e0370 0x1 0
+  # Run scanclear
+  run_proc 0x1102
+  # 7 Remove LPD_FPD isolation
+  psm_sequence
+    # PSMX_LOCAL_REG.DOMAIN_ISO_CNTRL.LPD_FPD = 0x0
+    mask_write 0xebc88400 0x1 0
+  end
+  # 8 Release FPD.SRST
+  # PSX_CRL.RST_FPX.SRST = 0x0
+  mask_write 0xeb5e0370 0x2 0
+  # FPD_SLCR.wprot0 = 0
+  write 0xec8c0000 0
+  # FPD bisr
+  pm_bisr 0x21
+  # Set FPD clock dividers
+  begin
+    begin
+      mask_poll 0xf11a0004 0xff00 0x2000 0x1 0x1000003
+      # PSX_CRF.FPX_TOP_SWITCH_CTRL.DIVISOR0 = 0x4
+      # PSX_CRF_ECO.ECO <=32'h4  (EDT-1046479)
+      write 0xec200018 0x4
+      break 0x2
+    end
+    mask_write 0xec200104 0x3ff00 0x400
+  end
+  # Run MemClear
+  run_proc 0x1104
+end
+# ########################
+# FPD power up sequence #
+# ########################
+log_string "FPD power up. Version 0.86"
+pm_init_node 0x420c003 0
+# 2 Unlock PSX
+# PSX_CRL.WPROT <= 0x0
+write 0xeb5e001c 0
+# 3 Ensure FPD.POR and SRST are asserted
+# [PSX_CRL.RST_FPX.SRST, PSX_CRL.RST_FPX.POR] = [1,1]
+mask_write 0xeb5e0370 0x3 0x3
+# 4 Release LPD/FPD_DFX gasket in PSM
+psm_sequence
+  # PSMX_LOCAL_REG.DOMAIN_ISO_CNTRL.LPD_FPD_DFX = 0x0
+  mask_write 0xebc88400 0x2 0
+end
+# 5 Release FPD.POR
+# PSX_CRL.RST_FPX.POR = 0
+mask_write 0xeb5e0370 0x1 0
+# Scan Clear Procedure
+proc 0x1102
+  begin
+    begin
+      # Double check if this is ES1
+      mask_poll 0xf11a0004 0xff00 0x1000 0x1 0x1000003
+      mask_poll 0xf11a0004 0xff00 0x1000 0x1 0x1000003
+      # ... if yes, break out and skip
+      log_string "ES1 skip FPD scan clear"
+      break 0x2
+    end
+    # 6 Start scanclear
+    marker 0x64 "FPD_SCANCLEAR"
+    # 6b Assert FPD Scan Clear
+    # PSMX_GLOBAL_REG.SCAN_CLEAR_TRIGGER <= 0x0FFFFFFF
+    write 0xebc90920 0xfffffff
+    # 6c wait for FPD scan done
+    # poll(PSMX_GLOBAL_REG.SCAN_CLEAR_DONE, 0x0FFFFFFF, TIME_OUT):
+    mask_poll 0xebc90924 0xffffffff 0xfffffff 0x2710
+    # 6d See if scan clear pass
+    # if poll(PSMX_GLOBAL_REG.SCAN_CLEAR_PASS, 0x0FFFFFFF, 1):
+    mask_poll 0xebc90928 0xffffffff 0xfffffff 0x1
+    marker 0x65 "FPD_SCANCLEAR"
+    # Write to persisted register to mark SCAN_CLEAR is done
+    mask_write 0xf1110050 0x10 0x10
+  end
+end
+begin
+  begin
+    # 6a "Double" check house cleaning disable register set skip scan clear bit.
+    mask_poll 0xf2014170 0x10 0x10 0x1 0x1000003
+    mask_poll 0xf2014170 0x10 0x10 0x1 0x1000003
+    # ... if yes, break out and skip
+    log_string "Skip FPD scan clear"
+    break 0x2
+  end
+  begin
+    # "Double" check if scan clear already done "before" ...
+    mask_poll 0xf1110050 0x10 0x10 0x1 0x1000003
+    mask_poll 0xf1110050 0x10 0x10 0x1 0x1000003
+    # ... if yes, break out and skip
+    log_string "Scan clear is done previously. Skip it."
+    break 0x2
+  end
+  # Run ScanClear
+  run_proc 0x1102
+end
+# 7 Remove LPD_FPD isolation
+psm_sequence
+  # PSMX_LOCAL_REG.DOMAIN_ISO_CNTRL.LPD_FPD = 0x0
+  mask_write 0xebc88400 0x1 0
+end
+# 8 Release FPD.SRST
+# PSX_CRL.RST_FPX.SRST = 0x0
+mask_write 0xeb5e0370 0x2 0
+# FPD_SLCR.wprot0 = 0
+write 0xec8c0000 0
+begin
+  begin
+    # "Double" check house cleaning disable register set skip BISR bit.
+    mask_poll 0xf2014170 0x20 0x20 0x1 0x1000003
+    mask_poll 0xf2014170 0x20 0x20 0x1 0x1000003
+    # ... if yes, break out and skip
+    log_string "Skip FPD BISR"
+    break 0x2
+  end
+  begin
+    # "Double" check if BISR already done "before" ...
+    mask_poll 0xf1110050 0x20 0x20 0x1 0x1000003
+    mask_poll 0xf1110050 0x20 0x20 0x1 0x1000003
+    # ... if yes, break out and skip
+    log_string "BISR is done previously. Skip it."
+    break 0x2
+  end
+  # Doing FPD_BISR
+  marker 0x64 "FPD_BISR"
+  pm_bisr 0x21
+  marker 0x65 "FPD_BISR"
+  # Write to persisted register to mark BISR is done
+  mask_write 0xf1110050 0x20 0x20
+end
+# Run setup for FPD clock dividers
+begin
+  begin
+    mask_poll 0xf11a0004 0xff00 0x2000 0x1 0x1000003
+    # PSX_CRF.FPX_TOP_SWITCH_CTRL.DIVISOR0 = 0x4
+    # PSX_CRF_ECO.ECO <=32'h4  (EDT-1046479)
+    write 0xec200018 0x4
+    break 0x2
+  end
+  mask_write 0xec200104 0x3ff00 0x400
+end
+# MemClear procedure:
+proc 0x1104
+  # PSX_CRF.DBG_FPX_CTRL <= 0x02000300
+  write 0xec200124 0x2000300
+  # ACPU0_CLK_CTRL (Enabled/div2) (1GHz/1.2GHz
+  # If CMN is long pole by 2x APU, then we will remove this write.)
+  # PSX_CRF.ACPU0_CLK_CTRL <= 0x02000000
+  write 0xec20010c 0x2000000
+  # PSX_CRF.ACPU1_CLK_CTRL <= 0x02000000
+  write 0xec200110 0x2000000
+  # PSX_CRF.ACPU2_CLK_CTRL <= 0x02000000
+  write 0xec200114 0x2000000
+  # PSX_CRF.ACPU3_CLK_CTRL <= 0x02000000
+  write 0xec200118 0x2000000
+  # Reset RST_GIC
+  # PSX_CRF.RST_GIC <= 0
+  write 0xec200320 0
+  # Release all APU resets
+  # PSX_CRF.WPROT <= 0
+  write 0xec20001c 0
+  # PSX_CRF.RST_APU0 <= 0
+  write 0xec200300 0
+  # PSX_CRF.RST_APU1 <= 0
+  write 0xec200304 0
+  # PSX_CRF.RST_APU2 <= 0
+  write 0xec200308 0
+  # PSX_CRF.RST_APU3 <= 0
+  write 0xec20030c 0
+  # Assert MBIST reset and SMB request leave DFTHOLD off
+  # FPD_SLCR.APU0_SB_MBIST_CTRL <= 0x1
+  write 0xec8c1010 0x1
+  # FPD_SLCR.APU1_SB_MBIST_CTRL <= 0x1
+  write 0xec8c1014 0x1
+  # FPD_SLCR.APU2_SB_MBIST_CTRL <= 0x1
+  write 0xec8c1018 0x1
+  # FPD_SLCR.APU3_SB_MBIST_CTRL <= 0x1
+  write 0xec8c101c 0x1
+  # De-Assert MBIST reset and SMB request leave DFTHOLD off
+  # FPD_SLCR.APU0_SB_MBIST_CTRL <= 0x3
+  write 0xec8c1010 0x3
+  # FPD_SLCR.APU1_SB_MBIST_CTRL <= 0x3
+  write 0xec8c1014 0x3
+  # FPD_SLCR.APU2_SB_MBIST_CTRL <= 0x3
+  write 0xec8c1018 0x3
+  # FPD_SLCR.APU3_SB_MBIST_CTRL <= 0x3
+  write 0xec8c101c 0x3
+  # Mem clear trigger.
+  # Small note: If any power island is off, the scanclear/memclear
+  # triggers must be turned off before the island is turned on again.)
+  # PSMX_GLOBAL_REG.MEM_CLEAR_TRIGGER <= 0x0F3F0000
+  begin
+    begin
+      mask_poll 0xf11a0004 0xff00 0x2000 0x1 0x1000003
+      write 0xebc90900 0xfffffff
+      break 0x2
+    end
+    # For ES1, due to EDT-1044684, only run this subset:
+    # CR-1172366: ES1 skip all APUs mbist
+    write 0xebc90900 0xf3f0000
+  end
+  # if poll(PSMX_GLOBAL_REG.MEM_CLEAR_DONE, 0x0F3F0000, TIME_OUT):
+  mask_poll 0xebc90904 0xf3f0000 0xf3f0000 0x2710
+  # if poll(PSMX_GLOBAL_REG.MEM_CLEAR_PASS, 0x0F3F0000, 1):
+  mask_poll 0xebc90908 0xf3f0000 0xf3f0000 0x1
+end
+begin
+  begin
+    # "Double" check house cleaning disable register set skip MBIST bit.
+    mask_poll 0xf2014170 0x40 0x40 0x1 0x1000003
+    mask_poll 0xf2014170 0x40 0x40 0x1 0x1000003
+    # ... if yes, break out and skip
+    log_string "Skip FPD MBIST"
+    break 0x2
+  end
+  begin
+    # "Double" check if MBIST already done "before" ...
+    mask_poll 0xf1110050 0x80 0x80 0x1 0x1000003
+    mask_poll 0xf1110050 0x80 0x80 0x1 0x1000003
+    # ... if yes, break out and skip
+    log_string "MBIST is done previously. Skip it."
+    break 0x2
+  end
+  # Doing Scan clear
+  marker 0x64 "FPD_MBIST"
+  run_proc 0x1104
+  marker 0x65 "FPD_MBIST"
+  mask_write 0xf1110050 0x80 0x80
+end
+# FPD_SLCR.APU0_SB_MBIST_CTRL <= 0x2
+write 0xec8c1010 0x2
+# FPD_SLCR.APU1_SB_MBIST_CTRL <= 0x2
+write 0xec8c1014 0x2
+# FPD_SLCR.APU2_SB_MBIST_CTRL <= 0x2
+write 0xec8c1018 0x2
+# FPD_SLCR.APU3_SB_MBIST_CTRL <= 0x2
+write 0xec8c101c 0x2
+# Assert DFT RAMHOLD
+# FPD_SLCR.APU0_SB_MBIST_CTRL <= 0x6
+write 0xec8c1010 0x6
+# FPD_SLCR.APU1_SB_MBIST_CTRL <= 0x6
+write 0xec8c1014 0x6
+# FPD_SLCR.APU2_SB_MBIST_CTRL <= 0x6
+write 0xec8c1018 0x6
+# FPD_SLCR.APU3_SB_MBIST_CTRL <= 0x6
+write 0xec8c101c 0x6
+# Assert Cold/warm reset to APUs:
+# PSX_CRF.RST_APU0 <= 0x3FF
+write 0xec200300 0x3ff
+# PSX_CRF.RST_APU1 <= 0x3FF
+write 0xec200304 0x3ff
+# PSX_CRF.RST_APU2 <= 0x3FF
+write 0xec200308 0x3ff
+# PSX_CRF.RST_APU3 <= 0x3FF
+write 0xec20030c 0x3ff
+# Putting back write protection
+# SEC_REVIEW: lock PSX_CRF
+# NOTE: double write to mitigate security risk of blind write
+# PSX_CRF.WPROT <= 0x1
+write 0xec20001c 0x1
+write 0xec20001c 0x1
+# Release DFT_RAMHOLD
+# FPD_SLCR.APU0_SB_MBIST_CTRL <= 0x2
+write 0xec8c1010 0x2
+# FPD_SLCR.APU1_SB_MBIST_CTRL <= 0x2
+write 0xec8c1014 0x2
+# FPD_SLCR.APU2_SB_MBIST_CTRL <= 0x2
+write 0xec8c1018 0x2
+# FPD_SLCR.APU3_SB_MBIST_CTRL <= 0x2
+write 0xec8c101c 0x2
+# Restore POR registers
+# PSX_CRF.DBG_FPX_CTRL = 0x300
+write 0xec200124 0x300
+# PSX_CRF.RST_GIC = 0x1
+write 0xec200320 0x1
+# FPD_SLCR.wprot0.active = 0x0
+mask_write 0xec8c0000 0x1 0
+# PULSE SRST the FPD.
+# PSX_CRL.RST_FPX.SRST = 1
+mask_write 0xeb5e0370 0x2 0x2
+# PSX_CRL.RST_FPX.SRST = 0
+mask_write 0xeb5e0370 0x2 0
+# Lock the PSX_CRL
+# SEC_REVIEW: lock PSX_CRL
+# NOTE: double write to mitigate security risk of blind write
+# PSX_CRL.WPROT = 0x1
+write 0xeb5e001c 0x1
+write 0xeb5e001c 0x1
+# Remove isolation FPD_SOC
+pm_iso_control 0x20000002 0
+marker 0x65 "FPD_INIT"
+marker 0x64 "FPD_XMPU"
+marker 0x65 "FPD_XMPU"
+marker 0x64 "FPD_PKI_XMPU"
+# VersalNet FPD PKI XMPU configuration go here
+marker 0x65 "FPD_PKI_XMPU"
+marker 0x64 "FPD_CMN_XMPU"
+# VersalNet FPD CMN XMPU configuration go here
+marker 0x65 "FPD_CMN_XMPU"
+marker 0x64 "FPD_MMU_XMPU"
+# VersalNet FPD MMU XMPU configuration go here
+marker 0x65 "FPD_MMU_XMPU"
+marker 0x64 "FPD_AFIFS_XMPU"
+# VersalNet FPD AFIFS XMPU configuration go here
+marker 0x65 "FPD_AFIFS_XMPU"
+marker 0x64 "FPD_DATA"
+marker 0 "FP Domain SLCR Write protection register.Writes Enabled."
+mask_write 0xec8c0000 0x1 0
+marker 0 "FPD RESET RELESE"
+marker 0 "Reset for Individual block"
+mask_write 0xeb5e0370 0x3 0
+marker 0 "RST_GIC"
+mask_write 0xec200320 0x1 0
+marker 0 "APLL1 INIT"
+mask_write 0xec200044 0xfe7fedef 0x7e640ca6
+marker 0 "BY PASS PLL"
+marker 0 "APLL1 Basic Control"
+mask_write 0xec200040 0x8 0x8
+marker 0 "UPDATE FB_DIV"
+marker 0 "APLL1 Basic Control"
+mask_write 0xec200040 0x73ff00 0x4200
+marker 0 "ASSERT RESET"
+marker 0 "APLL1 Basic Control"
+mask_write 0xec200040 0x1 0x1
+marker 0 "CLEAR ERROR STATUS AFTER RESET"
+marker 0 "PSM Error Status Register. If any of the bits in this register is 1, it could generate any of the following events: (1) PSM Correctable error routed to PMC Error Handling, (2) PSM Non-Correctable error routed to PMC Error Handling, (3) IRQ to PSM MB. Writing a 1 to any bit will clear the request. The register is only reset by the Power-on Reset and maintains its state through a System Reset."
+mask_write 0xebc91000 0x100 0x100
+marker 0 "DEASSERT RESET"
+marker 0 "APLL1 Basic Control"
+mask_write 0xec200040 0x1 0
+marker 0 "CHECK PLL STATUS"
+mask_poll 0xec200060 0x1 0x1 0x1000
+marker 0 "REMOVE PLL BY PASS"
+marker 0 "APLL1 Basic Control"
+mask_write 0xec200040 0x8 0
+marker 0 "APLL2 INIT"
+mask_write 0xec200054 0xfe7fedef 0x7e578c6c
+marker 0 "BY PASS PLL"
+marker 0 "APLL2 Basic Control"
+mask_write 0xec200050 0x8 0x8
+marker 0 "UPDATE FB_DIV"
+marker 0 "APLL2 Basic Control"
+mask_write 0xec200050 0x73ff00 0x14b00
+marker 0 "ASSERT RESET"
+marker 0 "APLL2 Basic Control"
+mask_write 0xec200050 0x1 0x1
+marker 0 "CLEAR ERROR STATUS AFTER RESET"
+marker 0 "PSM Error Status Register. If any of the bits in this register is 1, it could generate any of the following events: (1) PSM Correctable error routed to PMC Error Handling, (2) PSM Non-Correctable error routed to PMC Error Handling, (3) IRQ to PSM MB. Writing a 1 to any bit will clear the request. The register is only reset by the Power-on Reset and maintains its state through a System Reset."
+mask_write 0xebc91000 0x200 0x200
+marker 0 "DEASSERT RESET"
+marker 0 "APLL2 Basic Control"
+mask_write 0xec200050 0x1 0
+marker 0 "CHECK PLL STATUS"
+mask_poll 0xec200060 0x2 0x2 0x1000
+marker 0 "REMOVE PLL BY PASS"
+marker 0 "APLL2 Basic Control"
+mask_write 0xec200050 0x8 0
+marker 0 "PS-PL SLAVE INTERFACE"
+marker 0 "PKI MUX SEL Control"
+mask_write 0xec8c2000 0x1 0x1
+marker 0 "FPD CLOCK CONTROL REGISTER"
+marker 0 "This register controls the apu0_clock"
+mask_write 0xec20010c 0x203ff07 0x2000102
+marker 0 "This register controls the apu1_clock"
+mask_write 0xec200110 0x203ff07 0x2000102
+marker 0 "This register controls the apu2_clock"
+mask_write 0xec200114 0x203ff07 0x2000102
+marker 0 "This register controls the apu3_clock"
+mask_write 0xec200118 0x203ff07 0x2000102
+marker 0 "This register controls the fpd_top_switch clock"
+mask_write 0xec200104 0x203ff07 0x2000202
+marker 0 "This register controls the fpd_lsbus clock"
+mask_write 0xec200108 0x203ff07 0x2000400
+marker 0 "This register controls the dbg_fpd clock"
+mask_write 0xec200124 0x203ff07 0x2000101
+marker 0 "SWDT clock source select"
+mask_write 0xec8c0100 0x2 0
+marker 0 "SWDT clock source select"
+mask_write 0xec8c0104 0x2 0
+marker 0 "SWDT clock source select"
+mask_write 0xec8c0108 0x2 0
+marker 0 "SWDT clock source select"
+mask_write 0xec8c010c 0x2 0
+marker 0 "This register controls the PKI DIV clock"
+mask_write 0xec200130 0x3ff00 0x100
+marker 0 "This register controls the PKI ECO"
+mask_write 0xec200018 0x7 0x7
+marker 0 "TIMESTAMP RESET RELEASE"
+mask_write 0xec20033c 0x1 0
+marker 0 "FP Domain SLCR Write protection register.Writes Disabled."
+mask_write 0xec8c0000 0x1 0x1
+marker 0 "LP Domain SLCR Write protection register"
+mask_write 0xeb510000 0x1 0
+marker 0 "Enable and Status Register"
+mask_write 0xecc10004 0x1 0x1
+marker 0 "Enable and Status Register"
+mask_write 0xecd10004 0x1 0x1
+marker 0 "Enable and Status Register"
+mask_write 0xece10004 0x1 0x1
+marker 0 "Enable and Status Register"
+mask_write 0xecf10004 0x1 0x1
+marker 0 "FPD PERIPHERAL RESET RELESE"
+marker 0 "Reset for FPD SWDT0"
+mask_write 0xec20032c 0x1 0
+marker 0 "Reset for FPD SWDT1"
+mask_write 0xec200330 0x1 0
+marker 0 "Reset for FPD SWDT2"
+mask_write 0xec200334 0x1 0
+marker 0 "Reset for FPD SWDT3"
+mask_write 0xec200338 0x1 0
+marker 0 "RELEASE DEBUG RESETS IF DEBUGGER IS ENABLE"
+marker 0 "Reset for FPD Coresight block. The block also gets reset when LPD DBG reset is asserted"
+mask_write 0xec200310 0x1 0
+marker 0 "Reset for PKI block"
+mask_write 0xec200340 0x1 0
+marker 0 "FPD_PERIPH_CLK_CTRL"
+mask_write 0xec200128 0x3ff07 0x101
+marker 0 "PS-PMC PERIPHERAL ROUTING TO FPD SETTINGS"
+marker 0 "if_cpm_ps_pcie_axi0_INTF_ERR_EN_CR"
+mask_write 0xec610034 0x1 0x1
+marker 0 "if_intfpxcpm_mmu_axi_INTF_ERR_EN_CR"
+mask_write 0xec660034 0x1 0x1
+marker 0 "The CTI control register enables and disables the CTI."
+mask_write 0xec900000 0x1 0x1
+marker 0 "This register maps channels in the cross trigger system to trigger outputs. The CTIOUTEN registers are bit maps that allow any channel input to be mapped to the trigger output, including none (0x0) and all (0xF). There is one register per trigger output so it is possible to map any channel input to any combination of trigger outputs."
+mask_write 0xec9000b0 0xf 0x2
+marker 0 "This register maps channels in the cross trigger system to trigger outputs. The CTIOUTEN registers are bit maps that allow any channel input to be mapped to the trigger output, including none (0x0) and all (0xF). There is one register per trigger output so it is possible to map any channel input to any combination of trigger outputs."
+mask_write 0xec9000b4 0xf 0x1
+marker 0 "This register maps channels in the cross trigger system to trigger outputs. The CTIOUTEN registers are bit maps that allow any channel input to be mapped to the trigger output, including none (0x0) and all (0xF). There is one register per trigger output so it is possible to map any channel input to any combination of trigger outputs."
+mask_write 0xec9000b8 0xf 0x4
+marker 0 "This register maps channels in the cross trigger system to trigger outputs. The CTIOUTEN registers are bit maps that allow any channel input to be mapped to the trigger output, including none (0x0) and all (0xF). There is one register per trigger output so it is possible to map any channel input to any combination of trigger outputs."
+mask_write 0xec9000bc 0xf 0x8
+marker 0 "This register maps trigger inputs to channels in the cross trigger system. The CTIINEN registers are bit maps that allow the trigger input to be mapped to any channel output, including none (0x0) and all (0xF). There is one register per trigger input, so it is possible to map any combination of trigger inputs to any channel outputs."
+mask_write 0xec900030 0xf 0xd
+marker 0 "This register maps trigger inputs to channels in the cross trigger system. The CTIINEN registers are bit maps that allow the trigger input to be mapped to any channel output, including none (0x0) and all (0xF). There is one register per trigger input, so it is possible to map any combination of trigger inputs to any channel outputs."
+mask_write 0xec900034 0xf 0xe
+marker 0 "This register maps trigger inputs to channels in the cross trigger system. The CTIINEN registers are bit maps that allow the trigger input to be mapped to any channel output, including none (0x0) and all (0xF). There is one register per trigger input, so it is possible to map any combination of trigger inputs to any channel outputs."
+mask_write 0xec900038 0xf 0xb
+marker 0 "This register maps trigger inputs to channels in the cross trigger system. The CTIINEN registers are bit maps that allow the trigger input to be mapped to any channel output, including none (0x0) and all (0xF). There is one register per trigger input, so it is possible to map any combination of trigger inputs to any channel outputs."
+mask_write 0xec90003c 0xf 0x7
+marker 0 "LP Domain SLCR Write protection register"
+mask_write 0xeb510000 0x1 0x1
+marker 0 "FPD_SYSMON_SAT0"
+marker 0 "UNLOCK FPD SYSMON"
+marker 0 "NPI Lock Register"
+write 0xecc3000c 0xf9e8d7c6
+marker 0 "SYSMON FPD SATELLITE BASE CONFIGURATION"
+marker 0 "DMA WRITE 1"
+write 0xecc30100 0xff
+write 0xecc30104 0x1f1d77
+write 0xecc30108 0xf
+write 0xecc3010c 0x2128
+write 0xecc30110 0x2
+write 0xecc30114 0x1
+write 0xecc30124 0xdcdc2321 0x2de 0 0 0x60524 0x60 0x1bd6446 0x10624d 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+marker 0 "DMA WRITE 2"
+write 0xecc30188 0
+write 0xecc3018c 0
+write 0xecc30190 0
+write 0xecc30194 0
+write 0xecc30198 0
+write 0xecc3019c 0
+write 0xecc301a0 0
+write 0xecc30500 0 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0 0 0
+write 0xecc3011c 0xf84
+write 0xecc30120 0xf8
+write 0xecc30118 0x4f
+marker 0 "FPD SATELLITE PCSR END SEQUENCE"
+marker 0 "GATEREG DEASSERT"
+marker 0 "Programming Mask Register"
+write 0xecc30000 0x2
+marker 0 "Programming Control Register"
+write 0xecc30004 0
+marker 0 "INITSTATE DEASSERT"
+marker 0 "Programming Mask Register"
+write 0xecc30000 0x40
+marker 0 "Programming Control Register"
+write 0xecc30004 0
+marker 0 "HOLDSTATE DE-ASSERTED AND PCOMPLETE ASSERTED IN AMS SATELLITES."
+marker 0 "Programming Mask Register"
+write 0xecc30000 0x81
+marker 0 "Programming Control Register"
+write 0xecc30004 0x1
+marker 0 "LOCK FPD SYSMON SAT"
+marker 0 "NPI Lock Register"
+write 0xecc3000c 0x1
+marker 0 "FPD_SYSMON_SAT1"
+marker 0 "UNLOCK FPD SYSMON"
+marker 0 "NPI Lock Register"
+write 0xecd3000c 0xf9e8d7c6
+marker 0 "SYSMON FPD SATELLITE BASE CONFIGURATION"
+marker 0 "DMA WRITE 1"
+write 0xecd30100 0xff
+write 0xecd30104 0x1f1d77
+write 0xecd30108 0xf
+write 0xecd3010c 0x2128
+write 0xecd30110 0x2
+write 0xecd30114 0x1
+write 0xecd30124 0xdcdc2321 0x2de 0 0 0x60524 0x60 0x1bd6446 0x10624d 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+marker 0 "DMA WRITE 2"
+write 0xecd30188 0
+write 0xecd3018c 0
+write 0xecd30190 0
+write 0xecd30194 0
+write 0xecd30198 0
+write 0xecd3019c 0
+write 0xecd301a0 0
+write 0xecd30500 0 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0 0 0
+write 0xecd30524 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+write 0xecd3011c 0xf84
+write 0xecd30120 0xf8
+write 0xecd30118 0x4f
+marker 0 "FPD SATELLITE PCSR END SEQUENCE"
+marker 0 "GATEREG DEASSERT"
+marker 0 "Programming Mask Register"
+write 0xecd30000 0x2
+marker 0 "Programming Control Register"
+write 0xecd30004 0
+marker 0 "INITSTATE DEASSERT"
+marker 0 "Programming Mask Register"
+write 0xecd30000 0x40
+marker 0 "Programming Control Register"
+write 0xecd30004 0
+marker 0 "HOLDSTATE DE-ASSERTED AND PCOMPLETE ASSERTED IN AMS SATELLITES."
+marker 0 "Programming Mask Register"
+write 0xecd30000 0x81
+marker 0 "Programming Control Register"
+write 0xecd30004 0x1
+marker 0 "LOCK FPD SYSMON SAT"
+marker 0 "NPI Lock Register"
+write 0xecd3000c 0x1
+marker 0 "FPD_SYSMON_SAT2"
+marker 0 "UNLOCK FPD SYSMON"
+marker 0 "NPI Lock Register"
+write 0xece3000c 0xf9e8d7c6
+marker 0 "SYSMON FPD SATELLITE BASE CONFIGURATION"
+marker 0 "DMA WRITE 1"
+write 0xece30100 0xff
+write 0xece30104 0x1f1d77
+write 0xece30108 0xf
+write 0xece3010c 0x2128
+write 0xece30110 0x2
+write 0xece30114 0x1
+write 0xece30124 0xdcdc2321 0x2de 0 0 0x60524 0x60 0x1bd6446 0x10624d 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+marker 0 "DMA WRITE 2"
+write 0xece30188 0
+write 0xece3018c 0
+write 0xece30190 0
+write 0xece30194 0
+write 0xece30198 0
+write 0xece3019c 0
+write 0xece301a0 0
+write 0xece30500 0 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0 0 0
+write 0xece30524 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+write 0xece3011c 0xf84
+write 0xece30120 0xf8
+write 0xece30118 0x4f
+marker 0 "FPD SATELLITE PCSR END SEQUENCE"
+marker 0 "GATEREG DEASSERT"
+marker 0 "Programming Mask Register"
+write 0xece30000 0x2
+marker 0 "Programming Control Register"
+write 0xece30004 0
+marker 0 "INITSTATE DEASSERT"
+marker 0 "Programming Mask Register"
+write 0xece30000 0x40
+marker 0 "Programming Control Register"
+write 0xece30004 0
+marker 0 "HOLDSTATE DE-ASSERTED AND PCOMPLETE ASSERTED IN AMS SATELLITES."
+marker 0 "Programming Mask Register"
+write 0xece30000 0x81
+marker 0 "Programming Control Register"
+write 0xece30004 0x1
+marker 0 "LOCK FPD SYSMON SAT"
+marker 0 "NPI Lock Register"
+write 0xece3000c 0x1
+marker 0 "FPD_SYSMON_SAT3"
+marker 0 "UNLOCK FPD SYSMON"
+marker 0 "NPI Lock Register"
+write 0xecf3000c 0xf9e8d7c6
+marker 0 "SYSMON FPD SATELLITE BASE CONFIGURATION"
+marker 0 "DMA WRITE 1"
+write 0xecf30100 0xff
+write 0xecf30104 0x1f1d77
+write 0xecf30108 0xf
+write 0xecf3010c 0x2128
+write 0xecf30110 0x2
+write 0xecf30114 0x1
+write 0xecf30124 0xdcdc2321 0x2de 0 0 0x60524 0x60 0x1bd6446 0x10624d 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+marker 0 "DMA WRITE 2"
+write 0xecf30188 0
+write 0xecf3018c 0
+write 0xecf30190 0
+write 0xecf30194 0
+write 0xecf30198 0
+write 0xecf3019c 0
+write 0xecf301a0 0
+write 0xecf30500 0 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0 0 0
+write 0xecf30524 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+write 0xecf3011c 0xf84
+write 0xecf30120 0xf8
+write 0xecf30118 0x4f
+marker 0 "FPD SATELLITE PCSR END SEQUENCE"
+marker 0 "GATEREG DEASSERT"
+marker 0 "Programming Mask Register"
+write 0xecf30000 0x2
+marker 0 "Programming Control Register"
+write 0xecf30004 0
+marker 0 "INITSTATE DEASSERT"
+marker 0 "Programming Mask Register"
+write 0xecf30000 0x40
+marker 0 "Programming Control Register"
+write 0xecf30004 0
+marker 0 "HOLDSTATE DE-ASSERTED AND PCOMPLETE ASSERTED IN AMS SATELLITES."
+marker 0 "Programming Mask Register"
+write 0xecf30000 0x81
+marker 0 "Programming Control Register"
+write 0xecf30004 0x1
+marker 0 "LOCK FPD SYSMON SAT"
+marker 0 "NPI Lock Register"
+write 0xecf3000c 0x1
+marker 0 "CLEAR FPD SSC BYPASS"
+marker 0 "UNLOCK PMC SYSMON"
+marker 0 "NPI Lock Register"
+write 0xf127000c 0xf9e8d7c6
+marker 0 "Description"
+marker 0 "Description"
+mask_write 0xf1270104 0x40000 0
+marker 0 "LOCK PMC SYSMON"
+marker 0 "NPI Lock Register"
+write 0xf127000c 0x1
+marker 0x65 "FPD_DATA"
+marker 0x64 "FPD_CMN"
+write 0xf8168d00 0x4
+write 0xf8168c48 0x141
+write 0xf8168c58 0x88048008
+write 0xf8168c5c 0xc80
+write 0xf8168c08 0x5025
+write 0xf8168c0c 0x5815
+write 0xf8168c10 0x5c05
+write 0xf8168c14 0x6045
+write 0xf8168c18 0x10000f5
+write 0xf8168c1c 0x20000e5
+write 0xf8168c20 0x8000115
+write 0xf8168c24 0x4035
+write 0xf8168c30 0xc40c4100
+write 0xf8168c34 0xc40
+write 0xf8168c38 0xc40c4
+write 0xf8168c3c 0xc41
+write 0xf8168d08 0x80040000
+write 0xf8168d0c 0xc00
+write 0xf8168c00 0x2
+write 0xf8968d00 0x4
+write 0xf8968c48 0x141
+write 0xf8968c58 0x88048008
+write 0xf8968c5c 0xc80
+write 0xf8968c08 0x5025
+write 0xf8968c0c 0x5815
+write 0xf8968c10 0x5c05
+write 0xf8968c14 0x6045
+write 0xf8968c18 0x10000f5
+write 0xf8968c1c 0x20000e5
+write 0xf8968c20 0x8000115
+write 0xf8968c24 0x4035
+write 0xf8968c30 0xc40c4100
+write 0xf8968c34 0xc40
+write 0xf8968c38 0xc40c4
+write 0xf8968c3c 0xc41
+write 0xf8968d08 0x80040000
+write 0xf8968d0c 0xc00
+write 0xf8968c00 0x2
+write 0xf9168d00 0x4
+write 0xf9168c48 0x141
+write 0xf9168c58 0x88048008
+write 0xf9168c5c 0xc80
+write 0xf9168c08 0x5025
+write 0xf9168c0c 0x5815
+write 0xf9168c10 0x5c05
+write 0xf9168c14 0x6045
+write 0xf9168c18 0x10000f5
+write 0xf9168c1c 0x20000e5
+write 0xf9168c20 0x8000115
+write 0xf9168c24 0x4035
+write 0xf9168c30 0xc40c4100
+write 0xf9168c34 0xc40
+write 0xf9168c38 0xc40c4
+write 0xf9168c3c 0xc41
+write 0xf9168d08 0x80040000
+write 0xf9168d0c 0xc00
+write 0xf9168c00 0x2
+write 0xf9968d00 0x4
+write 0xf9968c48 0x141
+write 0xf9968c58 0x88048008
+write 0xf9968c5c 0xc80
+write 0xf9968c08 0x5025
+write 0xf9968c0c 0x5815
+write 0xf9968c10 0x5c05
+write 0xf9968c14 0x6045
+write 0xf9968c18 0x10000f5
+write 0xf9968c1c 0x20000e5
+write 0xf9968c20 0x8000115
+write 0xf9968c24 0x4035
+write 0xf9968c30 0xc40c4100
+write 0xf9968c34 0xc40
+write 0xf9968c38 0xc40c4
+write 0xf9968c3c 0xc41
+write 0xf9968d08 0x80040000
+write 0xf9968d0c 0xc00
+write 0xf9968c00 0x2
+write 0xfa168d00 0x4
+write 0xfa168c48 0x141
+write 0xfa168c58 0x88048008
+write 0xfa168c5c 0xc80
+write 0xfa168c08 0x5025
+write 0xfa168c0c 0x5815
+write 0xfa168c10 0x5c05
+write 0xfa168c14 0x6045
+write 0xfa168c18 0x10000f5
+write 0xfa168c1c 0x20000e5
+write 0xfa168c20 0x8000115
+write 0xfa168c24 0x4035
+write 0xfa168c30 0xc40c4100
+write 0xfa168c34 0xc40
+write 0xfa168c38 0xc40c4
+write 0xfa168c3c 0xc41
+write 0xfa168d08 0x80040000
+write 0xfa168d0c 0xc00
+write 0xfa168c00 0x2
+write 0xfa150d00 0x4
+write 0xfa150c48 0x141
+write 0xfa150c58 0x88048008
+write 0xfa150c5c 0xc80
+write 0xfa150c08 0x5025
+write 0xfa150c0c 0x5815
+write 0xfa150c10 0x5c05
+write 0xfa150c14 0x6045
+write 0xfa150c18 0x10000f5
+write 0xfa150c1c 0x20000e5
+write 0xfa150c20 0x8000115
+write 0xfa150c24 0x60000149
+write 0xfa150c30 0xc40c4100
+write 0xfa150c34 0xc40
+write 0xfa150c38 0xc40c4
+write 0xfa150c3c 0x1081
+write 0xfa150d08 0x80040000
+write 0xfa150d0c 0xc00
+write 0xfa150c00 0x2
+write 0xf8024d00 0x4
+write 0xf8024c48 0x141
+write 0xf8024c58 0x88048008
+write 0xf8024c5c 0xc80
+write 0xf8024c08 0x5025
+write 0xf8024c0c 0x5815
+write 0xf8024c10 0x5c05
+write 0xf8024c14 0x6045
+write 0xf8024c18 0x10000f5
+write 0xf8024c1c 0x20000e5
+write 0xf8024c20 0x8000115
+write 0xf8024c24 0x4035
+write 0xf8024c30 0xc40c4100
+write 0xf8024c34 0xc40
+write 0xf8024c38 0xc40c4
+write 0xf8024c3c 0xc41
+write 0xf8024d08 0x80040000
+write 0xf8024d0c 0xc00
+write 0xf8024c00 0x2
+mask_write 0xf9014a00 0x21 0x21
+write 0xf9024d00 0x4
+write 0xf9024c48 0x141
+write 0xf9024c58 0x88048008
+write 0xf9024c5c 0xc80
+write 0xf9024c0c 0x5815
+write 0xf9024c10 0x5c05
+write 0xf9024c14 0x6045
+write 0xf9024c18 0x10000f5
+write 0xf9024c1c 0x20000e5
+write 0xf9024c24 0x4035
+write 0xf9024c30 0xc40c4100
+write 0xf9024c34 0xc40
+write 0xf9024c38 0xc40c4
+write 0xf9024c3c 0xc41
+write 0xf9024d08 0x80040000
+write 0xf9024d0c 0xc00
+write 0xf9024c00 0x2
+write 0xf8824d00 0x4
+write 0xf8824c48 0x141
+write 0xf8824c58 0x88048008
+write 0xf8824c5c 0xc80
+write 0xf8824c08 0x5025
+write 0xf8824c0c 0x5815
+write 0xf8824c10 0x5c05
+write 0xf8824c14 0x6045
+write 0xf8824c18 0x10000f5
+write 0xf8824c1c 0x20000e5
+write 0xf8824c20 0x8000115
+write 0xf8824c24 0x4035
+write 0xf8824c30 0xc40c4100
+write 0xf8824c34 0xc40
+write 0xf8824c38 0xc40c4
+write 0xf8824c3c 0xc41
+write 0xf8824d08 0x80040000
+write 0xf8824d0c 0xc00
+write 0xf8824c00 0x2
+write 0xfa024d00 0x4
+write 0xfa024c48 0x141
+write 0xfa024c58 0x88048008
+write 0xfa024c5c 0xc80
+write 0xfa024c08 0x5025
+write 0xfa024c0c 0x5815
+write 0xfa024c10 0x5c05
+write 0xfa024c14 0x6045
+write 0xfa024c18 0x10000f5
+write 0xfa024c1c 0x20000e5
+write 0xfa024c20 0x8000115
+write 0xfa024c24 0x4035
+write 0xfa024c30 0xc40c4100
+write 0xfa024c34 0xc40
+write 0xfa024c38 0xc40c4
+write 0xfa024c3c 0xc41
+write 0xfa024d08 0x80040000
+write 0xfa024d0c 0xc00
+write 0xfa024c00 0x2
+write 0xf8100d00 0
+write 0xf8900d00 0x40
+write 0xf9100d00 0x80
+write 0xf9900d00 0xc0
+write 0xf9854c00 0x3f
+write 0xf9854c04 0x18000000
+write 0xfa010c00 0x3f
+write 0xfa010c04 0x70000000
+write 0xfa12f308 0xbe
+write 0xfa12f048 0x400000
+write 0xf982f308 0xbe
+write 0xf982f148 0x40000
+marker 0x65 "FPD_CMN"
+marker 0x64 "FPD_EM"
+marker 0x65 "FPD_EM"
+marker 0x64 "FPD_FINISH"
+# FIXME: this is workaround for CR-1133913
+# Remove this as soon as full solution is implemented.
+# Unlock PSX_CRL register space
+write 0xeb5e001c 0
+# pwr_fpd init_finish
+pm_init_node 0x420c003 0x1
+begin
+  mask_poll 0xeb5e0374 0x1 0 0x1 0x1000003
+  # Set CPM5 Clock Source to FPD
+  psm_sequence
+    # PSMX_LOCAL_REG.DOMAIN_ISO_CNTRL.FPD_CPM5, FPD_CPM5_DFX = 0
+    mask_write 0xebc88400 0x30 0
+  end
+  # CPM5N_CRX.CPM5N_TOPSW_REF_CTRL.SRCSEL = 0b100
+  mask_write 0xe4a0011c 0x7 0x4
+  psm_sequence
+    # PSMX_LOCAL_REG.DOMAIN_ISO_CNTRL.CPM5_GT, CPM5_GT_DFX = 0
+    mask_write 0xebc88400 0x300 0
+  end
+end
+log_string "Done FPD power up."
+marker 0x65 "FPD_FINISH"

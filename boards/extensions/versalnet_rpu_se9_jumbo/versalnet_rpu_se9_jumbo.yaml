@@ -1,0 +1,19 @@
+identifier: versalnet_rpu_se9_jumbo
+name: AMD Development board for Versal NET RPU JUMBO
+arch: arm
+simulation: qemu
+toolchain:
+  - zephyr
+testing:
+  timeout_multiplier: 6
+  ignore_tags:
+    - net
+    - bluetooth
+vendor: amd
+supported:
+  - watchdog
+  - sdhc
+  - dma
+  - spi
+  - flash
+  - i2c

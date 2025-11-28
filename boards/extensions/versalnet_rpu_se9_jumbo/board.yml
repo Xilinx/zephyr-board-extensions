@@ -1,0 +1,5 @@
+boards:
+  - name: versalnet_rpu_se9_jumbo
+    vendor: amd
+    socs:
+      - name: amd_versalnet_rpu
