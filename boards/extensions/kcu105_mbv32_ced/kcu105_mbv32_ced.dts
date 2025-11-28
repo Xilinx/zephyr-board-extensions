@@ -17,7 +17,6 @@
                 #size-cells = <0x0>;
                 #ranges-address-cells = <0x1>;
                 #ranges-size-cells = <0x1>;
-                phandle = <0xd>;
 
                 microblaze_riscv_0: cpu@0 {
                         reg = <0x0>;
@@ -25,48 +24,36 @@
                         compatible = "amd,mbv32", "riscv";
                         device_type = "cpu";
                         riscv,isa = "rv32imac_zicsr_zifencei_zicbom";
-                        phandle = <0x4>;
 
                         cpu_intc: interrupt-controller {
                                 compatible = "riscv,cpu-intc";
                                 interrupt-controller;
                                 #interrupt-cells = <0x1>;
-                                phandle = <0x11>;
                         };
                 };
         };
 
-        clock: clocks {
-                #address-cells = <0x1>;
-                #size-cells = <0x0>;
-                phandle = <0xf>;
+        clk_cpu_0: clk_cpu {
+                compatible = "fixed-clock";
+                clock-frequency = <0x5f5e100>;
+                #clock-cells = <0x0>;
+        };
 
-                clk_cpu_0: clk_cpu {
-                        compatible = "fixed-clock";
-                        clock-frequency = <0x5f5e100>;
-                        #clock-cells = <0x0>;
-                        phandle = <0x10>;
-                };
-
-                clk_bus_0: clk_bus_0 {
-                        compatible = "fixed-clock";
-                        clock-frequency = <0x5f5e100>;
-                        #clock-cells = <0x0>;
-                        phandle = <0xc>;
-                };
+        clk_bus_0: clk_bus_0 {
+                compatible = "fixed-clock";
+                clock-frequency = <0x5f5e100>;
+                #clock-cells = <0x0>;
         };
 
         ddr4_0_memory: memory@80000000 {
                 device_type = "memory";
                 reg = <0x80000000 0x80000000>;
-                phandle = <0x1>;
         };
 
         microblaze_riscv_0_local_memory_dlmb_bram_if_cntlr_memory: memory@0 {
                 compatible = "mmio-sram";
                 device_type = "memory";
                 reg = <0x0 0x20000>;
-                phandle = <0x2>;
         };
 
         chosen {
@@ -78,12 +65,11 @@
 
         aliases {
                 serial0 = "/soc/serial@40600000";
-                spi0 = "/soc/axi_quad_spi@44a00000";
+                spi0 = "/soc/spi@44a00000";
                 i2c0 = "/soc/i2c@40800000";
         };
 
         amba_pl: soc {
-                phandle = <0xb>;
                 #size-cells = <0x1>;
                 #address-cells = <0x1>;
                 compatible = "simple-bus";
@@ -97,7 +83,6 @@
                         compatible = "xlnx,axi-intc-4.1", "xlnx,xps-intc-1.00.a";
                         xlnx,kind-of-intr = <0xa>;
                         #interrupt-cells = <0x2>;
-                        phandle = <0x3>;
                         interrupt-parent = <&cpu_intc>;
                         interrupts-extended = <&cpu_intc 11>;
                 };
@@ -118,13 +103,11 @@
                         #gpio-cells = <0x2>;
                         xlnx,all-outputs = <0x0>;
                         compatible = "xlnx,xps-gpio-1.00.a";
-                        phandle = <0x5>;
 
                         axi_gpio_0_1: gpio2 {
                                 #gpio-cells = <0x2>;
                                 gpio-controller;
                                 compatible = "xlnx,xps-gpio-1.00.a-gpio2";
-                                phandle = <0x6>;
                         };
                 };
 
@@ -144,13 +127,11 @@
                         #gpio-cells = <0x2>;
                         xlnx,all-outputs = <0x0>;
                         compatible = "xlnx,xps-gpio-1.00.a";
-                        phandle = <0x7>;
 
                         axi_gpio_1_1: gpio2 {
                                 #gpio-cells = <0x2>;
                                 gpio-controller;
                                 compatible = "xlnx,xps-gpio-1.00.a-gpio2";
-                                phandle = <0x8>;
                         };
                 };
 
@@ -161,10 +142,9 @@
                         interrupt-parent = <&microblaze_riscv_0_axi_intc>;
                         compatible = "xlnx,xps-iic-2.1";
                         interrupts = <0x2 0x2>;
-                        phandle = <0x9>;
                 };
 
-                axi_quad_spi_0: axi_quad_spi@44a00000 {
+                axi_quad_spi_0: spi@44a00000 {
                         #size-cells = <0x0>;
                         #address-cells = <0x1>;
                         xlnx,num-transfer-bits = <0x8>;
@@ -175,7 +155,6 @@
                         compatible = "xlnx,xps-spi-2.00.a";
                         reg = <0x44a00000 0x10000>;
                         fifo-size = <0x100>;
-                        phandle = <0xa>;
                 };
 
                 axi_timer_0: timer@41c00000 {
@@ -185,7 +164,6 @@
                         interrupt-parent = <&microblaze_riscv_0_axi_intc>;
                         compatible = "amd,xps-timer-1.00.a";
                         interrupts = <0x0 0x2>;
-                        phandle = <0xe>;
                 };
 
                 axi_uartlite_0: serial@40600000 {
@@ -195,7 +173,6 @@
                         interrupt-parent = <&microblaze_riscv_0_axi_intc>;
                         compatible = "xlnx,axi-uartlite-2.0", "xlnx,xps-uartlite-1.00.a";
                         interrupts = <0x1 0x0>;
-                        phandle = <0x12>;
                 };
         };
 };
