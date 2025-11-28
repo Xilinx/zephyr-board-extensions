@@ -1,0 +1,31 @@
+platforms:
+  override_default_platforms: true
+levels:
+  - name: sanity
+    description: >
+      Sanity tests for sp701_mbv32 - basic functionality verification
+    adds:
+      - drivers.console.uart
+      - kernel.common
+      - kernel.timer.monotonic
+  - name: system
+    description: >
+      System level tests for sp701_mbv32 - comprehensive driver and kernel tests
+    adds:
+      - kernel.context
+      - kernel.threads.apis
+      - kernel.timer.timepoints
+      - kernel.timer.timer
+      - sample.net.dhcpv4_client
+  - name: sanity_and_system
+    description: >
+      Combined sanity and system level tests - runs both basic and comprehensive tests
+    inherits:
+      - sanity
+      - system
+  - name: performance
+    description: >
+      Performance tests for sp701_mbv32 - benchmarking and optimization
+    adds:
+      - benchmark.kernel.core
+      - benchmark.kernel.latency

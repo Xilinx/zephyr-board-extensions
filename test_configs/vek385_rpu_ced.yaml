@@ -1,0 +1,36 @@
+platforms:
+  override_default_platforms: true
+levels:
+  - name: sanity
+    description: >
+      Sanity tests for vek385_rpu_ced - basic functionality verification (verified builds)
+    adds:
+      - drivers.console.uart
+      - kernel.common
+      - kernel.timer.monotonic
+  - name: system
+    description: >
+      System level tests for vek385_rpu_ced - comprehensive driver and kernel tests (verified builds)
+    adds:
+      - arch.interrupt
+      - arch.interrupt.minimallibc
+      - arch.interrupt.qemu_cortex_m0
+      - arch.interrupt.qemu_cortex_m0.minimallibc
+      - arch.shared_interrupt
+      - arch.shared_interrupt.lto
+      - kernel.context
+      - kernel.memory_protection
+      - kernel.threads.apis
+      - ufs.ufs_api
+  - name: sanity_and_system
+    description: >
+      Combined sanity and system level tests - runs both basic and comprehensive tests
+    inherits:
+      - sanity
+      - system
+  - name: performance
+    description: >
+      Performance tests for vek385_rpu_ced - benchmarking and optimization
+    adds:
+      - benchmark.kernel.core
+      - benchmark.kernel.latency

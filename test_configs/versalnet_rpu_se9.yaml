@@ -1,0 +1,44 @@
+platforms:
+  override_default_platforms: true
+levels:
+  - name: sanity
+    description: >
+      Sanity tests for versalnet_rpu_se9 - basic functionality verification (verified builds)
+    adds:
+      - drivers.console.uart
+      - kernel.common
+      - kernel.timer.monotonic
+  - name: system
+    description: >
+      System level tests for versalnet_rpu_se9 - comprehensive driver and kernel tests (verified builds)
+    adds:
+      - arch.interrupt
+      - arch.interrupt.minimallibc
+      - arch.interrupt.qemu_cortex_m0
+      - arch.interrupt.qemu_cortex_m0.minimallibc
+      - arch.shared_interrupt
+      - arch.shared_interrupt.lto
+      - kernel.context
+      - kernel.memory_protection
+      - kernel.threads.apis
+      - drivers.eeprom.api
+      - drivers.eeprom.api.build
+  - name: sanity_and_system
+    description: >
+      Combined sanity and system level tests - runs both basic and comprehensive tests
+    inherits:
+      - sanity
+      - system
+  - name: performance
+    description: >
+      Performance tests for versalnet_rpu_se9 - benchmarking and optimization
+    adds:
+      - benchmark.kernel.core
+      - benchmark.kernel.latency
+      - drivers.gpio.performance
+  - name: build_only
+    description: >
+      Build-only tests for versalnet_rpu_se9 - compilation verification
+    adds:
+      - drivers.disk
+      - drivers.watchdog

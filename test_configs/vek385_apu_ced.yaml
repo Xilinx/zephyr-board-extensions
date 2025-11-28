@@ -1,0 +1,30 @@
+platforms:
+  override_default_platforms: true
+levels:
+  - name: sanity
+    description: >
+      Sanity tests for vek385_apu_ced - basic functionality verification
+    adds:
+      - buildsystem.debug.build
+      - kernel.common
+      - sample.hello_world
+  - name: system
+    description: >
+      System level tests for vek385_apu_ced - comprehensive driver and kernel tests
+    adds:
+      - kernel.context
+      - arch.interrupt
+      - kernel.memory_protection
+      - kernel.threads.apis
+  - name: sanity_and_system
+    description: >
+      Combined sanity and system level tests - runs both basic and comprehensive tests
+    inherits:
+      - sanity
+      - system
+  - name: performance
+    description: >
+      Performance tests for vek385_apu_ced - benchmarking and optimization
+    adds:
+      - benchmark.kernel.core
+      - benchmark.kernel.latency

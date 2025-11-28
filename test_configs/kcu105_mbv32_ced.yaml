@@ -1,0 +1,33 @@
+platforms:
+  override_default_platforms: true
+levels:
+  - name: sanity
+    description: >
+      Sanity tests for kcu105_mbv32_ced - basic functionality verification
+    adds:
+      - drivers.console.uart
+      - kernel.common
+      - kernel.timer.monotonic
+  - name: system
+    description: >
+      System level tests for kcu105_mbv32_ced - comprehensive driver and kernel tests
+    adds:
+      - kernel.context
+      - kernel.threads.apis
+      - kernel.timer.timepoints
+      - kernel.timer.timer
+      - drivers.eeprom.api
+      - drivers.eeprom.api.build
+      - drivers.flash.common.default
+  - name: sanity_and_system
+    description: >
+      Combined sanity and system level tests - runs both basic and comprehensive tests
+    inherits:
+      - sanity
+      - system
+  - name: performance
+    description: >
+      Performance tests for kcu105_mbv32_ced - benchmarking and optimization
+    adds:
+      - benchmark.kernel.core
+      - benchmark.kernel.latency

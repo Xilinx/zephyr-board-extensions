@@ -1,0 +1,32 @@
+platforms:
+  override_default_platforms: true
+levels:
+  - name: sanity
+    description: >
+      Sanity tests for versalnet_apu_se9 - basic functionality verification
+    adds:
+      - buildsystem.debug.build
+      - kernel.common
+      - sample.hello_world
+  - name: system
+    description: >
+      System level tests for versalnet_apu_se9 - comprehensive driver and kernel tests
+    adds:
+      - kernel.context
+      - arch.interrupt
+      - kernel.memory_protection
+      - kernel.threads.apis
+      - drivers.eeprom.api
+      - drivers.eeprom.api.build
+  - name: sanity_and_system
+    description: >
+      Combined sanity and system level tests - runs both basic and comprehensive tests
+    inherits:
+      - sanity
+      - system
+  - name: performance
+    description: >
+      Performance tests for versalnet_apu_se9 - benchmarking and optimization
+    adds:
+      - benchmark.kernel.core
+      - benchmark.kernel.latency
