@@ -1,41 +1,524 @@
 /*
- * Copyright (c) 2025, Advanced Micro Devices, Inc.
+ * dts file for Xilinx Versal NET
  *
- * SPDX-License-Identifier: Apache-2.0
+ * Copyright (C) 2022, Xilinx, Inc.
+ * Copyright (C) 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+ *
+ * Michal Simek <michal.simek@amd.com>
  */
 
 /dts-v1/;
-#include <arm64/xilinx/versalnet_a78.dtsi>
-
 / {
-	chosen {
-		zephyr,sram = &sram0;
-		zephyr,console = &uart0;
-		zephyr,shell-uart = &uart0;
-	};
+        compatible = "xlnx,versal-net";
+        model = "Xilinx Versal NET";
+        #address-cells = <0x2>;
+        #size-cells = <0x2>;
+        interrupt-parent = <&gic>;
+        device_id = "xcvn3716";
+        slrcount = <0x1>;
+        family = "VersalNet";
+        speed_grade = "2LHPV";
+        pruned-sdt = <0x1>;
 
+        cpus_a78: cpus {
+                phandle = <0xa7>;
+                #address-cells = <0x1>;
+                #size-cells = <0x0>;
+
+                psx_cortexa78_0: cpu@0 {
+                        phandle = <0x77>;
+                        compatible = "arm,cortex-a78";
+                        device_type = "cpu";
+                        enable-method = "psci";
+                        reg = <0x0>;
+                        clock-frequency = <0x5f5dd19>;
+                };
+
+                psx_cortexa78_1: cpu@100 {
+                        phandle = <0x78>;
+                        compatible = "arm,cortex-a78";
+                        device_type = "cpu";
+                        enable-method = "psci";
+                        reg = <0x100>;
+                        clock-frequency = <0x5f5dd19>;
+                };
+
+                psx_cortexa78_2: cpu@200 {
+                        phandle = <0x79>;
+                        compatible = "arm,cortex-a78";
+                        device_type = "cpu";
+                        enable-method = "psci";
+                        reg = <0x200>;
+                        clock-frequency = <0x5f5dd19>;
+                };
+
+                psx_cortexa78_3: cpu@300 {
+                        phandle = <0x7a>;
+                        compatible = "arm,cortex-a78";
+                        device_type = "cpu";
+                        enable-method = "psci";
+                        reg = <0x300>;
+                        clock-frequency = <0x5f5dd19>;
+                };
+
+                psx_cortexa78_4: cpu@10000 {
+                        phandle = <0x7b>;
+                        compatible = "arm,cortex-a78";
+                        device_type = "cpu";
+                        enable-method = "psci";
+                        reg = <0x10000>;
+                        clock-frequency = <0x5f5dd19>;
+                };
+
+                psx_cortexa78_5: cpu@10100 {
+                        phandle = <0x7c>;
+                        compatible = "arm,cortex-a78";
+                        device_type = "cpu";
+                        enable-method = "psci";
+                        reg = <0x10100>;
+                        clock-frequency = <0x5f5dd19>;
+                };
+
+                psx_cortexa78_6: cpu@10200 {
+                        phandle = <0x7d>;
+                        compatible = "arm,cortex-a78";
+                        device_type = "cpu";
+                        enable-method = "psci";
+                        reg = <0x10200>;
+                        clock-frequency = <0x5f5dd19>;
+                };
+
+                psx_cortexa78_7: cpu@10300 {
+                        phandle = <0x7e>;
+                        compatible = "arm,cortex-a78";
+                        device_type = "cpu";
+                        enable-method = "psci";
+                        reg = <0x10300>;
+                        clock-frequency = <0x5f5dd19>;
+                };
+
+                psx_cortexa78_8: cpu@20000 {
+                        phandle = <0x7f>;
+                        compatible = "arm,cortex-a78";
+                        device_type = "cpu";
+                        enable-method = "psci";
+                        reg = <0x20000>;
+                        clock-frequency = <0x5f5dd19>;
+                };
+
+                psx_cortexa78_9: cpu@20100 {
+                        phandle = <0x80>;
+                        compatible = "arm,cortex-a78";
+                        device_type = "cpu";
+                        enable-method = "psci";
+                        reg = <0x20100>;
+                        clock-frequency = <0x5f5dd19>;
+                };
+
+                psx_cortexa78_10: cpu@20200 {
+                        phandle = <0x81>;
+                        compatible = "arm,cortex-a78";
+                        device_type = "cpu";
+                        enable-method = "psci";
+                        reg = <0x20200>;
+                        clock-frequency = <0x5f5dd19>;
+                };
+
+                psx_cortexa78_11: cpu@20300 {
+                        phandle = <0x82>;
+                        compatible = "arm,cortex-a78";
+                        device_type = "cpu";
+                        enable-method = "psci";
+                        reg = <0x20300>;
+                        clock-frequency = <0x5f5dd19>;
+                };
+
+                psx_cortexa78_12: cpu@30000 {
+                        phandle = <0x83>;
+                        compatible = "arm,cortex-a78";
+                        device_type = "cpu";
+                        enable-method = "psci";
+                        reg = <0x30000>;
+                        clock-frequency = <0x5f5dd19>;
+                };
+
+                psx_cortexa78_13: cpu@30100 {
+                        phandle = <0x84>;
+                        compatible = "arm,cortex-a78";
+                        device_type = "cpu";
+                        enable-method = "psci";
+                        reg = <0x30100>;
+                        clock-frequency = <0x5f5dd19>;
+                };
+
+                psx_cortexa78_14: cpu@30200 {
+                        phandle = <0x85>;
+                        compatible = "arm,cortex-a78";
+                        device_type = "cpu";
+                        enable-method = "psci";
+                        reg = <0x30200>;
+                        clock-frequency = <0x5f5dd19>;
+                };
+
+                psx_cortexa78_15: cpu@30300 {
+                        phandle = <0x86>;
+                        compatible = "arm,cortex-a78";
+                        device_type = "cpu";
+                        enable-method = "psci";
+                        reg = <0x30300>;
+                        clock-frequency = <0x5f5dd19>;
+                };
+        };
+
+        aliases {
+                serial0 = "/axi/serial@f1920000";
+                serial1 = "/axi/serial@f1930000";
+                mmc0 = "/axi/mmc@f1040000";
+                i2c0 = "/axi/i2c@f1940000";
+                i2c1 = "/axi/i2c@f1950000";
+                watchdog0 = "/axi/watchdog@ecc10000";
+        };
+
+        timer: timer {
+                phandle = <0xc4>;
+                compatible = "arm,armv8-timer";
+                interrupts = <0x1 0xd 0x4 0xa4 0x1 0xe 0x4 0xa4 0x1 0xb 0x4 0xa4 0x1 0xa 0x4 0xa4>;
+        };
+
+        amba: axi {
+                phandle = <0x2>;
+                compatible = "simple-bus";
+                bootph-all;
+                #address-cells = <0x2>;
+                #size-cells = <0x2>;
+                ranges;
+                interrupt-parent = <&gic>;
+                /* Proxy Interrupt Controller */
+
+                adma0: dma-controller@ebd00000 {
+                        phandle = <0x2d>;
+                        compatible = "xlnx,zynqmp-dma-1.0";
+                        reg = <0x0 0xebd00000 0x0 0x1000>;
+                        interrupts = <0x0 0x48 0x4 0xa0>;
+                        clock-names = "clk_main", "clk_apb";
+                        #dma-cells = <0x1>;
+                        xlnx,bus-width = <0x40>;
+                        clocks = <&adma_ref_clk>, <&adma_ref_clk>;
+                };
+
+                adma1: dma-controller@ebd10000 {
+                        phandle = <0x2e>;
+                        compatible = "xlnx,zynqmp-dma-1.0";
+                        reg = <0x0 0xebd10000 0x0 0x1000>;
+                        interrupts = <0x0 0x49 0x4 0xa0>;
+                        clock-names = "clk_main", "clk_apb";
+                        #dma-cells = <0x1>;
+                        xlnx,bus-width = <0x40>;
+                        clocks = <&adma_ref_clk>, <&adma_ref_clk>;
+                };
+
+                adma2: dma-controller@ebd20000 {
+                        phandle = <0x2f>;
+                        compatible = "xlnx,zynqmp-dma-1.0";
+                        reg = <0x0 0xebd20000 0x0 0x1000>;
+                        interrupts = <0x0 0x4a 0x4 0xa0>;
+                        clock-names = "clk_main", "clk_apb";
+                        #dma-cells = <0x1>;
+                        xlnx,bus-width = <0x40>;
+                        clocks = <&adma_ref_clk>, <&adma_ref_clk>;
+                };
+
+                adma3: dma-controller@ebd30000 {
+                        phandle = <0x30>;
+                        compatible = "xlnx,zynqmp-dma-1.0";
+                        reg = <0x0 0xebd30000 0x0 0x1000>;
+                        interrupts = <0x0 0x4b 0x4 0xa0>;
+                        clock-names = "clk_main", "clk_apb";
+                        #dma-cells = <0x1>;
+                        xlnx,bus-width = <0x40>;
+                        clocks = <&adma_ref_clk>, <&adma_ref_clk>;
+                };
+
+                adma4: dma-controller@ebd40000 {
+                        phandle = <0x31>;
+                        compatible = "xlnx,zynqmp-dma-1.0";
+                        reg = <0x0 0xebd40000 0x0 0x1000>;
+                        interrupts = <0x0 0x4c 0x4 0xa0>;
+                        clock-names = "clk_main", "clk_apb";
+                        #dma-cells = <0x1>;
+                        xlnx,bus-width = <0x40>;
+                        clocks = <&adma_ref_clk>, <&adma_ref_clk>;
+                };
+
+                adma5: dma-controller@ebd50000 {
+                        phandle = <0x32>;
+                        compatible = "xlnx,zynqmp-dma-1.0";
+                        reg = <0x0 0xebd50000 0x0 0x1000>;
+                        interrupts = <0x0 0x4d 0x4 0xa0>;
+                        clock-names = "clk_main", "clk_apb";
+                        #dma-cells = <0x1>;
+                        xlnx,bus-width = <0x40>;
+                        clocks = <&adma_ref_clk>, <&adma_ref_clk>;
+                };
+
+                adma6: dma-controller@ebd60000 {
+                        phandle = <0x33>;
+                        compatible = "xlnx,zynqmp-dma-1.0";
+                        reg = <0x0 0xebd60000 0x0 0x1000>;
+                        interrupts = <0x0 0x4e 0x4 0xa0>;
+                        clock-names = "clk_main", "clk_apb";
+                        #dma-cells = <0x1>;
+                        xlnx,bus-width = <0x40>;
+                        clocks = <&adma_ref_clk>, <&adma_ref_clk>;
+                };
+
+                adma7: dma-controller@ebd70000 {
+                        phandle = <0x34>;
+                        compatible = "xlnx,zynqmp-dma-1.0";
+                        reg = <0x0 0xebd70000 0x0 0x1000>;
+                        interrupts = <0x0 0x4f 0x4 0xa0>;
+                        clock-names = "clk_main", "clk_apb";
+                        #dma-cells = <0x1>;
+                        xlnx,bus-width = <0x40>;
+                        clocks = <&adma_ref_clk>, <&adma_ref_clk>;
+                };
+
+                can0: can@f1980000 {
+                        phandle = <0x68>;
+                        compatible = "xlnx,canfd-2.0";
+                        reg = <0x0 0xf1980000 0x0 0x6000>;
+                        interrupts = <0x0 0x1b 0x4 0xa0>;
+                        clocks = <&can0_ref_clock>;
+                };
+
+                can1: can@f1990000 {
+                        phandle = <0x69>;
+                        compatible = "xlnx,canfd-2.0";
+                        reg = <0x0 0xf1990000 0x0 0x6000>;
+                        interrupts = <0x0 0x1c 0x4 0xa0>;
+                        clocks = <&can0_ref_clock>;
+                };
+
+                gpio0: gpio@f19d0000 {
+                        phandle = <0x6c>;
+                        compatible = "xlnx,ps-gpio";
+                        reg = <0x0 0xf19d0000 0x0 0x1000>;
+                        interrupts = <0x0 0x14 0x4 0xa0>;
+                        #address-cells = <0x1>;
+                        #size-cells = <0x0>;
+
+                        gpio0_bank0: gpio0_bank@0 {
+                                compatible = "xlnx,ps-gpio-bank";
+                                reg = <0x0>;
+                                #gpio-cells = <0x2>;
+                                gpio-controller;
+                                ngpios = <0x1a>;
+                        };
+
+                        gpio0_bank3: gpio0_bank@3 {
+                                compatible = "xlnx,ps-gpio-bank";
+                                reg = <0x3>;
+                                #gpio-cells = <0x2>;
+                                gpio-controller;
+                                ngpios = <0x20>;
+                        };
+                };
+
+                gpio1: gpio@f1020000 {
+                        phandle = <0x4e>;
+                        compatible = "xlnx,ps-gpio";
+                        reg = <0x0 0xf1020000 0x0 0x1000>;
+                        interrupts = <0x0 0xb4 0x4 0xa0>;
+                        #address-cells = <0x1>;
+                        #size-cells = <0x0>;
+
+                        gpio1_bank0: gpio1_bank@0 {
+                                compatible = "xlnx,ps-gpio-bank";
+                                reg = <0x0>;
+                                #gpio-cells = <0x2>;
+                                gpio-controller;
+                                ngpios = <0x1a>;
+                        };
+
+                        gpio1_bank1: gpio1_bank@1 {
+                                compatible = "xlnx,ps-gpio-bank";
+                                reg = <0x1>;
+                                #gpio-cells = <0x2>;
+                                gpio-controller;
+                                ngpios = <0x1a>;
+                        };
+
+                        gpio1_bank3: gpio1_bank@3 {
+                                compatible = "xlnx,ps-gpio-bank";
+                                reg = <0x3>;
+                                #gpio-cells = <0x2>;
+                                gpio-controller;
+                                ngpios = <0x20>;
+                        };
+
+                        gpio1_bank4: gpio1_bank@4 {
+                                compatible = "xlnx,ps-gpio-bank";
+                                reg = <0x4>;
+                                #gpio-cells = <0x2>;
+                                gpio-controller;
+                                ngpios = <0x20>;
+                        };
+                };
+
+                i2c0: i2c@f1940000 {
+                        phandle = <0x66>;
+                        compatible = "cdns,i2c";
+                        status = "okay";
+                        reg = <0x0 0xf1940000 0x0 0x1000>;
+                        interrupt-parent = <&gic>;
+                        interrupts = <0x0 0x15 0x4 0xa0>;
+                        clock-frequency = <0x61a80>;
+                        #address-cells = <0x1>;
+                        #size-cells = <0x0>;
+                        fifo-depth = <0x10>;
+                        clocks = <&can0_ref_clock>;
+                };
+
+                i2c1: i2c@f1950000 {
+                        phandle = <0x67>;
+                        compatible = "cdns,i2c";
+                        status = "okay";
+                        reg = <0x0 0xf1950000 0x0 0x1000>;
+                        interrupt-parent = <&gic>;
+                        interrupts = <0x0 0x16 0x4 0xa0>;
+                        clock-frequency = <0x61a80>;
+                        #address-cells = <0x1>;
+                        #size-cells = <0x0>;
+                        fifo-depth = <0x10>;
+                        clocks = <&can0_ref_clock>;
+                };
+
+                sdhci0: mmc@f1040000 {
+                        phandle = <0x50>;
+                        compatible = "xlnx,versal-8.9a";
+                        reg = <0x0 0xf1040000 0x0 0x10000>;
+                        interrupts = <0x0 0xb8 0x4 0xa0>;
+                        power-delay-ms = <0xa>;
+                        clocks = <&sdhci0_ref_clock>;
+
+                        sdmmc {
+                                compatible = "zephyr,sdmmc-disk";
+                        };
+                };
+
+                serial0: serial@f1920000 {
+                        phandle = <0x64>;
+                        compatible = "arm,sbsa-uart";
+                        status = "okay";
+                        reg = <0x0 0xf1920000 0x0 0x1000>;
+                        interrupt-parent = <&gic>;
+                        interrupts = <0x0 0x19 0x4 0xa0>;
+                        interrupt-names = "serial0";
+                };
+
+                serial1: serial@f1930000 {
+                        phandle = <0x65>;
+                        compatible = "arm,sbsa-uart";
+                        status = "okay";
+                        reg = <0x0 0xf1930000 0x0 0x1000>;
+                        interrupt-parent = <&gic>;
+                        interrupts = <0x0 0x1a 0x4 0xa0>;
+                        interrupt-names = "serial1";
+                };
+
+                wwdt0: watchdog@ecc10000 {
+                        phandle = <0x43>;
+                        compatible = "xlnx,versal-wwdt-1.0", "xlnx,versal-wwdt";
+                        reg = <0x0 0xecc10000 0x0 0x10000>;
+                        clocks = <&wwdt0_ref_clock>;
+                };
+
+                wwdt1: watchdog@ecd10000 {
+                        phandle = <0x45>;
+                        compatible = "xlnx,versal-wwdt-1.0", "xlnx,versal-wwdt";
+                        reg = <0x0 0xecd10000 0x0 0x10000>;
+                        clocks = <&wwdt0_ref_clock>;
+                };
+
+                wwdt2: watchdog@ece10000 {
+                        phandle = <0x47>;
+                        compatible = "xlnx,versal-wwdt-1.0", "xlnx,versal-wwdt";
+                        reg = <0x0 0xece10000 0x0 0x10000>;
+                        clocks = <&wwdt0_ref_clock>;
+                };
+
+                wwdt3: watchdog@ecf10000 {
+                        phandle = <0x49>;
+                        compatible = "xlnx,versal-wwdt-1.0", "xlnx,versal-wwdt";
+                        reg = <0x0 0xecf10000 0x0 0x10000>;
+                        clocks = <&wwdt0_ref_clock>;
+                };
+
+                lpd_wwdt0: watchdog@ea420000 {
+                        phandle = <0x12>;
+                        compatible = "xlnx,versal-wwdt-1.0", "xlnx,versal-wwdt";
+                        reg = <0x0 0xea420000 0x0 0x10000>;
+                        clocks = <&wwdt0_ref_clock>;
+                };
+
+                gic: interrupt-controller@e2000000 {
+                        phandle = <0x10>;
+                        compatible = "arm,gic-v3", "arm,gic";
+                        #interrupt-cells = <0x4>;
+                        reg = <0x0 0xe2000000 0x0 0x10000 0x0 0xe2060000 0x0 0x200000>;
+                        interrupt-controller;
+                        status = "okay";
+                };
+        };
+
+        axi_noc2_0_ddr_memory: memory@00000000 {
+                phandle = <0x4>;
+                compatible = "xlnx,axi-noc2-1.0";
+                device_type = "memory";
+                reg = <0x0 0x0 0x0 0x80000000>;
+        };
+
+        psx_wizard_0_psxl_0_psx_ocm_ram_0_memory: memory@BBF00000 {
+                phandle = <0x7>;
+                compatible = "xlnx,psx-ocm-ram-11.0", "mmio-sram";
+                device_type = "memory";
+                reg = <0x0 0xbbf00000 0x0 0x80000>;
+        };
+
+        chosen {
+                stdout-path = "serial1:115200n8";
+                zephyr,console = "serial1";
+                zephyr,shell-uart = "serial1";
+                zephyr,canbus = "/axi/can@f1980000";
+                zephyr,sram = "/memory@00000000";
+        };
+
+        adma_ref_clk: adma_ref_clk {
+                compatible = "fixed-clock";
+                #clock-cells = <0x0>;
+                clock-frequency = <0x1ad27480>;
+        };
+
+        can0_ref_clock: can0_ref_clock {
+                compatible = "fixed-clock";
+                #clock-cells = <0x0>;
+                clock-frequency = <0x98961be>;
+        };
+
+        sdhci0_ref_clock: sdhci0_ref_clock {
+                compatible = "fixed-clock";
+                #clock-cells = <0x0>;
+                clock-frequency = <0xbebba31>;
+        };
+
+        wwdt0_ref_clock: wwdt0_ref_clock {
+                compatible = "fixed-clock";
+                #clock-cells = <0x0>;
+                clock-frequency = <0x8f0cba9>;
+        };
+
+        psci  {
+                compatible = "arm,psci-1.1";
+                method = "smc";
+        };
 };
-
-&cpu0 {
-	 clock-frequency = <100000000>;
-};
-
-&soc {
-	sram0: memory@0 {
-		compatible = "mmio-sram";
-		reg = <0x0 0x00000 0x0 DT_SIZE_M(2048)>;
-	};
-};
-
-&uart1 {
-	status = "okay";
-	current-speed = <115200>;
-	clock-frequency = <100000000>;
-};
-
-&uart0 {
-	status = "okay";
-	current-speed = <115200>;
-	clock-frequency = <100000000>;
-};
-

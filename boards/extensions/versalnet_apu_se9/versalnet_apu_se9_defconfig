@@ -18,3 +18,9 @@ CONFIG_UART_CONSOLE=y
 CONFIG_UART_PL011=y
 
 CONFIG_ARMV8_A_NS=y
+# Default is 12 for ARM64_VA_BITS_40. WDT requires additional page table splits.
+CONFIG_MAX_XLAT_TABLES=40
+
+# Enable I2C, EEPROM
+CONFIG_I2C=y
+CONFIG_EEPROM=y
