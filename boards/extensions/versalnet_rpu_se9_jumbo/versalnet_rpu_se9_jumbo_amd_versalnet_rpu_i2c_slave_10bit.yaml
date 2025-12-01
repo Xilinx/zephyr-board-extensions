@@ -1,0 +1,19 @@
+identifier: versalnet_rpu_se9_jumbo/amd_versalnet_rpu_i2c_slave_10bit
+name: AMD Development board for Versal NET RPU JUMBO I2C SLAVE 10bit
+arch: arm
+simulation: qemu
+toolchain:
+  - zephyr
+testing:
+  timeout_multiplier: 6
+  ignore_tags:
+    - net
+    - bluetooth
+vendor: amd
+supported:
+  - watchdog
+  - sdhc
+  - dma
+  - spi
+  - flash
+  - i2c
