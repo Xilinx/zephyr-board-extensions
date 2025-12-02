@@ -24,6 +24,6 @@ config RISCV_ISA_EXT_ZIFENCEI
 	default y
 
 config NUM_IRQS
-	default 16
+	default 18
 
 endif

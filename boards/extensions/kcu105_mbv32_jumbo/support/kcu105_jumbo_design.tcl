@@ -143,6 +143,9 @@ xilinx.com:ip:proc_sys_reset:5.0\
 xilinx.com:ip:smartconnect:1.0\
 xilinx.com:ip:axi_gpio:2.0\
 xilinx.com:ip:axi_timebase_wdt:3.0\
+xilinx.com:ip:xlconstant:1.1\
+xilinx.com:ip:xlslice:1.0\
+xilinx.com:ip:xlconcat:2.1\
 xilinx.com:ip:lmb_v10:3.0\
 xilinx.com:ip:lmb_bram_if_cntlr:4.0\
 xilinx.com:ip:blk_mem_gen:8.4\
@@ -318,10 +321,6 @@ proc create_root_design { parentCell } {
 
   set led_8bits [ create_bd_intf_port -mode Master -vlnv xilinx.com:interface:gpio_rtl:1.0 led_8bits ]
 
-  set push_buttons_5bits [ create_bd_intf_port -mode Master -vlnv xilinx.com:interface:gpio_rtl:1.0 push_buttons_5bits ]
-
-  set rotary_switch [ create_bd_intf_port -mode Master -vlnv xilinx.com:interface:gpio_rtl:1.0 rotary_switch ]
-
 
   # Create ports
   set reset [ create_bd_port -dir I -type rst reset ]
@@ -393,7 +392,7 @@ proc create_root_design { parentCell } {
 
   # Create instance: microblaze_riscv_0_xlconcat, and set properties
   set microblaze_riscv_0_xlconcat [ create_bd_cell -type inline_hdl -vlnv xilinx.com:inline_hdl:ilconcat:1.0 microblaze_riscv_0_xlconcat ]
-  set_property CONFIG.NUM_PORTS {5} $microblaze_riscv_0_xlconcat
+  set_property CONFIG.NUM_PORTS {6} $microblaze_riscv_0_xlconcat
 
 
   # Create instance: mdm_1, and set properties
@@ -427,23 +426,38 @@ proc create_root_design { parentCell } {
   ] $axi_gpio_0
 
 
-  # Create instance: axi_gpio_1, and set properties
-  set axi_gpio_1 [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_gpio:2.0 axi_gpio_1 ]
+  # Create instance: axi_gpio, and set properties
+  set axi_gpio [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_gpio:2.0 axi_gpio ]
   set_property -dict [list \
-    CONFIG.GPIO2_BOARD_INTERFACE {rotary_switch} \
-    CONFIG.GPIO_BOARD_INTERFACE {push_buttons_5bits} \
+    CONFIG.C_ALL_INPUTS {0} \
+    CONFIG.C_GPIO_WIDTH {2} \
+    CONFIG.C_INTERRUPT_PRESENT {1} \
+    CONFIG.C_IS_DUAL {0} \
+    CONFIG.GPIO2_BOARD_INTERFACE {Custom} \
+    CONFIG.GPIO_BOARD_INTERFACE {Custom} \
     CONFIG.USE_BOARD_FLOW {true} \
-  ] $axi_gpio_1
+  ] $axi_gpio
 
 
   # Create instance: axi_timebase_wdt_0, and set properties
   set axi_timebase_wdt_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_timebase_wdt:3.0 axi_timebase_wdt_0 ]
 
+  # Create instance: xlconstant_0, and set properties
+  set xlconstant_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconstant:1.1 xlconstant_0 ]
+  set_property CONFIG.CONST_VAL {0} $xlconstant_0
+
+
+  # Create instance: xlslice_0, and set properties
+  set xlslice_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlslice:1.0 xlslice_0 ]
+  set_property CONFIG.DIN_WIDTH {2} $xlslice_0
+
+
+  # Create instance: xlconcat_0, and set properties
+  set xlconcat_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconcat:2.1 xlconcat_0 ]
+
   # Create interface connections
   connect_bd_intf_net -intf_net axi_gpio_0_GPIO [get_bd_intf_ports dip_switches_4bits] [get_bd_intf_pins axi_gpio_0/GPIO]
   connect_bd_intf_net -intf_net axi_gpio_0_GPIO2 [get_bd_intf_ports led_8bits] [get_bd_intf_pins axi_gpio_0/GPIO2]
-  connect_bd_intf_net -intf_net axi_gpio_1_GPIO [get_bd_intf_ports push_buttons_5bits] [get_bd_intf_pins axi_gpio_1/GPIO]
-  connect_bd_intf_net -intf_net axi_gpio_1_GPIO2 [get_bd_intf_ports rotary_switch] [get_bd_intf_pins axi_gpio_1/GPIO2]
   connect_bd_intf_net -intf_net axi_iic_0_IIC [get_bd_intf_ports iic_main] [get_bd_intf_pins axi_iic_0/IIC]
   connect_bd_intf_net -intf_net axi_quad_spi_0_SPI_1 [get_bd_intf_ports spi_flash] [get_bd_intf_pins axi_quad_spi_0/SPI_1]
   connect_bd_intf_net -intf_net axi_smc_M00_AXI [get_bd_intf_pins axi_smc/M00_AXI] [get_bd_intf_pins ddr4_0/C0_DDR4_S_AXI]
@@ -458,7 +472,7 @@ proc create_root_design { parentCell } {
   connect_bd_intf_net -intf_net microblaze_riscv_0_axi_periph_M03_AXI [get_bd_intf_pins microblaze_riscv_0_axi_periph/M03_AXI] [get_bd_intf_pins axi_uartlite_0/S_AXI]
   connect_bd_intf_net -intf_net microblaze_riscv_0_axi_periph_M04_AXI [get_bd_intf_pins microblaze_riscv_0_axi_periph/M04_AXI] [get_bd_intf_pins axi_timer_0/S_AXI]
   connect_bd_intf_net -intf_net microblaze_riscv_0_axi_periph_M05_AXI [get_bd_intf_pins microblaze_riscv_0_axi_periph/M05_AXI] [get_bd_intf_pins axi_gpio_0/S_AXI]
-  connect_bd_intf_net -intf_net microblaze_riscv_0_axi_periph_M06_AXI [get_bd_intf_pins microblaze_riscv_0_axi_periph/M06_AXI] [get_bd_intf_pins axi_gpio_1/S_AXI]
+  connect_bd_intf_net -intf_net microblaze_riscv_0_axi_periph_M06_AXI [get_bd_intf_pins microblaze_riscv_0_axi_periph/M06_AXI] [get_bd_intf_pins axi_gpio/S_AXI]
   connect_bd_intf_net -intf_net microblaze_riscv_0_axi_periph_M07_AXI [get_bd_intf_pins axi_timebase_wdt_0/S_AXI] [get_bd_intf_pins microblaze_riscv_0_axi_periph/M07_AXI]
   connect_bd_intf_net -intf_net microblaze_riscv_0_debug [get_bd_intf_pins mdm_1/MBDEBUG_0] [get_bd_intf_pins microblaze_riscv_0/DEBUG]
   connect_bd_intf_net -intf_net microblaze_riscv_0_dlmb_1 [get_bd_intf_pins microblaze_riscv_0/DLMB] [get_bd_intf_pins microblaze_riscv_0_local_memory/DLMB]
@@ -467,6 +481,10 @@ proc create_root_design { parentCell } {
   connect_bd_intf_net -intf_net microblaze_riscv_0_interrupt [get_bd_intf_pins microblaze_riscv_0_axi_intc/interrupt] [get_bd_intf_pins microblaze_riscv_0/INTERRUPT]
 
   # Create port connections
+  connect_bd_net -net axi_gpio_gpio_io_o  [get_bd_pins axi_gpio/gpio_io_o] \
+  [get_bd_pins xlslice_0/Din]
+  connect_bd_net -net axi_gpio_ip2intc_irpt  [get_bd_pins axi_gpio/ip2intc_irpt] \
+  [get_bd_pins microblaze_riscv_0_xlconcat/In5]
   connect_bd_net -net axi_iic_0_iic2intc_irpt  [get_bd_pins axi_iic_0/iic2intc_irpt] \
   [get_bd_pins microblaze_riscv_0_xlconcat/In2]
   connect_bd_net -net axi_quad_spi_0_ip2intc_irpt  [get_bd_pins axi_quad_spi_0/ip2intc_irpt] \
@@ -508,7 +526,7 @@ proc create_root_design { parentCell } {
   [get_bd_pins microblaze_riscv_0_axi_periph/M04_ACLK] \
   [get_bd_pins axi_gpio_0/s_axi_aclk] \
   [get_bd_pins microblaze_riscv_0_axi_periph/M05_ACLK] \
-  [get_bd_pins axi_gpio_1/s_axi_aclk] \
+  [get_bd_pins axi_gpio/s_axi_aclk] \
   [get_bd_pins microblaze_riscv_0_axi_periph/M06_ACLK] \
   [get_bd_pins axi_timebase_wdt_0/s_axi_aclk] \
   [get_bd_pins microblaze_riscv_0_axi_periph/M07_ACLK]
@@ -536,16 +554,22 @@ proc create_root_design { parentCell } {
   [get_bd_pins microblaze_riscv_0_axi_periph/M04_ARESETN] \
   [get_bd_pins axi_gpio_0/s_axi_aresetn] \
   [get_bd_pins microblaze_riscv_0_axi_periph/M05_ARESETN] \
-  [get_bd_pins axi_gpio_1/s_axi_aresetn] \
+  [get_bd_pins axi_gpio/s_axi_aresetn] \
   [get_bd_pins microblaze_riscv_0_axi_periph/M06_ARESETN] \
   [get_bd_pins axi_timebase_wdt_0/s_axi_aresetn] \
   [get_bd_pins microblaze_riscv_0_axi_periph/M07_ARESETN]
   connect_bd_net -net rst_ddr4_0_300M_peripheral_aresetn  [get_bd_pins rst_ddr4_0_300M/peripheral_aresetn] \
   [get_bd_pins ddr4_0/c0_ddr4_aresetn]
+  connect_bd_net -net xlconcat_0_dout  [get_bd_pins xlconcat_0/dout] \
+  [get_bd_pins axi_gpio/gpio_io_i]
+  connect_bd_net -net xlconstant_0_dout  [get_bd_pins xlconstant_0/dout] \
+  [get_bd_pins xlconcat_0/In0]
+  connect_bd_net -net xlslice_0_Dout  [get_bd_pins xlslice_0/Dout] \
+  [get_bd_pins xlconcat_0/In1]
 
   # Create address segments
   assign_bd_address -offset 0x40000000 -range 0x00010000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs axi_gpio_0/S_AXI/Reg] -force
-  assign_bd_address -offset 0x40010000 -range 0x00010000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs axi_gpio_1/S_AXI/Reg] -force
+  assign_bd_address -offset 0x40010000 -range 0x00010000 -with_name SEG_axi_gpio_1_Reg -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs axi_gpio/S_AXI/Reg] -force
   assign_bd_address -offset 0x40800000 -range 0x00010000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs axi_iic_0/S_AXI/Reg] -force
   assign_bd_address -offset 0x44A00000 -range 0x00010000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs axi_quad_spi_0/AXI_LITE/Reg] -force
   assign_bd_address -offset 0x41A00000 -range 0x00010000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs axi_timebase_wdt_0/S_AXI/Reg] -force

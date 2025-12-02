@@ -12,6 +12,13 @@
 		i2c-channel-1 = &ch3;
 		watchdog0 = &axi_timebase_wdt_0;
 	};
+
+	loop {
+		compatible = "test-gpio-basic-api";
+
+		out-gpios = <&axi_gpio 0 0>; /* AXI-GPIO CHANNEL 0 PIN 0 */
+		in-gpios = <&axi_gpio 1 0>; /* AXI-GPIO CHANNEL 0 PIN 1 */
+	};
 };
 &axi_iic_0 {
 	status = "okay";
