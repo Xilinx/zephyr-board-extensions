@@ -12,6 +12,9 @@
 # - SPI (AXI SPI): Serial Peripheral Interface driver
 #   Tests: drivers.flash.common.default
 #
+# - GPIO: General Purpose Input/Output driver
+#   Tests: drivers.gpio.mbv32, drivers.gpio.2pin
+#
 # Additional validated drivers:
 # - Timer/Counter
 # - Kernel subsystems (context switching, threads, timers)
@@ -38,6 +41,8 @@ levels:
       - drivers.eeprom.api
       - drivers.eeprom.api.build
       - drivers.flash.common.default
+      - drivers.gpio.2pin
+      - drivers.gpio.mbv32
   - name: sanity_and_system
     description: >
       Combined sanity and system level tests - runs both basic and comprehensive tests

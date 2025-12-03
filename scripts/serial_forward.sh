@@ -28,7 +28,7 @@ configure_board_serial() {
             ;;
         
         kcu105_mbv32_jumbo)
-            SERIAL_PORT="com0"
+            SERIAL_PORT="com1"
             BAUDRATE="115200"
             ;;
         
