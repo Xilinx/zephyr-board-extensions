@@ -1,0 +1,47 @@
+# Board: kv260_gpio_r5
+# Description: Test configuration for KV260 GPIO R5 board
+#
+# Supported Drivers and Tests:
+# ----------------------------
+# - UART (Cadence UART): Console and communication driver
+#   Tests: drivers.console.uart
+#
+# - GPIO: General Purpose Input/Output driver
+#   Tests: drivers.gpio.kv260_r5, drivers.gpio.2pin
+#
+# Additional validated features:
+# - Timer/Counter: Tests: kernel.timer.monotonic
+# - Interrupt handling: Tests: arch.interrupt, arch.shared_interrupt
+# - Memory protection: Tests: kernel.memory_protection
+# - Kernel subsystems (context switching, threads)
+# - Performance benchmarking
+
+levels:
+  - name: sanity
+    description: >
+      Sanity tests for kv260_gpio_r5 - basic functionality verification (verified builds)
+    adds:
+      - drivers.console.uart
+      - kernel.common
+      - kernel.timer.monotonic
+  - name: system
+    description: >
+      System level tests for kv260_gpio_r5 - comprehensive driver and kernel tests (verified builds)
+    adds:
+      - arch.interrupt
+      - arch.interrupt.minimallibc
+      - arch.interrupt.qemu_cortex_m0
+      - arch.interrupt.qemu_cortex_m0.minimallibc
+      - arch.shared_interrupt
+      - arch.shared_interrupt.lto
+      - kernel.context
+      - kernel.memory_protection
+      - kernel.threads.apis
+      - drivers.gpio.2pin
+      - drivers.gpio.kv260_r5
+  - name: sanity_and_system
+    description: >
+      Combined sanity and system level tests - runs both basic and comprehensive tests
+    inherits:
+      - sanity
+      - system
