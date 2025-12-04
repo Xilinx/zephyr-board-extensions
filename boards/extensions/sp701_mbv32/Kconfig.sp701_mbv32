@@ -33,3 +33,12 @@ config MAX_IRQ_PER_AGGREGATOR
 	default 32
 
 endif
+
+if NETWORKING
+config ETH_DRIVER
+    default y
+
+config NET_L2_ETHERNET
+    default y
+
+endif
