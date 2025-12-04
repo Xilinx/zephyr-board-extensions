@@ -45,7 +45,7 @@ This repository includes **test configuration files** and **automation scripts**
 
 Each board has a dedicated test configuration YAML file in `test_configs/` that defines different test levels (sanity, system, build_only, performance). Automation scripts are provided for board power cycling (`scripts/board_powercycle.sh`) and serial data capture (`scripts/serial_forward.sh`).
 
-**Example usage:**
+**Testing on Physical Hardware:**
 
 ```bash
 # Set the board root path
@@ -72,7 +72,31 @@ python3 scripts/twister \
   -O <output-folder>
 ```
 
-**Available test configurations:** `kcu105_mbv32_ced`, `kcu105_mbv32_jumbo`, `scu35_mbv32_ced`, `sp701_mbv32`, `vek385_apu_ced`, `vek385_rpu_ced`, `versalnet_apu_se9`, `versalnet_rpu_se7`, `versalnet_rpu_se9`
+**Testing on QEMU:**
+
+For testing without physical hardware, use QEMU with generic board configurations:
+
+```bash
+# Set the board root path
+export BOARD_ROOT=/path/to/zephyr-board-extensions/
+
+# Run twister with QEMU-compatible test configuration
+# Example for versalnet_apu generic board
+python3 scripts/twister \
+  -p <board-name> \
+  --board-root ${BOARD_ROOT} \
+  --test-config ${BOARD_ROOT}/test_configs/<board-name>.yaml \
+  --level system \
+  --disable-warnings-as-errors \
+  --detailed-skipped-report \
+  --ignore-platform-key \
+  --force-platform \
+  -O <output-folder>
+```
+
+> **Note:** QEMU twister testing is applicable only for the generic boards available in the Zephyr repository (e.g., `mbv32`, `versal2_apu`, `versal2_rpu`, `versalnet_apu`, `versalnet_rpu`).
+
+**Available test configurations:** `kcu105_mbv32_ced`, `kcu105_mbv32_jumbo`, `scu35_mbv32_ced`, `sp701_mbv32`, `vek385_apu_ced`, `vek385_rpu_ced`, `versalnet_apu_se9`, `versalnet_rpu_se7`, `versalnet_rpu_se9`, `mbv32`, `versal2_apu`, `versal2_rpu`, `versalnet_apu`, `versalnet_rpu`
 
 </details>
 
