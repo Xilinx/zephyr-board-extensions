@@ -59,13 +59,13 @@ export HW_SERVER_URL=<your_hw_server_hostname>:3121
 python3 scripts/twister \
   -p <board-name> \
   --board-root ${BOARD_ROOT} \
-  --test-config ${BOARD_ROOT}test_configs/<board-name>.yaml \
+  --test-config ${BOARD_ROOT}/test_configs/<board-name>.yaml \
   --level sanity \
   --device-testing \
   --west-flash \
   --west-runner xsdb \
-  --device-serial-pty "${BOARD_ROOT}scripts/serial_forward.sh" \
-  --pre-script "${BOARD_ROOT}scripts/board_powercycle.sh" \
+  --device-serial-pty "${BOARD_ROOT}/scripts/serial_forward.sh" \
+  --pre-script "${BOARD_ROOT}/scripts/board_powercycle.sh" \
   --detailed-skipped-report \
   --ignore-platform-key \
   --force-platform \
