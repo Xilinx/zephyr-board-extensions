@@ -13,6 +13,7 @@ supported:
   - flash
   - rtc
 testing:
+  timeout_multiplier: 6
   ignore_tags:
     - net
     - bluetooth

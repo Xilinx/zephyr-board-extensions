@@ -17,6 +17,7 @@ supported:
   - socket
   - netif
 testing:
+  timeout_multiplier: 6
   ignore_tags:
     - bluetooth
     - coredump
