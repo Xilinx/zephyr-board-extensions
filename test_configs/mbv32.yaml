@@ -1,0 +1,35 @@
+# Board: mbv32 generic board
+# Description: Test configuration for mbv32 generic board which runs on QEMU
+#
+# Supported Drivers and Tests:
+# ----------------------------
+# - UART (uartlite): Console and communication driver
+#   Tests: drivers.console.uart
+#
+# Additional validated drivers:
+# - Timer/Counter
+# - Kernel subsystems (context switching, threads, timers)
+
+platforms:
+  override_default_platforms: true
+levels:
+  - name: sanity
+    description: >
+      Sanity tests for kcu105_mbv32_ced - basic functionality verification
+    adds:
+      - drivers.console.uart
+      - kernel.common
+      - kernel.timer.monotonic
+  - name: system
+    description: >
+      System level tests for kcu105_mbv32_ced - comprehensive driver and kernel tests
+    adds:
+      - kernel.context
+      - kernel.threads.apis
+      - kernel.timer.timepoints
+  - name: sanity_and_system
+    description: >
+      Combined sanity and system level tests - runs both basic and comprehensive tests
+    inherits:
+      - sanity
+      - system
