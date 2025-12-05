@@ -15,6 +15,9 @@
 # - GPIO: General Purpose Input/Output driver
 #   Tests: drivers.gpio.mbv32, drivers.gpio.2pin
 #
+# - AXI_TIMEBASE_WDT: Timebase Watchdog driver
+#   Tests: samples.drivers.watchdog
+#
 # Additional validated drivers:
 # - Timer/Counter
 # - Kernel subsystems (context switching, threads, timers)
@@ -55,3 +58,8 @@ levels:
     adds:
       - benchmark.kernel.core
       - benchmark.kernel.latency
+  - name: build_only
+    description: >
+      Build-only tests for kcu105_mbv32_jumbo - compilation verification
+    adds:
+      - sample.drivers.watchdog
