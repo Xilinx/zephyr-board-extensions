@@ -50,6 +50,7 @@ levels:
       - kernel.threads.apis
       - drivers.eeprom.api
       - drivers.eeprom.api.build
+      - sample.drivers.dma
   - name: sanity_and_system
     description: >
       Combined sanity and system level tests - runs both basic and comprehensive tests
