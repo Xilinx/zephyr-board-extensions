@@ -15,8 +15,9 @@
 # - Disk: Storage subsystem (build-only)
 #   Tests: drivers.disk
 #
-# - Watchdog: System watchdog timer (build-only)
-#   Tests: drivers.watchdog
+# - Watchdog: Window watchdog timer
+#   Tests: drivers.watchdog.xilinx_wwdt, sample.drivers.watchdog.xilinx_wwdt (build-only)
+#        : drivers.watchdog.wdt_error_cases.xilinx_wwdt
 #
 # Additional validated features:
 # - Timer/Counter: Tests: kernel.timer.monotonic
@@ -51,6 +52,7 @@ levels:
       - drivers.eeprom.api
       - drivers.eeprom.api.build
       - sample.drivers.dma
+      - drivers.watchdog.wdt_error_cases.xilinx_wwdt
   - name: sanity_and_system
     description: >
       Combined sanity and system level tests - runs both basic and comprehensive tests
@@ -69,4 +71,5 @@ levels:
       Build-only tests for versalnet_rpu_se9 - compilation verification
     adds:
       - drivers.disk
-      - drivers.watchdog
+      - sample.drivers.watchdog.xilinx_wwdt
+      - drivers.watchdog.xilinx_wwdt
