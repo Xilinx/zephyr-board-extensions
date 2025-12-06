@@ -36,6 +36,8 @@ levels:
       - sample.drivers.dma
       - sd.xlnx_sdhc.mmc
       - sd.xlnx_sdhc.sdmmc
+      - drivers.dma.chan_blen_transfer
+      - drivers.dma.chan_blen_transfer.low_footprint
   - name: sanity_and_system
     description: >
       Combined sanity and system level tests - runs both basic and comprehensive tests

@@ -51,6 +51,9 @@ levels:
       - drivers.eeprom.api
       - drivers.eeprom.api.build
       - sample.drivers.dma
+      - drivers.watchdog.wdt_error_cases.xilinx_wwdt
+      - drivers.dma.chan_blen_transfer
+      - drivers.dma.chan_blen_transfer.low_footprint
   - name: sanity_and_system
     description: >
       Combined sanity and system level tests - runs both basic and comprehensive tests
