@@ -7,6 +7,15 @@
         status = "disabled";
 };
 
+tst_dma0: &adma0 { };
+tst_dma1: &adma1 { };
+tst_dma2: &adma2 { };
+tst_dma3: &adma3 { };
+tst_dma4: &adma4 { };
+tst_dma5: &adma5 { };
+tst_dma6: &adma6 { };
+tst_dma7: &adma7 { };
+
 &spi1 {
         status = "okay";
         cdns,num-ss-bits = <3>;

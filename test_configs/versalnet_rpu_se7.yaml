@@ -49,6 +49,9 @@ levels:
       - kernel.memory_protection
       - kernel.threads.apis
       - drivers.flash.common.default
+      - sample.drivers.dma
+      - drivers.dma.chan_blen_transfer
+      - drivers.dma.chan_blen_transfer.low_footprint
   - name: sanity_and_system
     description: >
       Combined sanity and system level tests - runs both basic and comprehensive tests
