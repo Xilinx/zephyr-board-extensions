@@ -17,14 +17,14 @@ platforms:
 levels:
   - name: sanity
     description: >
-      Sanity tests for versalnet_rpu - basic functionality verification (verified builds)
+      Sanity tests for versal2_rpu - basic functionality verification (verified builds)
     adds:
       - drivers.console.uart
       - kernel.common
       - kernel.timer.monotonic
   - name: system
     description: >
-      System level tests for versalnet_rpu - comprehensive driver and kernel tests (verified builds)
+      System level tests for versal2_rpu - comprehensive driver and kernel tests (verified builds)
     adds:
       - arch.interrupt
       - arch.interrupt.minimallibc

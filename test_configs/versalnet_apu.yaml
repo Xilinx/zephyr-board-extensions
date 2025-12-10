@@ -16,14 +16,14 @@ platforms:
 levels:
   - name: sanity
     description: >
-      Sanity tests for versalnet_apu_se9 - basic functionality verification
+      Sanity tests for versalnet_apu - basic functionality verification
     adds:
       - buildsystem.debug.build
       - kernel.common
       - sample.hello_world
   - name: system
     description: >
-      System level tests for versalnet_apu_se9 - comprehensive driver and kernel tests
+      System level tests for versalnet_apu - comprehensive driver and kernel tests
     adds:
       - kernel.context
       - arch.interrupt
