@@ -1,0 +1,718 @@
+version 2.0
+marker 0x64 "LPD_METADATA"
+marker 0 "Xilinx ASCII NPI Deviceimage"
+marker 0x2 "versal_comn_platform_wrapper"
+marker 0x3 "versalaiedge2"
+marker 0x4 "xc2ve3858-ssva2112-2MP-e-S"
+marker 0x5 "0"
+marker 0x65 "LPD_METADATA"
+marker 0x64 "LPD_INIT"
+begin
+  proc 0x800000c1
+    # ######## Security Lockdown Procedure #############
+    log_string "LPD T50 security lockdown version 0.12"
+    # 2)	Unlock PMX_CRP
+    # a.	PMX_CRP.WPROT <= 1'b0
+    # CRP.WPROT = 0
+    write 0xf126001c 0
+    # 3)	Ensure LPD.POR and SRST are asserted
+    # a.	PMX_CRP.RST_PS[6,2] <= 1'b1, 1'b1
+    # [ CRP.RST_PS.PS_POR, CRP.RST_PS.PS_SRST ] = [1, 1]
+    mask_write 0xf126031c 0x44 0x44
+    # 4)	Release PMC/LPD_DFX gasket
+    # a.	PMC_GLOBAL.DOMAIN_ISO_CNTRL[PMC_LPD:PMC_LPD_DFX] <=2'b10
+    # [ PMC_GLOBAL.DOMAIN_ISO_CNTRL.PMC_LPD, PMC_GLOBAL.DOMAIN_ISO_CNTRL.PMC_LPD_DFX ] = [1, 0]
+    mask_write 0xf1120000 0x300 0x200
+    # 5)	Release LPD.POR
+    # a.	PMX_CRP.RST_PS[6] <= 1'b0
+    # CRP.RST_PS.PS_POR = 0
+    mask_write 0xf126031c 0x40 0
+    # run_proc(LPD_SCAN_CLEAR_PROC_ID)
+    run_proc 0x80001042
+    # 7)	Release PMC/LPD_functional gasket
+    # a.	PMC_GLOBAL.DOMAIN_ISO_CNTRL[PMC_LPD:PMC_LPD_DFX] <=2'b00
+    # [ PMC_GLOBAL.DOMAIN_ISO_CNTRL.PMC_LPD, PMC_GLOBAL.DOMAIN_ISO_CNTRL.PMC_LPD_DFX ] = [0, 0]
+    mask_write 0xf1120000 0x300 0
+    # 8)	Release LPD.SRST
+    # a.	PMX_CRP.RST_PS[2] <= 1'b0
+    # CRP.RST_PS.PS_SRST = 0
+    mask_write 0xf126031c 0x4 0
+    # LPXC BISR
+    # pm_bisr(0x2C)
+    pm_bisr 0x2c
+    # run_proc(LPD_MEM_CLEAR_PROC_ID)
+    run_proc 0x80001044
+    # end()
+  end
+end
+# ######## Boot Up Procedure #######################
+log_string "LPD T50 power sequence version 0.37"
+# pm_init_node(POWER_LPD, 0)
+pm_init_node 0x4210002 0
+# 1)	Check LPD power via Sysmon in PMC. (If good continue)
+# if PMC_GLOBAL.PWR_SUPPLY_STATUS.VCCINT_LPD == 1:
+mask_poll 0xf111010c 0x8 0x8 0x1
+# 2)	Unlock PMX_CRP
+# a.	PMX_CRP.WPROT <= 1'b0
+# CRP.WPROT = 0
+write 0xf126001c 0
+# 3)	Ensure LPD.POR and SRST are asserted
+# a.	PMX_CRP.RST_PS[6,2] <= 1'b1, 1'b1
+# [ CRP.RST_PS.PS_POR, CRP.RST_PS.PS_SRST ] = [1, 1]
+mask_write 0xf126031c 0x44 0x44
+# 4)	Release PMC/LPD_DFX gasket
+# a.	PMC_GLOBAL.DOMAIN_ISO_CNTRL[PMC_LPD:PMC_LPD_DFX] <=2'b10
+# [ PMC_GLOBAL.DOMAIN_ISO_CNTRL.PMC_LPD, PMC_GLOBAL.DOMAIN_ISO_CNTRL.PMC_LPD_DFX ] = [1, 0]
+mask_write 0xf1120000 0x300 0x200
+# 5)	Release LPD.POR
+# a.	PMX_CRP.RST_PS[6] <= 1'b0
+# CRP.RST_PS.PS_POR = 0
+mask_write 0xf126031c 0x40 0
+begin
+  proc 0x80001042
+    # 6)	Scan Clear
+    # ii.	PMC_ANALOG.SCAN_CLEAR_LOCK = (No need to set, because it defaults to on.)
+    # iii.	PMC_ANALOG.SCAN_CLEAR_TRIGGER <= 32'h0000_7E70. (everything but NOC)
+    # Use mask_write to prevent from clearing the NOC bit
+    # mask_write(PMC_ANALOG.SCAN_CLEAR_TRIGGER, SCAN_CLEAR_MASK, SCAN_CLEAR_MASK)
+    mask_write 0xf1180120 0x7e70 0x7e70
+    # Note: If any power island is off, the scanclear/memclear triggers must be turned off before the island is turned on again.
+    # b.	Wait till done
+    # i.	If (PMC_ANLG.SCAN_CLEAR_DONE[15:0] == 16'bX111_111X_X111_XXXX) continue, else timeout
+    # mask_poll(PMC_ANALOG.SCAN_CLEAR_DONE, SCAN_CLEAR_MASK, SCAN_CLEAR_MASK, TIME_OUT)
+    mask_poll 0xf1180128 0x7e70 0x7e70 0x10000
+    # c.	If Fail, error out
+    # i.	If (PMC_ANLG.SCAN_CLEAR_PASS[15:0] == 16'bX111_111X_X111_XXXX) continue, else error out
+    # mask_poll(PMC_ANALOG.SCAN_CLEAR_PASS, SCAN_CLEAR_MASK, SCAN_CLEAR_MASK, 1)
+    mask_poll 0xf118012c 0x7e70 0x7e70 0x1
+    # end()
+  end
+end
+begin "lpd_scanclear"
+  # 6)	Scan Clear
+  # a.	Check LPD scan clear disable
+  # if (PM_HOUSECLEAN_DISABLE.REG1.LPD_SCAN_CLEAR == 1):
+  begin
+    begin
+      mask_poll 0xf2014170 0x1 0x1 0x1 0x1000003
+      # if (PM_HOUSECLEAN_DISABLE.REG1.LPD_SCAN_CLEAR == 1):
+      begin
+        mask_poll 0xf2014170 0x1 0x1 0x1 0x1000003
+        log_string "Skip LPD Scan clear"
+        break 0x4
+      end
+      break 0x2
+    end
+  end
+  # if (PMC_GLOBAL.PERS_GLOB_GEN_STORAGE0[0] == 1):
+  begin
+    begin
+      mask_poll 0xf1110050 0x1 0x1 0x1 0x1000003
+      # if (PMC_GLOBAL.PERS_GLOB_GEN_STORAGE0[0] == 1):
+      begin
+        mask_poll 0xf1110050 0x1 0x1 0x1 0x1000003
+        log_string "LPD scan clear is already done. Skip it"
+        break 0x4
+      end
+      break 0x2
+    end
+  end
+  # run_proc(LPD_SCAN_CLEAR_PROC_ID)
+  run_proc 0x80001042
+  # d.	If Pass, continue
+  log_string "LPD scan clear pass"
+  # Mark LPD scan clear is done correctly.
+  # PMC_GLOBAL.PERS_GLOB_GEN_STORAGE0[0] = 1
+  mask_write 0xf1110050 0x1 0x1
+end
+# 7)	Release PMC/LPD_functional gasket
+# a.	PMC_GLOBAL.DOMAIN_ISO_CNTRL[PMC_LPD:PMC_LPD_DFX] <=2'b00
+# [ PMC_GLOBAL.DOMAIN_ISO_CNTRL.PMC_LPD, PMC_GLOBAL.DOMAIN_ISO_CNTRL.PMC_LPD_DFX ] = [0, 0]
+mask_write 0xf1120000 0x300 0
+# 8)	Release LPD.SRST
+# a.	PMX_CRP.RST_PS[2] <= 1'b0
+# CRP.RST_PS.PS_SRST = 0
+mask_write 0xf126031c 0x4 0
+begin "lpd_bisr"
+  # 10)	BISR
+  # if (PM_HOUSECLEAN_DISABLE.REG1.LPD_BISR == 1):
+  begin
+    begin
+      mask_poll 0xf2014170 0x2 0x2 0x1 0x1000003
+      # if (PM_HOUSECLEAN_DISABLE.REG1.LPD_BISR == 1):
+      begin
+        mask_poll 0xf2014170 0x2 0x2 0x1 0x1000003
+        log_string "Skip LPD BISR"
+        break 0x4
+      end
+      break 0x2
+    end
+  end
+  # LPXC bisr
+  # pm_bisr(0x2C)
+  pm_bisr 0x2c
+end
+begin
+  proc 0x80001044
+    # 11)	MBIST
+    # b.	Set up CLK/RST registers
+    # i	PSX_CRL.WPROT <= 32'h0
+    # PSX_CRL.WPROT = 0
+    write 0xeb5e001c 0
+    # ii.	PSX_CRL.LPX_TOP_SWITCH_CTRL (default = enabled/divide by 3)
+    # 1.	PSX_CRL.LPX_TOP_SWITCH_CTRL <= 32'h0200_0200 (Changing to divide of 2 for Speedup, assuming 1200 PLL, then 600< min freq)
+    # PSX_CRL.LPX_TOP_SWITCH_CTRL = 0x02000200
+    write 0xeb5e0104 0x2000200
+    # iii.	RPU_CLK_CTRL (default=enabled divide 3)
+    # 1.	PSX_CRL.RPU_CLK_CTRL <= 32'h03F0_0200
+    # PSX_CRL.RPU_CLK_CTRL = 0x03F00200
+    write 0xeb5e010c 0x3f00200
+    # iv.	LPX_LSBUS_CLK_CTRL (default = enabled, speed does not matter)
+    # 1.	No change
+    # v.	MMI_TOPSW_CLK_CTRL
+    # 1.	No change
+    # vi.	IOU_SWITCH_CLK_CTRL
+    # 1.	No change
+    # vii.	I3C0_REF_CTRL
+    # 1.	No change
+    # viii.	I3C1_REF_CTRL
+    # 1.	No change
+    # ix.	Enable fake FPX clk
+    # 1.	PSX_CRL.FPX_TOPSW_MUX_CTRL <= 32'b0
+    # PSX_CRL.FPX_TOPSW_MUX_CTRL = 0
+    write 0xeb5e03c8 0
+    # x.	DBG_LPX_CTRL (default = disabled, div 3 need to enable it))
+    # 1.	PSX_CRL.DBG_LPX_CTRL <= 32'h0200_0300
+    # PSX_CRL.DBG_LPX_CTRL = 0x02000300
+    write 0xeb5e017c 0x2000300
+    # xi.	ASU_CLK_CTRL
+    # No change (May need to make this faster)
+    # xii.	PSX_CRL.RST_USB0 <= 1'b0
+    # PSX_CRL.RST_USB0 = 0
+    write 0xeb5e0348 0
+    # xiii.	PSX_CRL.RST_USB1 <= 1'b0
+    # PSX_CRL.RST_USB1 = 0
+    write 0xeb5e034c 0
+    # xiv.	PSX_CRL.WPROT <= 32'h1
+    # PSX_CRL.WPROT = 1
+    # PSX_CRL.WPROT = 1
+    # c.	Run LPD MBIST (For all subblocks)
+    # i.	PMC_ANLG.MEM_CLEAR_TRIGGER[15:4] <= 10'h7E7
+    # mask_write(PMC_ANALOG.MEM_CLEAR_TRIGGER, MEM_CLEAR_MASK, MEM_CLEAR_MASK)
+    mask_write 0xf1180100 0x7e70 0x7e70
+    # Note: If any power island is off, the scanclear/memclear triggers must be turned off before the island is turned on again.
+    # d.	Wait till done
+    # i.	If (PMC_ANLG.MBIST_CLEAR_DONE[15:0] == 16'bX111_111X_X111_XXXX) timeout error
+    # mask_poll(PMC_ANALOG.MEM_CLEAR_DONE, MEM_CLEAR_MASK, MEM_CLEAR_MASK, TIME_OUT)
+    mask_poll 0xf1180110 0x7e70 0x7e70 0x10000
+    # e.	If Fail, error out
+    # If (PMC_ANLG.MBIST_CLEAR_PASS[15:0] != 16'bX111_111X_X111_XXXX) error, else continue
+    # mask_poll(PMC_ANALOG.MEM_CLEAR_PASS, MEM_CLEAR_MASK, MEM_CLEAR_MASK, 1)
+    mask_poll 0xf1180114 0x7e70 0x7e70 0x1
+    # end()
+  end
+end
+begin "lpd_mbist"
+  # 11)	MBIST
+  # a.	Check if required
+  # if (PM_HOUSECLEAN_DISABLE.REG1.LPD_MBIST == 1):
+  begin
+    begin
+      mask_poll 0xf2014170 0x4 0x4 0x1 0x1000003
+      # if (PM_HOUSECLEAN_DISABLE.REG1.LPD_MBIST == 1):
+      begin
+        mask_poll 0xf2014170 0x4 0x4 0x1 0x1000003
+        log_string "Skip LPD MBIST"
+        break 0x4
+      end
+      break 0x2
+    end
+  end
+  # if (PMC_GLOBAL.PERS_GLOB_GEN_STORAGE0[3] == 1):
+  begin
+    begin
+      mask_poll 0xf1110050 0x8 0x8 0x1 0x1000003
+      # if (PMC_GLOBAL.PERS_GLOB_GEN_STORAGE0[3] == 1):
+      begin
+        mask_poll 0xf1110050 0x8 0x8 0x1 0x1000003
+        log_string "LPD MBIST is already done. Skip it"
+        break 0x4
+      end
+      break 0x2
+    end
+  end
+  # run_proc(LPD_MEM_CLEAR_PROC_ID)
+  run_proc 0x80001044
+  # f.	If Pass, continue
+  log_string "LPD MBIST pass"
+  # Mark LPD MBIST is done correctly.
+  # PMC_GLOBAL.PERS_GLOB_GEN_STORAGE0[3] = 1
+  mask_write 0xf1110050 0x8 0x8
+end
+# 12)	Restore POR type registers that were disturbed from above sequence:
+# a.	PSX_CRL.WPROT <= 32'h0
+# PSX_CRL.WPROT = 0
+write 0xeb5e001c 0
+# b.	PSX_CRL.FPX_TOPSW_MUX_CTRL <= 32'b1
+# PSX_CRL.FPX_TOPSW_MUX_CTRL = 1
+write 0xeb5e03c8 0x1
+# c.	PSX_CRL.DBG_LPX_CTRL <= 32'h0000_0300
+# PSX_CRL.DBG_LPX_CTRL = 0x00000300
+write 0xeb5e017c 0x300
+# d.	PSX_CRL.WPROT <= 32'h1
+# PSX_CRL.WPROT = 1
+# PSX_CRL.WPROT = 1
+# 13)	SRST LPD to get to known good state
+# a.	PMX_CRP.WPROT <= 1'b0
+# CRP.WPROT = 0
+write 0xf126001c 0
+# b.	PMX_CRP.RST_PS[2] <= 1'b1
+# CRP.RST_PS.PS_SRST = 1
+mask_write 0xf126031c 0x4 0x4
+# c.	PMX_CRP.RST_PS[2] <= 1'b0
+# CRP.RST_PS.PS_SRST = 0
+mask_write 0xf126031c 0x4 0
+# d.	PMX_CRP.WPROT <= 1'b1
+# CRP.WPROT = 1
+# CRP.WPROT = 1
+# CR-1222597
+# pm_iso_control(0x20000007, 0)
+pm_iso_control 0x20000007 0
+marker 0x65 "LPD_INIT"
+marker 0x64 "LPD_MIO_FLUSH"
+marker 0x65 "LPD_MIO_FLUSH"
+marker 0x64 "LPD_XPPU"
+marker 0x65 "LPD_XPPU"
+marker 0x64 "IPI"
+marker 0x65 "IPI"
+marker 0x64 "OCM_XMPU"
+marker 0x65 "OCM_XMPU"
+marker 0x64 "LPD_AFIFS_XMPU"
+marker 0x65 "LPD_AFIFS_XMPU"
+marker 0x64 "OCM_SLVS_XMPU"
+# VersalNet OCM SLAVES XMPU configuration go here
+marker 0x65 "OCM_SLVS_XMPU"
+marker 0x64 "OCM0_XMPU"
+marker 0x65 "OCM0_XMPU"
+marker 0x64 "OCM1_XMPU"
+marker 0x65 "OCM1_XMPU"
+marker 0x64 "XRAM_XMPU0"
+marker 0x65 "XRAM_XMPU0"
+marker 0x64 "XRAM_XMPU1"
+marker 0x65 "XRAM_XMPU1"
+marker 0x64 "XRAM_XMPU2"
+marker 0x65 "XRAM_XMPU2"
+marker 0x64 "XRAM_XMPU3"
+marker 0x65 "XRAM_XMPU3"
+marker 0x64 "LPD_DATA"
+marker 0 "UNLOCKING SLCR"
+marker 0 "LPD IOU SLCR Write protection register for IO Mux logic"
+mask_write 0xf1a2073c 0x1 0
+marker 0 "MIO"
+marker 0 "Configures MIO Pin 0 peripheral interface mapping"
+mask_write 0xf1a20000 0x3fe 0x4
+marker 0 "Configures MIO Pin 1 peripheral interface mapping"
+mask_write 0xf1a20004 0x3fe 0x4
+marker 0 "Configures MIO Pin 2 peripheral interface mapping"
+mask_write 0xf1a20008 0x3fe 0x4
+marker 0 "Configures MIO Pin 3 peripheral interface mapping"
+mask_write 0xf1a2000c 0x3fe 0x4
+marker 0 "Configures MIO Pin 4 peripheral interface mapping"
+mask_write 0xf1a20010 0x3fe 0x4
+marker 0 "Configures MIO Pin 5 peripheral interface mapping"
+mask_write 0xf1a20014 0x3fe 0x4
+marker 0 "Configures MIO Pin 6 peripheral interface mapping"
+mask_write 0xf1a20018 0x3fe 0x4
+marker 0 "Configures MIO Pin 7 peripheral interface mapping"
+mask_write 0xf1a2001c 0x3fe 0x4
+marker 0 "Configures MIO Pin 8 peripheral interface mapping"
+mask_write 0xf1a20020 0x3fe 0x4
+marker 0 "Configures MIO Pin 9 peripheral interface mapping"
+mask_write 0xf1a20024 0x3fe 0x4
+marker 0 "Configures MIO Pin 10 peripheral interface mapping"
+mask_write 0xf1a20028 0x3fe 0x4
+marker 0 "Configures MIO Pin 11 peripheral interface mapping"
+mask_write 0xf1a2002c 0x3fe 0x4
+marker 0 "Configures MIO Pin 12 peripheral interface mapping"
+mask_write 0xf1a20030 0x3fe 0x40
+marker 0 "Configures MIO Pin 13 peripheral interface mapping"
+mask_write 0xf1a20034 0x3fe 0x40
+marker 0 "Configures MIO Pin 14 peripheral interface mapping"
+mask_write 0xf1a20038 0x3fe 0x40
+marker 0 "Configures MIO Pin 15 peripheral interface mapping"
+mask_write 0xf1a2003c 0x3fe 0x40
+marker 0 "Configures MIO Pin 16 peripheral interface mapping"
+mask_write 0xf1a20040 0x3fe 0x20
+marker 0 "Configures MIO Pin 17 peripheral interface mapping"
+mask_write 0xf1a20044 0x3fe 0x20
+marker 0 "Configures MIO Pin 18 peripheral interface mapping"
+mask_write 0xf1a20048 0x3fe 0x380
+marker 0 "Configures MIO Pin 19 peripheral interface mapping"
+mask_write 0xf1a2004c 0x3fe 0x380
+marker 0 "Configures MIO Pin 20 peripheral interface mapping"
+mask_write 0xf1a20050 0x3fe 0x40
+marker 0 "Configures MIO Pin 21 peripheral interface mapping"
+mask_write 0xf1a20054 0x3fe 0x40
+marker 0 "Configures MIO Pin 22 peripheral interface mapping"
+mask_write 0xf1a20058 0x3fe 0x40
+marker 0 "Configures MIO Pin 23 peripheral interface mapping"
+mask_write 0xf1a2005c 0x3fe 0x40
+marker 0 "Configures MIO Pin 24 peripheral interface mapping"
+mask_write 0xf1a20060 0x3fe 0x4
+marker 0 "Configures MIO Pin 25 peripheral interface mapping"
+mask_write 0xf1a20064 0x3fe 0x40
+marker 0 "bnk2_en_wk_pu"
+mask_write 0xf1a20114 0x3ffffff 0x3fff57f
+marker 0 "bnk2_en_wk_pd"
+mask_write 0xf1a20110 0x3ffffff 0
+marker 0 "bnk2_sel_slew"
+mask_write 0xf1a20120 0x3ffffff 0
+marker 0 "bnk2_sel_drv0"
+mask_write 0xf1a20118 0xffffffff 0xaaaaaaaa
+marker 0 "bnk2_sel_drv1"
+mask_write 0xf1a2011c 0xfffff 0xaaaaa
+marker 0 "bnk2_en_rx_schmitt_hyst"
+mask_write 0xf1a2010c 0x3ffffff 0x2003f
+marker 0 "MIO pin Tri-state Enables, 31:0"
+mask_write 0xf1a20204 0x3ffffff 0x1a1afc0
+marker 0 "Select the PS MIO or PMC MIO"
+mask_write 0xf1a20410 0xbfc03 0x401
+marker 0 "LOCKING SLCR"
+marker 0 "LPD IOU SLCR Write protection register for IO Mux logic"
+mask_write 0xf1a2073c 0x1 0x1
+marker 0 "Disabling CRL SLCR Write protection register."
+write 0xeb5e001c 0
+marker 0 "RPLL INIT"
+mask_write 0xeb5e0044 0xfe7fedef 0x7e4b0c8c
+marker 0 "BY PASS PLL"
+marker 0 "RPLL Basic Control"
+mask_write 0xeb5e0040 0x8 0x8
+marker 0 "UPDATE FB_DIV"
+marker 0 "RPLL Basic Control"
+mask_write 0xeb5e0040 0x73ff00 0x26000
+marker 0 "ASSERT RESET"
+marker 0 "RPLL Basic Control"
+mask_write 0xeb5e0040 0x1 0x1
+marker 0 "CLEAR ERROR STATUS AFTER RESET"
+marker 0 "PMC Error Status Register. If any of the bits in this register is 1, it could generate any of the following events: (1) PMC error routed to PMC Error Handling. Writing a 1 to any bit will clear the request. The register is only reset by the Power-on Reset and maintains its state through a System Reset."
+mask_write 0xeb450000 0x80 0x80
+marker 0 "DEASSERT RESET"
+marker 0 "RPLL Basic Control"
+mask_write 0xeb5e0040 0x1 0
+marker 0 "CHECK PLL STATUS"
+mask_poll 0xeb5e0060 0x1 0x1 0x1000
+marker 0 "REMOVE PLL BY PASS"
+marker 0 "RPLL Basic Control"
+mask_write 0xeb5e0040 0x8 0
+marker 0 "Control for a clock that will be generated in the LPD, but used in the FPD or PMC as a clock source for the peripheral clock muxes."
+mask_write 0xeb5e0100 0x3ff00 0x200
+marker 0 "FLXPLL INIT"
+mask_write 0xeb5e0054 0xfe7fedef 0x7e4b0c62
+marker 0 "BY PASS PLL"
+marker 0 "FLXPLL Basic Control"
+mask_write 0xeb5e0050 0x8 0x8
+marker 0 "UPDATE FB_DIV"
+marker 0 "FLXPLL Basic Control"
+mask_write 0xeb5e0050 0x73ff00 0x26900
+marker 0 "ASSERT RESET"
+marker 0 "FLXPLL Basic Control"
+mask_write 0xeb5e0050 0x1 0x1
+marker 0 "CLEAR ERROR STATUS AFTER RESET"
+marker 0 "PMC Error Status Register. If any of the bits in this register is 1, it could generate any of the following events: (1) PMC error routed to PMC Error Handling. Writing a 1 to any bit will clear the request. The register is only reset by the Power-on Reset and maintains its state through a System Reset."
+mask_write 0xeb450000 0x100 0x100
+marker 0 "DEASSERT RESET"
+marker 0 "FLXPLL Basic Control"
+mask_write 0xeb5e0050 0x1 0
+marker 0 "CHECK PLL STATUS"
+mask_poll 0xeb5e0060 0x2 0x2 0x1000
+marker 0 "REMOVE PLL BY PASS"
+marker 0 "RPLL Basic Control"
+mask_write 0xeb5e0050 0x8 0
+marker 0 "PS-PL SLAVE INTERFACE"
+marker 0 "Safety Check Register"
+mask_write 0xeb563008 0x6 0x2
+marker 0 "This register controls the lpd_top_switch clock"
+mask_write 0xeb5e0104 0xe03ff07 0x6000100
+marker 0 "This register controls the lpd_lsbus clock"
+mask_write 0xeb5e0108 0x203ff07 0x2000400
+marker 0 "This register controls the mmi_topsw_ref clock"
+mask_write 0xeb5e0190 0x203ff07 0x2000103
+marker 0 "This register controls the RPU clock"
+mask_write 0xeb5e010c 0x3f3ff07 0x3f00102
+marker 0 "This register controls the iou_switch clock"
+mask_write 0xeb5e0124 0x203ff07 0x2000101
+marker 0 "This register controls the gem0_ref clock"
+mask_write 0xeb5e0128 0xe03ff07 0xe000702
+marker 0 "MMI_IOU_TSU_CLK select"
+mask_write 0xf1a20418 0x3 0x3
+marker 0 "This register controls the usb1_bus_ref clock"
+mask_write 0xeb5e0138 0x203ff07 0x2001e00
+marker 0 "This register controls the uart0_ref clock"
+mask_write 0xeb5e013c 0x203ff07 0x2000600
+marker 0 "This register controls the uart1_ref clock"
+mask_write 0xeb5e0140 0x203ff07 0x2000600
+marker 0 "This register controls the can0_ref clock"
+mask_write 0xeb5e014c 0x203ff07 0x2000503
+marker 0 "This register controls the can1_ref clock"
+mask_write 0xeb5e0150 0x203ff07 0x2000503
+marker 0 "This register controls the can2_ref clock"
+mask_write 0xeb5e0154 0x203ff07 0x2000503
+marker 0 "This register controls the can3_ref clock"
+mask_write 0xeb5e0158 0x203ff07 0x2000503
+marker 0 "This register controls the i3c0_ref clock"
+mask_write 0xeb5e015c 0x203ff07 0x2000503
+marker 0 "This register controls the i3c1_ref clock"
+mask_write 0xeb5e0160 0x203ff07 0x2000503
+marker 0 "This register controls the dbg_lpx clock"
+mask_write 0xeb5e017c 0x203ff07 0x2000203
+marker 0 "This register controls the dbg_tstmp clock"
+mask_write 0xeb5e018c 0x203ff07 0x2000203
+marker 0 "This register controls the timestamp_ref clock"
+mask_write 0xeb5e0180 0x203ff07 0x2000600
+marker 0 "This register controls the asu_ref clock"
+mask_write 0xeb5e0188 0x203ff07 0x2000201
+marker 0 "LPD_SYSMON_SAT"
+marker 0 "UNLOCK LPD SYSMON"
+marker 0 "NPI Lock Register"
+write 0xeb55000c 0xf9e8d7c6
+marker 0 "SYSMON LPD SATELLITE BASE CONFIGURATION"
+marker 0 "DMA WRITE 1"
+write 0xeb550100 0xff
+write 0xeb550104 0x1f1d77
+write 0xeb550108 0xf
+write 0xeb55010c 0x2128
+write 0xeb550110 0x2
+write 0xeb550114 0x1
+write 0xeb550124 0xdcdc2321 0x2de 0 0 0x60524 0x60 0x1bd6446 0x10624d 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+marker 0 "DMA WRITE 2"
+write 0xeb550188 0
+write 0xeb55018c 0
+write 0xeb550190 0
+write 0xeb550194 0
+write 0xeb550198 0
+write 0xeb55019c 0
+write 0xeb5501a0 0
+write 0xeb550500 0 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0x28000000 0 0 0
+write 0xeb55011c 0xfc4
+write 0xeb550120 0xfc
+write 0xeb550118 0x4f
+marker 0 "LPD SATELLITE PCSR END SEQUENCE"
+marker 0 "GATEREG DEASSERT"
+marker 0 "Programming Mask Register"
+write 0xeb550000 0x2
+marker 0 "Programming Control Register"
+write 0xeb550004 0
+marker 0 "INITSTATE DEASSERT"
+marker 0 "Programming Mask Register"
+write 0xeb550000 0x40
+marker 0 "Programming Control Register"
+write 0xeb550004 0
+marker 0 "HOLDSTATE DE-ASSERTED AND PCOMPLETE ASSERTED IN AMS SATELLITES."
+marker 0 "Programming Mask Register"
+write 0xeb550000 0x81
+marker 0 "Programming Control Register"
+write 0xeb550004 0x1
+marker 0 "LOCK LPD SYSMON SAT"
+marker 0 "NPI Lock Register"
+write 0xeb55000c 0x1
+marker 0 "CLEAR LPD SSC BYPASS"
+marker 0 "UNLOCK PMC SYSMON"
+marker 0 "NPI Lock Register"
+write 0xf127000c 0xf9e8d7c6
+marker 0 "Description"
+mask_write 0xf1270104 0x80000 0
+marker 0 "LOCK PMC SYSMON"
+marker 0 "NPI Lock Register"
+write 0xf127000c 0x1
+marker 0 "TTC APB clock select"
+mask_write 0xf1a20360 0xffff 0
+marker 0 "LP Domain SLCR Write protection register"
+mask_write 0xeb510000 0x1 0
+marker 0 "LPD PERIPHERAL RESET RELESE"
+marker 0 "GEM0 RESET RELESE"
+marker 0 "Reset for Individual block"
+mask_write 0xeb5e033c 0x1 0
+marker 0 "USB1 RESET RELESE"
+marker 0 "Reset for Individual block"
+mask_write 0xeb5e034c 0x1 0
+marker 0 "UART0 RESET RELESE"
+marker 0 "Reset for Individual block"
+mask_write 0xeb5e0350 0x1 0
+marker 0 "UART1 RESET RELESE"
+marker 0 "Reset for Individual block"
+mask_write 0xeb5e0354 0x1 0
+marker 0 "CAN0 RESET RELESE"
+marker 0 "Reset for Individual block"
+mask_write 0xeb5e0360 0x1 0
+marker 0 "CAN1 RESET RELESE"
+marker 0 "Reset for Individual block"
+mask_write 0xeb5e0364 0x1 0
+marker 0 "CAN2 RESET RELESE"
+marker 0 "Reset for Individual block"
+mask_write 0xeb5e0368 0x1 0
+marker 0 "CAN3 RESET RELESE"
+marker 0 "Reset for Individual block"
+mask_write 0xeb5e036c 0x1 0
+marker 0 "I2C0 RESET RELESE"
+marker 0 "Reset for Individual block"
+mask_write 0xeb5e0374 0x1 0
+marker 0 "I2C1 RESET RELESE"
+marker 0 "Reset for Individual block"
+mask_write 0xeb5e0378 0x1 0
+marker 0 "TTC0 RESET RELESE"
+marker 0 "Reset for Individual block"
+mask_write 0xeb5e03a0 0x1 0
+marker 0 "TTC1 RESET RELESE"
+marker 0 "Reset for Individual block"
+mask_write 0xeb5e03a0 0x2 0
+marker 0 "TTC2 RESET RELESE"
+marker 0 "Reset for Individual block"
+mask_write 0xeb5e03a0 0x4 0
+marker 0 "TTC3 RESET RELESE"
+marker 0 "Reset for Individual block"
+mask_write 0xeb5e03a0 0x8 0
+marker 0 "TTC4 RESET RELESE"
+marker 0 "Reset for Individual block"
+mask_write 0xeb5e03a0 0x10 0
+marker 0 "TTC5 RESET RELESE"
+marker 0 "Reset for Individual block"
+mask_write 0xeb5e03a0 0x20 0
+marker 0 "TTC6 RESET RELESE"
+marker 0 "Reset for Individual block"
+mask_write 0xeb5e03a0 0x40 0
+marker 0 "TTC7 RESET RELESE"
+marker 0 "Reset for Individual block"
+mask_write 0xeb5e03a0 0x80 0
+marker 0 "TIMESTAMP RESET RELEASE"
+marker 0 "Reset for Individual block"
+mask_write 0xeb5e03a4 0x1 0
+marker 0 "RESET BLOCKS"
+marker 0 "Reset for Individual block"
+mask_write 0xeb5e0334 0x1 0
+marker 0 "Reset for Individual block"
+mask_write 0xeb5e039c 0x1 0
+marker 0 "Reset for Individual block"
+mask_write 0xeb5e03d8 0xf 0
+marker 0 "Reset for Individual block"
+mask_write 0xeb5e03bc 0x1 0
+marker 0 "RELEASE LPD DEBUG RESETS"
+marker 0 "Reset for Individual block"
+mask_write 0xeb5e0398 0x3 0
+marker 0 "CNTFID0 register to capture Frequency in number of ticks per second."
+write 0xea470020 0x5f5dd19
+marker 0 "The counter control register (CNTCR) controls the counter increments."
+mask_write 0xea470000 0x1 0x1
+marker 0 "UART BAUD RATE"
+marker 0 "UART0 BAUD RATE"
+marker 0 "Integer Baud Rate Register"
+mask_write 0xf1920024 0xffff 0x36
+marker 0 "Fractional Baud Rate Register"
+mask_write 0xf1920028 0x3f 0x10
+marker 0 "UART0 CONFIG"
+marker 0 "Control Register"
+mask_write 0xf1920030 0x301 0x301
+marker 0 "UART1 BAUD RATE"
+marker 0 "Integer Baud Rate Register"
+mask_write 0xf1930024 0xffff 0x36
+marker 0 "Fractional Baud Rate Register"
+mask_write 0xf1930028 0x3f 0x10
+marker 0 "UART1 Config"
+marker 0 "Control Register"
+mask_write 0xf1930030 0x301 0x301
+marker 0 "LPD PERIPHERAL RESET RELESE"
+marker 0 "LPD MUX/DEMUX FOR HSDP"
+marker 0 "AURORA INV POLARITY AND POLARITY CHECK"
+marker 0 "Aurora control register"
+mask_write 0xeb9c0008 0x3000 0x1000
+marker 0 "LPD ADMA CHANNEL TRUST ZONE SETTINGS"
+marker 0 "ADMA0 TrustZone settings"
+mask_write 0xeb510080 0x1 0x1
+marker 0 "ADMA1 TrustZone settings"
+mask_write 0xeb510084 0x1 0x1
+marker 0 "ADMA2 TrustZone settings"
+mask_write 0xeb510088 0x1 0x1
+marker 0 "ADMA3 TrustZone settings"
+mask_write 0xeb51008c 0x1 0x1
+marker 0 "ADMA4 TrustZone settings"
+mask_write 0xeb510090 0x1 0x1
+marker 0 "ADMA5 TrustZone settings"
+mask_write 0xeb510094 0x1 0x1
+marker 0 "ADMA6 TrustZone settings"
+mask_write 0xeb510098 0x1 0x1
+marker 0 "ADMA7 TrustZone settings"
+mask_write 0xeb51009c 0x1 0x1
+marker 0 "COHERENCY LPD PERIPHERALS"
+marker 0 "PASS AXIT PROT FROM PL"
+marker 0 "GEM TSU EXTERNAL CLOCK"
+marker 0 "GEM Clock Control"
+mask_write 0xf1a20320 0x300000 0x300000
+marker 0 "GPIO PROGRAMMING"
+marker 0 "DIR MODE BANK 2"
+marker 0 "Direction mode (GPIO Bank0, MIO)"
+mask_write 0xf1a50204 0x3ffffff 0x2505000
+marker 0 "OUTPUT ENABLE BANK 2"
+marker 0 "Output enable (GPIO Bank0, MIO)"
+mask_write 0xf1a50208 0x3ffffff 0x2505000
+marker 0 "MASK_DATA_0_LSW HIGH BANK [67:52]"
+marker 0 "Maskable Output Data (GPIO Bank0, MIO, Lower 16bits)"
+mask_write 0xf1a50000 0xffffffff 0xffff0000
+marker 0 "MASK_DATA_0_LSW HIGH BANK [77:68]"
+marker 0 "Maskable Output Data (GPIO Bank0, MIO, Upper 10bits)"
+mask_write 0xf1a50004 0x3ff03ff 0x3ff0000
+marker 0 "LP Domain SLCR Write protection register"
+mask_write 0xeb510000 0x1 0x1
+marker 0 "OCM ECC Registers"
+mask_write 0xeb5d0014 0x7 0x7
+marker 0 "OCM ECC Registers"
+mask_write 0xeb5d1210 0x1 0x1
+marker 0 "OCM ECC Registers"
+mask_write 0xeb5d1200 0x10 0x10
+marker 0 "Setting OCM0 counter value to 1"
+mask_write 0xeb5d0074 0xffffff 0x1
+mask_write 0xeb960014 0x7 0x7
+marker 0 "OCM ECC Registers"
+mask_write 0xeb961210 0x1 0x1
+marker 0 "OCM ECC Registers"
+mask_write 0xeb960004 0x10 0x10
+marker 0 "Setting OCM1 counter value to 1"
+mask_write 0xeb960074 0xffffff 0x1
+mask_write 0xeb9d0014 0x7 0x7
+marker 0 "OCM ECC Registers"
+mask_write 0xeb9d1210 0x1 0x1
+marker 0 "OCM ECC Registers"
+mask_write 0xeb9d1354 0x10 0x10
+marker 0 "Setting OCM2 counter value to 1"
+mask_write 0xeb9d0074 0xffffff 0x1
+mask_write 0xeaa00014 0x7 0x7
+marker 0 "OCM ECC Registers"
+mask_write 0xeaa01350 0x1 0x1
+marker 0 "OCM ECC Registers"
+mask_write 0xeaa00004 0x10 0x10
+marker 0 "Setting OCM3 counter value to 1"
+mask_write 0xeaa00074 0xffffff 0x1
+marker 0 "Set TCM memory protection register bits for both the clusters A"
+mask_write 0xeb580000 0x1000 0x1000
+marker 0 "Set TCM memory protection register bits for both the clusters B"
+mask_write 0xeb590000 0x1000 0x1000
+marker 0 "Set TCM memory protection register bits for both the clusters C"
+mask_write 0xeb5a0000 0x1000 0x1000
+marker 0 "Set TCM memory protection register bits for both the clusters D"
+mask_write 0xeb5b0000 0x1000 0x1000
+marker 0 "Set TCM memory protection register bits for both the clusters E"
+mask_write 0xeb5c0000 0x1000 0x1000
+marker 0 "SET"
+set 0xbbe00000 0x80000 0xdeadbeef
+mask_write 0xf1160014 0x1 0x1
+marker 0 "Enabling CRL SLCR Write protection register."
+write 0xeb5e001c 0x1
+marker 0x65 "LPD_DATA"
+marker 0x64 "XRAM_DATA"
+marker 0x65 "XRAM_DATA"
+marker 0x64 "LPD_EM"
+marker 0x65 "LPD_EM"
+marker 0x64 "LPD_FINISH"
+# pm_init_node(POWER_LPD, 0x1)
+pm_init_node 0x4210002 0x1
+log_string "Done LPD power up"
+marker 0x65 "LPD_FINISH"
+# End of PMC CDO
