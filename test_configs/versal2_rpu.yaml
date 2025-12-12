@@ -32,6 +32,7 @@ levels:
       - arch.shared_interrupt.lto
       - kernel.threads.apis
       - sample.drivers.dma
+      - sample.drivers.mbox.xlnx_ipi
   - name: sanity_and_system
     description: >
       Combined sanity and system level tests - runs both basic and comprehensive tests
