@@ -39,6 +39,7 @@ levels:
       - kernel.context
       - kernel.memory_protection
       - kernel.threads.apis
+      - sample.drivers.mbox.xlnx_ipi
       - ufs.ufs_api
   - name: sanity_and_system
     description: >

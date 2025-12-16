@@ -52,6 +52,7 @@ levels:
       - drivers.eeprom.api
       - drivers.eeprom.api.build
       - sample.drivers.dma
+      - sample.drivers.mbox.xlnx_ipi
       - drivers.watchdog.wdt_error_cases.xilinx_wwdt
       - drivers.dma.chan_blen_transfer
       - drivers.dma.chan_blen_transfer.low_footprint

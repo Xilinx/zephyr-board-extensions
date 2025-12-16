@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * (C) Copyright 2025, Advanced Micro Devices, Inc.
+ *
+ */
+
+/ {
+	aliases {
+	};
+
+	mbox-consumer {
+		compatible = "vnd,mbox-consumer";
+		mboxes = <&ipi_1_to_ipi_1 0>, <&ipi_1_to_ipi_1 1>;
+		mbox-names = "tx", "rx";
+	};
+};

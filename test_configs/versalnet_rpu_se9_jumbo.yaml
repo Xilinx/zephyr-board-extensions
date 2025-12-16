@@ -47,6 +47,7 @@ levels:
       - kernel.threads.apis
       - drivers.i2c.target_api.single_role
       - sample.drivers.dma
+      - sample.drivers.mbox.xlnx_ipi
   - name: sanity_and_system
     description: >
       Combined sanity and system level tests - runs both basic and comprehensive tests
