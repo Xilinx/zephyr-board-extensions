@@ -9,6 +9,9 @@
 # - UFS (Universal Flash Storage): Storage subsystem driver
 #   Tests: ufs.ufs_api
 #
+# - RTC: Real-Time Clock
+#   Tests: drivers.rtc.rtc_api, drivers.rtc.rtc_api_helpers, drivers.rtc.rtc_utils
+#
 # Additional validated features:
 # - Timer/Counter: Tests: kernel.timer.monotonic
 # - Interrupt handling: Tests: arch.interrupt, arch.shared_interrupt
@@ -41,6 +44,9 @@ levels:
       - kernel.threads.apis
       - sample.drivers.mbox.xlnx_ipi
       - ufs.ufs_api
+      - drivers.rtc.rtc_api
+      - drivers.rtc.rtc_api_helpers
+      - drivers.rtc.rtc_utils
   - name: sanity_and_system
     description: >
       Combined sanity and system level tests - runs both basic and comprehensive tests

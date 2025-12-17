@@ -9,6 +9,7 @@ supported:
   - ufs
   - sdhc
   - watchdog
+  - rtc
 testing:
   timeout_multiplier: 6
   ignore_tags:
