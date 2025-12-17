@@ -19,6 +19,9 @@
 #   Tests: drivers.watchdog.xilinx_wwdt, sample.drivers.watchdog.xilinx_wwdt (build-only)
 #        : drivers.watchdog.wdt_error_cases.xilinx_wwdt
 #
+# - RTC: Real-Time Clock
+#   Tests: drivers.rtc.rtc_api, drivers.rtc.rtc_api_helpers, drivers.rtc.rtc_utils
+#
 # Additional validated features:
 # - Timer/Counter: Tests: kernel.timer.monotonic
 # - Interrupt handling: Tests: arch.interrupt, arch.shared_interrupt
@@ -56,6 +59,9 @@ levels:
       - drivers.watchdog.wdt_error_cases.xilinx_wwdt
       - drivers.dma.chan_blen_transfer
       - drivers.dma.chan_blen_transfer.low_footprint
+      - drivers.rtc.rtc_api
+      - drivers.rtc.rtc_api_helpers
+      - drivers.rtc.rtc_utils
   - name: sanity_and_system
     description: >
       Combined sanity and system level tests - runs both basic and comprehensive tests
