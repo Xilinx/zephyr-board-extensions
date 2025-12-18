@@ -62,6 +62,7 @@ levels:
       - drivers.rtc.rtc_api
       - drivers.rtc.rtc_api_helpers
       - drivers.rtc.rtc_utils
+      - drivers.dma.scatter_gather
   - name: sanity_and_system
     description: >
       Combined sanity and system level tests - runs both basic and comprehensive tests
