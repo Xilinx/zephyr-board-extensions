@@ -1,3 +1,17 @@
+
+/ {
+	aliases {
+		dma0 = &adma0;
+		dma1 = &adma1;
+		dma2 = &adma2;
+		dma3 = &adma3;
+		dma4 = &adma4;
+		dma5 = &adma5;
+		dma6 = &adma6;
+		dma7 = &adma7;
+	};
+};
+
 tst_dma0: &adma0 { };
 tst_dma1: &adma1 { };
 tst_dma2: &adma2 { };
