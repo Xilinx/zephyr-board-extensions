@@ -41,6 +41,10 @@ levels:
       - kernel.threads.apis
       - sample.drivers.mbox.xlnx_ipi
       - ufs.ufs_api
+      - sample.drivers.dma
+      - drivers.dma.chan_blen_transfer
+      - drivers.dma.chan_blen_transfer.low_footprint
+      - drivers.dma.scatter_gather
   - name: sanity_and_system
     description: >
       Combined sanity and system level tests - runs both basic and comprehensive tests
