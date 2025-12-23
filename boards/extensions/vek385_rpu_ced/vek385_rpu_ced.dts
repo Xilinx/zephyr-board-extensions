@@ -137,6 +137,38 @@
                         #dma-cells = <0x1>;
                         xlnx,bus-width = <0x40>;
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
+		};
+
+                can0: can@f19e0000 {
+                        phandle = <0x99>;
+                        compatible = "xlnx,canfd-2.0";
+                        reg = <0x0 0xf19e0000 0x0 0x6000>;
+                        interrupts = <0x0 0x1b 0x4 0xa0>;
+                        clocks = <&can0_ref_clock>;
+                };
+
+                can1: can@f19f0000 {
+                        phandle = <0x9a>;
+                        compatible = "xlnx,canfd-2.0";
+                        reg = <0x0 0xf19f0000 0x0 0x6000>;
+                        interrupts = <0x0 0x1c 0x4 0xa0>;
+                        clocks = <&can0_ref_clock>;
+                };
+
+                can2: can@f1a00000 {
+                        phandle = <0x9b>;
+                        compatible = "xlnx,canfd-2.0";
+                        reg = <0x0 0xf1a00000 0x0 0x6000>;
+                        interrupts = <0x0 0x5f 0x4 0xa0>;
+                        clocks = <&can0_ref_clock>;
+                };
+
+                can3: can@f1a10000 {
+                        phandle = <0x9c>;
+                        compatible = "xlnx,canfd-2.0";
+                        reg = <0x0 0xf1a10000 0x0 0x6000>;
+                        interrupts = <0x0 0x60 0x4 0xa0>;
+                        clocks = <&can0_ref_clock>;
                 };
 
                 gpio0: gpio@f1a50000 {
@@ -181,7 +213,7 @@
                         fifo-depth = <0x10>;
                         #address-cells = <0x1>;
                         #size-cells = <0x0>;
-                        clocks = <&i2c0_ref_clock>;
+                        clocks = <&can0_ref_clock>;
                 };
 
                 i2c1: i2c@f1950000 {
@@ -194,7 +226,7 @@
                         fifo-depth = <0x10>;
                         #address-cells = <0x1>;
                         #size-cells = <0x0>;
-                        clocks = <&i2c0_ref_clock>;
+                        clocks = <&can0_ref_clock>;
                 };
 
                 rtc: rtc@f12a0000 {
@@ -296,6 +328,7 @@
                         reg = <0x0 0xf1920000 0x0 0x1000>;
                         interrupt-parent = <&gic_r52>;
                         interrupts = <0x0 0x19 0x4 0xa0>;
+                        interrupt-names = "serial0";
                 };
 
                 serial1: serial@f1930000 {
@@ -304,6 +337,7 @@
                         reg = <0x0 0xf1930000 0x0 0x1000>;
                         interrupt-parent = <&gic_r52>;
                         interrupts = <0x0 0x1a 0x4 0xa0>;
+                        interrupt-names = "serial1";
                 };
 
                 ufshc: ufs@f10b0000 {
@@ -367,6 +401,7 @@
                 stdout-path = "serial1:115200n8";
                 zephyr,console = "serial1";
                 zephyr,shell-uart = "serial1";
+                zephyr,canbus = "/axi/can@f19e0000";
                 zephyr,sram = "/memory@00000000";
         };
 
@@ -376,7 +411,7 @@
                 clock-frequency = <0x1ad27480>;
         };
 
-        i2c0_ref_clock: i2c0_ref_clock {
+        can0_ref_clock: can0_ref_clock {
                 compatible = "fixed-clock";
                 #clock-cells = <0x0>;
                 clock-frequency = <0x97b82ad>;

@@ -137,6 +137,20 @@
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 
+                can0: can@f1980000 {
+                        compatible = "xlnx,canfd-2.0";
+                        reg = <0x0 0xf1980000 0x0 0x6000>;
+                        interrupts = <0x0 0x1b 0x4 0xa0>;
+                        clocks = <&can0_ref_clock>;
+                };
+
+                can1: can@f1990000 {
+                        compatible = "xlnx,canfd-2.0";
+                        reg = <0x0 0xf1990000 0x0 0x6000>;
+                        interrupts = <0x0 0x1c 0x4 0xa0>;
+                        clocks = <&can0_ref_clock>;
+                };
+
                 gpio0: gpio@f19d0000 {
                         compatible = "xlnx,ps-gpio";
                         reg = <0x0 0xf19d0000 0x0 0x1000>;
@@ -211,7 +225,7 @@
                         #address-cells = <0x1>;
                         #size-cells = <0x0>;
                         fifo-depth = <0x10>;
-                        clocks = <&i2c0_ref_clock>;
+                        clocks = <&can0_ref_clock>;
                 };
 
                 i2c1: i2c@f1950000 {
@@ -224,7 +238,7 @@
                         #address-cells = <0x1>;
                         #size-cells = <0x0>;
                         fifo-depth = <0x10>;
-                        clocks = <&i2c0_ref_clock>;
+                        clocks = <&can0_ref_clock>;
                 };
 
                 ipi1: mailbox@eb340000 {
@@ -411,6 +425,7 @@
                 stdout-path = "serial0:115200n8";
                 zephyr,console = "serial0";
                 zephyr,shell-uart = "serial0";
+                zephyr,canbus = "/axi/can@f1980000";
                 zephyr,sram = "/memory@00000000";
         };
 
@@ -420,7 +435,7 @@
                 clock-frequency = <0x1ad27480>;
         };
 
-        i2c0_ref_clock: i2c0_ref_clock {
+        can0_ref_clock: can0_ref_clock {
                 compatible = "fixed-clock";
                 #clock-cells = <0x0>;
                 clock-frequency = <0x98961be>;

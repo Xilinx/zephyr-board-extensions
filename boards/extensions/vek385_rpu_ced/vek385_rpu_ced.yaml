@@ -10,6 +10,7 @@ supported:
   - sdhc
   - watchdog
   - rtc
+  - can
 testing:
   timeout_multiplier: 6
   ignore_tags:
