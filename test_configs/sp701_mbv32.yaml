@@ -33,6 +33,7 @@ levels:
       - kernel.timer.timepoints
       - kernel.timer.timer
       - sample.net.dhcpv4_client
+      - sample.net.sockets.packet
   - name: sanity_and_system
     description: >
       Combined sanity and system level tests - runs both basic and comprehensive tests
