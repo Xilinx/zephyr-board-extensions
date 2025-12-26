@@ -1,0 +1,48 @@
+# Board: kc705_mbv32
+# Description: Test configuration for KC705 MicroBlaze V32 board
+#
+# Supported Drivers and Tests:
+# ----------------------------
+# - UART (uartlite): Console and communication driver
+#   Tests: drivers.console.uart
+#
+# - Ethernet (AXI Ethernet): Network connectivity driver
+#   Tests: sample.net.dhcpv4_client
+#
+# Additional validated drivers:
+# - Timer/Counter: Tests: kernel.timer.monotonic
+# - Kernel subsystems (context switching, threads, timers)
+# - Performance benchmarking
+
+platforms:
+  override_default_platforms: true
+levels:
+  - name: sanity
+    description: >
+      Sanity tests for kc705_mbv32 - basic functionality verification
+    adds:
+      - drivers.console.uart
+      - kernel.common
+      - kernel.timer.monotonic
+  - name: system
+    description: >
+      System level tests for kc705_mbv32 - comprehensive driver and kernel tests
+    adds:
+      - kernel.context
+      - kernel.threads.apis
+      - kernel.timer.timepoints
+      - kernel.timer.timer
+      - sample.net.dhcpv4_client
+      - sample.net.sockets.packet
+  - name: sanity_and_system
+    description: >
+      Combined sanity and system level tests - runs both basic and comprehensive tests
+    inherits:
+      - sanity
+      - system
+  - name: performance
+    description: >
+      Performance tests for kc705_mbv32 - benchmarking and optimization
+    adds:
+      - benchmark.kernel.core
+      - benchmark.kernel.latency
