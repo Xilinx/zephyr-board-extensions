@@ -1,0 +1,92 @@
+version 2.0
+
+marker 0x64 "ASU_METADATA"
+marker 0x65 "ASU_METADATA"
+
+marker 0x64 "ASU_INIT"
+marker 0x65 "ASU_INIT"
+
+marker 0x64 "ASU_CONFIG"
+
+marker 0x64 "2-INIT"
+# Initialize 384KB of ASU RAM
+set 0xEBE00000 0x18000 0x0
+marker 0x65 "2-INIT"
+
+marker 0x64 "3-IPI_CONFIG"
+# This section contains ASU specific IPI configuration which will be written to 
+# ASU RTCA by PLM during boot.
+# Command format: write <ASU IPI configuration address> <IPI configurations>
+# ASU IPI configurations start from 0xEBE40010 ASU Data RAM address
+# From the above location, below is the data:
+#    Offset                 Field
+#    0x0                    IPI configuration header/0x4D434647 - This indicates MCFG
+#    0x4                    Number of IPI channels, Max value 0x8
+#    0x8                    IPI channel bit mask[31:16] | P1 Queue Priority[15:8] | P0 Queue Priority[7:0]
+#    0xC                    SMID
+#    0x10                   Subsystem ID
+#    0x14                   Reserved
+#    0x18                   IPI channel bit mask[31:16] | P1 Queue Priority[15:8] | P0 Queue Priority[7:0]
+#    0x1C                   SMID
+#    0x20                   Subsystem ID
+#    0x24                   Reserved
+#    0x28                   IPI channel bit mask[31:16] | P1 Queue Priority[15:8] | P0 Queue Priority[7:0]
+#    0x2C                   SMID
+#    0x30                   Subsystem ID
+#    0x34                   Reserved
+#    0x38                   IPI channel bit mask[31:16] | P1 Queue Priority[15:8] | P0 Queue Priority[7:0]
+#    0x3C                   SMID
+#    0x40                   Subsystem ID
+#    0x44                   Reserved
+#    0x48                   IPI channel bit mask[31:16] | P1 Queue Priority[15:8] | P0 Queue Priority[7:0]
+#    0x4C                   SMID
+#    0x50                   Subsystem ID
+#    0x54                   Reserved
+#    0x58                   IPI channel bit mask[31:16] | P1 Queue Priority[15:8] | P0 Queue Priority[7:0]
+#    0x5C                   SMID
+#    0x60                   Subsystem ID
+#    0x64                   Reserved
+#    0x68                   IPI channel bit mask[31:16] | P1 Queue Priority[15:8] | P0 Queue Priority[7:0]
+#    0x6C                   SMID
+#    0x70                   Subsystem ID
+#    0x74                   Reserved
+#    0x78                   IPI channel bit mask[31:16] | P1 Queue Priority[15:8] | P0 Queue Priority[7:0]
+#    0x7C                   SMID
+#    0x80                   Subsystem ID
+#    0x84                   Reserved
+write 0xEBE40010 0x4D434647 0x00000002 0x00040100 0x00000000 0x00000000 0x00000000 0x00080302 0x00000000 0x00000000 0x00000000
+marker 0x65 "3-IPI_CONFIG"
+
+marker 0x64 "5-ISOLATION_SETTINGS"
+# IPI message filtering settings
+write 0xEBE40C00 0x00020000 0xFFFF 0xFFFF
+marker 0x65 "5-ISOLATION_SETTINGS"
+
+marker 0x64 "6-PL_CONFIG"
+# Unlock WPROT for PSX_CRL
+# PSX_CRL.WPROT = 0
+write 0xeb5e001c 0
+# Assert ADMA reset
+# PSX_CRL.RST_ADMA = PSX_CRL.RST_ADMA.RESET.MASK
+write 0xeb5e0334 0x1
+# De-assert ADMA reset
+# PSX_CRL.RST_ADMA = 0
+write 0xeb5e0334 0
+# Assert SDMA reset
+# PSX_CRL.RST_SDMA = PSX_CRL.RST_SDMA.RESET.MASK
+write 0xeb5e0338 0x1
+# De-assert SDMA reset
+# PSX_CRL.RST_SDMA = 0
+write 0xeb5e0338 0
+# Assert ASU_GD reset and TOP reset
+# PSX_CRL.RST_ASU_GD = PSX_CRL.RST_ASU_GD.RESET.MASK|PSX_CRL.RST_ASU_GD.TOP_RESET.MASK
+write 0xeb5e032c 0x3
+# De-assert ASU_GD reset and TOP reset
+# PSX_CRL.RST_ASU_GD = 0
+write 0xeb5e032c 0
+marker 0x65 "6-PL_CONFIG"
+
+marker 0x65 "ASU_CONFIG"
+
+marker 0x64 "ASU_FINISH"
+marker 0x65 "ASU_FINISH"
