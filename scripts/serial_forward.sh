@@ -69,6 +69,11 @@ configure_board_serial() {
             BAUDRATE="115200"
             ;;
         
+        scu200_mbv32_ced)
+            SERIAL_PORT="com0"
+            BAUDRATE="115200"
+            ;;
+
         # Default configuration for unknown boards
         *)
             SERIAL_PORT="${SERIAL_PORT:-com0}"
