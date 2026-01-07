@@ -1,0 +1,47 @@
+# Board: scu200_mbv32_ced
+# Description: Test configuration for SCU35 MicroBlaze V32 CED board
+#
+# Supported Drivers and Tests:
+# ----------------------------
+# - UART (uartlite): Console and communication driver
+#   Tests: drivers.console.uart
+#
+# - I2C (AXI I2C): Inter-Integrated Circuit bus driver  
+#   Tests: drivers.eeprom.api, drivers.eeprom.api.build
+#
+# Additional validated drivers:
+# - Timer/Counter: Tests: kernel.timer.monotonic
+# - Kernel subsystems (threads, timers)
+# - Performance benchmarking
+
+platforms:
+  override_default_platforms: true
+levels:
+  - name: sanity
+    description: >
+      Sanity tests for scu200_mbv32_ced - basic functionality verification
+    adds:
+      - drivers.console.uart
+      - kernel.common
+      - kernel.timer.monotonic
+  - name: system
+    description: >
+      System level tests for scu200_mbv32_ced - comprehensive driver and kernel tests
+    adds:
+      - kernel.threads.apis
+      - kernel.timer.timepoints
+      - kernel.timer.timer
+      - drivers.eeprom.api
+      - drivers.eeprom.api.build
+  - name: sanity_and_system
+    description: >
+      Combined sanity and system level tests - runs both basic and comprehensive tests
+    inherits:
+      - sanity
+      - system
+  - name: performance
+    description: >
+      Performance tests for scu200_mbv32_ced - benchmarking and optimization
+    adds:
+      - benchmark.kernel.core
+      - benchmark.kernel.latency
