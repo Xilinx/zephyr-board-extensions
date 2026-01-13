@@ -7,290 +7,291 @@
  */
 
 /dts-v1/;
+
 / {
-        compatible = "xlnx,versal2";
-        model = "AMD Versal Gen 2";
-        #address-cells = <0x2>;
-        #size-cells = <0x2>;
-        interrupt-parent = <&gic>;
-        device_id = "xc2ve3858";
-        slrcount = <0x1>;
-        family = "Versal_2VE_2VM";
-        speed_grade = "2MP";
-        pruned-sdt = <0x1>;
+	compatible = "xlnx,versal2";
+	model = "AMD Versal Gen 2";
+	#address-cells = <0x2>;
+	#size-cells = <0x2>;
+	interrupt-parent = <&gic>;
+	device_id = "xc2ve3858";
+	slrcount = <0x1>;
+	family = "Versal_2VE_2VM";
+	speed_grade = "2MP";
+	pruned-sdt = <0x1>;
 
-        cpus_a78: cpus {
-                #address-cells = <0x1>;
-                #size-cells = <0x0>;
+	cpus_a78: cpus {
+		#address-cells = <0x1>;
+		#size-cells = <0x0>;
 
-                cortexa78_0: cpu@0 {
-                        compatible = "arm,cortex-a78";
-                        device_type = "cpu";
-                        enable-method = "psci";
-                        reg = <0x0>;
-                        clock-frequency = <0x5f5dd19>;
-                };
+		cortexa78_0: cpu@0 {
+			compatible = "arm,cortex-a78";
+			device_type = "cpu";
+			enable-method = "psci";
+			reg = <0x0>;
+			clock-frequency = <0x5f5dd19>;
+		};
 
-                cortexa78_1: cpu@100 {
-                        compatible = "arm,cortex-a78";
-                        device_type = "cpu";
-                        enable-method = "psci";
-                        reg = <0x100>;
-                        clock-frequency = <0x5f5dd19>;
-                };
+		cortexa78_1: cpu@100 {
+			compatible = "arm,cortex-a78";
+			device_type = "cpu";
+			enable-method = "psci";
+			reg = <0x100>;
+			clock-frequency = <0x5f5dd19>;
+		};
 
-                cortexa78_2: cpu@10000 {
-                        compatible = "arm,cortex-a78";
-                        device_type = "cpu";
-                        enable-method = "psci";
-                        reg = <0x10000>;
-                        clock-frequency = <0x5f5dd19>;
-                };
+		cortexa78_2: cpu@10000 {
+			compatible = "arm,cortex-a78";
+			device_type = "cpu";
+			enable-method = "psci";
+			reg = <0x10000>;
+			clock-frequency = <0x5f5dd19>;
+		};
 
-                cortexa78_3: cpu@10100 {
-                        compatible = "arm,cortex-a78";
-                        device_type = "cpu";
-                        enable-method = "psci";
-                        reg = <0x10100>;
-                        clock-frequency = <0x5f5dd19>;
-                };
+		cortexa78_3: cpu@10100 {
+			compatible = "arm,cortex-a78";
+			device_type = "cpu";
+			enable-method = "psci";
+			reg = <0x10100>;
+			clock-frequency = <0x5f5dd19>;
+		};
 
-                cortexa78_4: cpu@20000 {
-                        compatible = "arm,cortex-a78";
-                        device_type = "cpu";
-                        enable-method = "psci";
-                        reg = <0x20000>;
-                        clock-frequency = <0x5f5dd19>;
-                };
+		cortexa78_4: cpu@20000 {
+			compatible = "arm,cortex-a78";
+			device_type = "cpu";
+			enable-method = "psci";
+			reg = <0x20000>;
+			clock-frequency = <0x5f5dd19>;
+		};
 
-                cortexa78_5: cpu@20100 {
-                        compatible = "arm,cortex-a78";
-                        device_type = "cpu";
-                        enable-method = "psci";
-                        reg = <0x20100>;
-                        clock-frequency = <0x5f5dd19>;
-                };
+		cortexa78_5: cpu@20100 {
+			compatible = "arm,cortex-a78";
+			device_type = "cpu";
+			enable-method = "psci";
+			reg = <0x20100>;
+			clock-frequency = <0x5f5dd19>;
+		};
 
-                cortexa78_6: cpu@30000 {
-                        compatible = "arm,cortex-a78";
-                        device_type = "cpu";
-                        enable-method = "psci";
-                        reg = <0x30000>;
-                        clock-frequency = <0x5f5dd19>;
-                };
+		cortexa78_6: cpu@30000 {
+			compatible = "arm,cortex-a78";
+			device_type = "cpu";
+			enable-method = "psci";
+			reg = <0x30000>;
+			clock-frequency = <0x5f5dd19>;
+		};
 
-                cortexa78_7: cpu@30100 {
-                        compatible = "arm,cortex-a78";
-                        device_type = "cpu";
-                        enable-method = "psci";
-                        reg = <0x30100>;
-                        clock-frequency = <0x5f5dd19>;
-                };
-        };
+		cortexa78_7: cpu@30100 {
+			compatible = "arm,cortex-a78";
+			device_type = "cpu";
+			enable-method = "psci";
+			reg = <0x30100>;
+			clock-frequency = <0x5f5dd19>;
+		};
+	};
 
-        aliases {
-                serial0 = "/axi/serial@f1920000";
-                serial1 = "/axi/serial@f1930000";
-                i2c0 = "/axi/i2c@f1940000";
-                i2c1 = "/axi/i2c@f1950000";
-        };
+	aliases {
+		serial0 = "/axi/serial@f1920000";
+		serial1 = "/axi/serial@f1930000";
+		i2c0 = "/axi/i2c@f1940000";
+		i2c1 = "/axi/i2c@f1950000";
+	};
 
-        timer: timer {
-                compatible = "arm,armv8-timer";
-                interrupts = <0x1 0xd 0x4 0xa4 0x1 0xe 0x4 0xa4 0x1 0xb 0x4 0xa4 0x1 0xa 0x4 0xa4>;
-        };
+	timer: timer {
+		compatible = "arm,armv8-timer";
+		interrupts = <0x1 0xd 0x4 0xa4 0x1 0xe 0x4 0xa4 0x1 0xb 0x4 0xa4 0x1 0xa 0x4 0xa4>;
+	};
 
-        amba: axi {
-                compatible = "simple-bus";
-                bootph-all;
-                #address-cells = <0x2>;
-                #size-cells = <0x2>;
-                ranges;
-                interrupt-parent = <&gic>;
-                // check imux entries
-                /* Proxy Interrupt Controller */
-                phandle = <0x2>;
+	amba: axi {
+		compatible = "simple-bus";
+		bootph-all;
+		#address-cells = <0x2>;
+		#size-cells = <0x2>;
+		ranges;
+		interrupt-parent = <&gic>;
+		// check imux entries
+		/* Proxy Interrupt Controller */
+		phandle = <0x2>;
 
-                mmi_gpu_slcr@ed720000 {
-                        reg = <0x0 0xed720000 0x0 0x20000>;
-                        no-map;
-                };
+		mmi_gpu_slcr@ed720000 {
+			reg = <0x0 0xed720000 0x0 0x20000>;
+			no-map;
+		};
 
-                gpio0: gpio@f1a50000 {
-                        compatible = "xlnx,ps-gpio";
-                        reg = <0x0 0xf1a50000 0x0 0x1000>;
-                        interrupts = <0x0 0x14 0x4 0xa0>;
-                        #address-cells = <0x1>;
-                        #size-cells = <0x0>;
+		gpio0: gpio@f1a50000 {
+			compatible = "xlnx,ps-gpio";
+			reg = <0x0 0xf1a50000 0x0 0x1000>;
+			interrupts = <0x0 0x14 0x4 0xa0>;
+			#address-cells = <0x1>;
+			#size-cells = <0x0>;
 
-                        gpio0_bank0: gpio0_bank@0 {
-                                compatible = "xlnx,ps-gpio-bank";
-                                reg = <0x0>;
-                                #gpio-cells = <0x2>;
-                                gpio-controller;
-                                ngpios = <0x1a>;
-                        };
+			gpio0_bank0: gpio0_bank@0 {
+				compatible = "xlnx,ps-gpio-bank";
+				reg = <0x0>;
+				#gpio-cells = <0x2>;
+				gpio-controller;
+				ngpios = <0x1a>;
+			};
 
-                        gpio0_bank3: gpio0_bank@3 {
-                                compatible = "xlnx,ps-gpio-bank";
-                                reg = <0x3>;
-                                #gpio-cells = <0x2>;
-                                gpio-controller;
-                                ngpios = <0x20>;
-                        };
+			gpio0_bank3: gpio0_bank@3 {
+				compatible = "xlnx,ps-gpio-bank";
+				reg = <0x3>;
+				#gpio-cells = <0x2>;
+				gpio-controller;
+				ngpios = <0x20>;
+			};
 
-                        gpio0_bank4: gpio0_bank@4 {
-                                compatible = "xlnx,ps-gpio-bank";
-                                reg = <0x4>;
-                                #gpio-cells = <0x2>;
-                                gpio-controller;
-                                ngpios = <0x20>;
-                        };
-                };
+			gpio0_bank4: gpio0_bank@4 {
+				compatible = "xlnx,ps-gpio-bank";
+				reg = <0x4>;
+				#gpio-cells = <0x2>;
+				gpio-controller;
+				ngpios = <0x20>;
+			};
+		};
 
-                i2c0: i2c@f1940000 {
-                        compatible = "cdns,i2c";
-                        status = "okay";
-                        reg = <0x0 0xf1940000 0x0 0x1000>;
-                        interrupt-parent = <&gic>;
-                        interrupts = <0x0 0x15 0x4 0xa0>;
-                        clock-frequency = <0x186a0>;
-                        fifo-depth = <0x10>;
-                        #address-cells = <0x1>;
-                        #size-cells = <0x0>;
-                        clocks = <&i2c0_ref_clock>;
-                };
+		i2c0: i2c@f1940000 {
+			compatible = "cdns,i2c";
+			status = "okay";
+			reg = <0x0 0xf1940000 0x0 0x1000>;
+			interrupt-parent = <&gic>;
+			interrupts = <0x0 0x15 0x4 0xa0>;
+			clock-frequency = <0x186a0>;
+			fifo-depth = <0x10>;
+			#address-cells = <0x1>;
+			#size-cells = <0x0>;
+			clocks = <&i2c0_ref_clock>;
+		};
 
-                i2c1: i2c@f1950000 {
-                        compatible = "cdns,i2c";
-                        status = "okay";
-                        reg = <0x0 0xf1950000 0x0 0x1000>;
-                        interrupt-parent = <&gic>;
-                        interrupts = <0x0 0x16 0x4 0xa0>;
-                        clock-frequency = <0x186a0>;
-                        fifo-depth = <0x10>;
-                        #address-cells = <0x1>;
-                        #size-cells = <0x0>;
-                        clocks = <&i2c0_ref_clock>;
-                };
+		i2c1: i2c@f1950000 {
+			compatible = "cdns,i2c";
+			status = "okay";
+			reg = <0x0 0xf1950000 0x0 0x1000>;
+			interrupt-parent = <&gic>;
+			interrupts = <0x0 0x16 0x4 0xa0>;
+			clock-frequency = <0x186a0>;
+			fifo-depth = <0x10>;
+			#address-cells = <0x1>;
+			#size-cells = <0x0>;
+			clocks = <&i2c0_ref_clock>;
+		};
 
-                serial0: serial@f1920000 {
-                        compatible = "arm,sbsa-uart";
-                        status = "okay";
-                        reg = <0x0 0xf1920000 0x0 0x1000>;
-                        interrupt-parent = <&gic>;
-                        interrupts = <0x0 0x19 0x4 0xa0>;
-                        interrupt-names = "serial0";
-                };
+		serial0: serial@f1920000 {
+			compatible = "arm,sbsa-uart";
+			status = "okay";
+			reg = <0x0 0xf1920000 0x0 0x1000>;
+			interrupt-parent = <&gic>;
+			interrupts = <0x0 0x19 0x4 0xa0>;
+			interrupt-names = "serial0";
+		};
 
-                serial1: serial@f1930000 {
-                        compatible = "arm,sbsa-uart";
-                        status = "okay";
-                        reg = <0x0 0xf1930000 0x0 0x1000>;
-                        interrupt-parent = <&gic>;
-                        interrupts = <0x0 0x1a 0x4 0xa0>;
-                        interrupt-names = "serial1";
-                };
+		serial1: serial@f1930000 {
+			compatible = "arm,sbsa-uart";
+			status = "okay";
+			reg = <0x0 0xf1930000 0x0 0x1000>;
+			interrupt-parent = <&gic>;
+			interrupts = <0x0 0x1a 0x4 0xa0>;
+			interrupt-names = "serial1";
+		};
 
-                gic: interrupt-controller@e2000000 {
-                        compatible = "arm,gic-v3", "arm,gic";
-                        #interrupt-cells = <0x4>;
-                        reg = <0x0 0xe2000000 0x0 0x10000 0x0 0xe2060000 0x0 0x200000>;
-                        interrupt-controller;
-                        status = "okay";
-                };
-        };
+		gic: interrupt-controller@e2000000 {
+			compatible = "arm,gic-v3", "arm,gic";
+			#interrupt-cells = <0x4>;
+			reg = <0x0 0xe2000000 0x0 0x10000 0x0 0xe2060000 0x0 0x200000>;
+			interrupt-controller;
+			status = "okay";
+		};
+	};
 
-        memory: memory@0 {
-                compatible = "xlnx,axi-noc2-1.1";
-                xlnx,ip-name = "axi_noc2";
-                device_type = "memory";
-                reg = <0x0 0x0 0x0 0x80000000 0x8 0x0 0x0 0x80000000>;
-                memory_type = "memory";
-                phandle = <0x4>;
-        };
+	memory: memory@0 {
+		compatible = "xlnx,axi-noc2-1.1";
+		xlnx,ip-name = "axi_noc2";
+		device_type = "memory";
+		reg = <0x0 0x0 0x0 0x80000000 0x8 0x0 0x0 0x80000000>;
+		memory_type = "memory";
+		phandle = <0x4>;
+	};
 
-        NoC_C2_ddr_memory: memory@50000000000 {
-                compatible = "xlnx,axi-noc2-1.1";
-                xlnx,ip-name = "axi_noc2";
-                device_type = "memory";
-                reg = <0x500 0x0 0x0 0x80000000>;
-                memory_type = "memory";
-                phandle = <0x5>;
-        };
+	NoC_C2_ddr_memory: memory@50000000000 {
+		compatible = "xlnx,axi-noc2-1.1";
+		xlnx,ip-name = "axi_noc2";
+		device_type = "memory";
+		reg = <0x500 0x0 0x0 0x80000000>;
+		memory_type = "memory";
+		phandle = <0x5>;
+	};
 
-        NoC_C3_ddr_memory: memory@60000000000 {
-                compatible = "xlnx,axi-noc2-1.1";
-                xlnx,ip-name = "axi_noc2";
-                device_type = "memory";
-                reg = <0x600 0x0 0x0 0x80000000>;
-                memory_type = "memory";
-                phandle = <0x6>;
-        };
+	NoC_C3_ddr_memory: memory@60000000000 {
+		compatible = "xlnx,axi-noc2-1.1";
+		xlnx,ip-name = "axi_noc2";
+		device_type = "memory";
+		reg = <0x600 0x0 0x0 0x80000000>;
+		memory_type = "memory";
+		phandle = <0x6>;
+	};
 
-        NoC_C4_ddr_memory: memory@70000000000 {
-                compatible = "xlnx,axi-noc2-1.1";
-                xlnx,ip-name = "axi_noc2";
-                device_type = "memory";
-                reg = <0x700 0x0 0x0 0x80000000>;
-                memory_type = "memory";
-                phandle = <0x7>;
-        };
+	NoC_C4_ddr_memory: memory@70000000000 {
+		compatible = "xlnx,axi-noc2-1.1";
+		xlnx,ip-name = "axi_noc2";
+		device_type = "memory";
+		reg = <0x700 0x0 0x0 0x80000000>;
+		memory_type = "memory";
+		phandle = <0x7>;
+	};
 
-        axi_bram_ctrl_0_memory: memory@b0000000 {
-                compatible = "xlnx,axi-bram-ctrl-4.1";
-                xlnx,ip-name = "axi_bram_ctrl";
-                device_type = "memory";
-                memory_type = "memory";
-                reg = <0x0 0xb0000000 0x0 0x2000>;
-                phandle = <0x8>;
-        };
+	axi_bram_ctrl_0_memory: memory@b0000000 {
+		compatible = "xlnx,axi-bram-ctrl-4.1";
+		xlnx,ip-name = "axi_bram_ctrl";
+		device_type = "memory";
+		memory_type = "memory";
+		reg = <0x0 0xb0000000 0x0 0x2000>;
+		phandle = <0x8>;
+	};
 
-        ps_wizard_0_ps11_0_ocm_ram_0_memory: memory@BBF00000 {
-                compatible = "xlnx,ocm-ram-11.0", "mmio-sram";
-                device_type = "memory";
-                reg = <0x0 0xbbf00000 0x0 0x80000>;
-        };
+	ps_wizard_0_ps11_0_ocm_ram_0_memory: memory@bbf00000 {
+		compatible = "xlnx,ocm-ram-11.0", "mmio-sram";
+		device_type = "memory";
+		reg = <0x0 0xbbf00000 0x0 0x80000>;
+	};
 
-        ps_wizard_0_ps11_0_ocm_ram_1_memory: memory@BBF80000 {
-                compatible = "xlnx,ocm-ram-11.0", "mmio-sram";
-                device_type = "memory";
-                reg = <0x0 0xbbf80000 0x0 0x80000>;
-        };
+	ps_wizard_0_ps11_0_ocm_ram_1_memory: memory@bbf80000 {
+		compatible = "xlnx,ocm-ram-11.0", "mmio-sram";
+		device_type = "memory";
+		reg = <0x0 0xbbf80000 0x0 0x80000>;
+	};
 
-        ps_wizard_0_ps11_0_ocm_ram_2_memory: memory@BBE00000 {
-                compatible = "xlnx,ocm-ram-11.0", "mmio-sram";
-                device_type = "memory";
-                reg = <0x0 0xbbe00000 0x0 0x80000>;
-        };
+	ps_wizard_0_ps11_0_ocm_ram_2_memory: memory@bbe00000 {
+		compatible = "xlnx,ocm-ram-11.0", "mmio-sram";
+		device_type = "memory";
+		reg = <0x0 0xbbe00000 0x0 0x80000>;
+	};
 
-        ps_wizard_0_ps11_0_ocm_ram_3_memory: memory@BBE80000 {
-                compatible = "xlnx,ocm-ram-11.0", "mmio-sram";
-                device_type = "memory";
-                reg = <0x0 0xbbe80000 0x0 0x80000>;
-        };
+	ps_wizard_0_ps11_0_ocm_ram_3_memory: memory@bbe80000 {
+		compatible = "xlnx,ocm-ram-11.0", "mmio-sram";
+		device_type = "memory";
+		reg = <0x0 0xbbe80000 0x0 0x80000>;
+	};
 
-        chosen {
-                stdout-path = "serial1:115200n8";
-                zephyr,console = "serial1";
-                zephyr,shell-uart = "serial1";
-                zephyr,sram = &memory;
-        };
+	chosen {
+		stdout-path = "serial1:115200n8";
+		zephyr,console = "serial1";
+		zephyr,shell-uart = "serial1";
+		zephyr,sram = &memory;
+	};
 
-        i2c0_ref_clock: i2c0_ref_clock {
-                compatible = "fixed-clock";
-                #clock-cells = <0x0>;
-                clock-frequency = <0x97b82ad>;
-        };
+	i2c0_ref_clock: i2c0_ref_clock {
+		compatible = "fixed-clock";
+		#clock-cells = <0x0>;
+		clock-frequency = <0x97b82ad>;
+	};
 
-        pl_uart_ref_clock: pl_uart_ref_clock {
-                compatible = "fixed-clock";
-                #clock-cells = <0x0>;
-                clock-frequency = <0x0>;
-        };
+	pl_uart_ref_clock: pl_uart_ref_clock {
+		compatible = "fixed-clock";
+		#clock-cells = <0x0>;
+		clock-frequency = <0x0>;
+	};
 
-        psci  {
-                compatible = "arm,psci-1.1";
-                method = "smc";
-        };
+	psci {
+		compatible = "arm,psci-1.1";
+		method = "smc";
+	};
 };
