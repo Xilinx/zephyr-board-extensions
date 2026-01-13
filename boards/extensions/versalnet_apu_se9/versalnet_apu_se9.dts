@@ -471,7 +471,7 @@
                 };
         };
 
-        axi_noc2_0_ddr_memory: memory@00000000 {
+        memory: memory@0 {
                 phandle = <0x4>;
                 compatible = "xlnx,axi-noc2-1.0";
                 device_type = "memory";
@@ -490,7 +490,7 @@
                 zephyr,console = "serial1";
                 zephyr,shell-uart = "serial1";
                 zephyr,canbus = "/axi/can@f1980000";
-                zephyr,sram = "/memory@00000000";
+                zephyr,sram = &memory;
         };
 
         adma_ref_clk: adma_ref_clk {

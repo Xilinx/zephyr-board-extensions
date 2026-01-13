@@ -613,7 +613,7 @@
                 };
         };
 
-        NoC_C0_C1_ddr_memory: memory@00000000 {
+        memory: memory@0 {
                 compatible = "xlnx,axi-noc2-1.1";
                 xlnx,ip-name = "axi_noc2";
                 device_type = "memory";
@@ -651,7 +651,7 @@
                 zephyr,console = "serial0";
                 zephyr,shell-uart = "serial0";
                 zephyr,canbus = "/axi/can@f19e0000";
-                zephyr,sram = "/memory@00000000";
+                zephyr,sram = &memory;
         };
 
         reserved-memory {
