@@ -1,6 +1,6 @@
 board:
   name: kcu105_mbv32
-# full_name: KCU105 mbv32
+  full_name: KCU105 mbv32
   vendor: amd
   socs:
   - name: mbv32

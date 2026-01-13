@@ -1,7 +1,8 @@
-boards:
-  - name: versalnet_rpu_se9_jumbo
-    vendor: amd
-    socs:
-      - name: amd_versalnet_rpu
-        variants:
-        - name: i2c_slave_10bit
+board:
+  name: versalnet_rpu_se9_jumbo
+  full_name: Versal NET RPU SE9 jumbo design
+  vendor: amd
+  socs:
+    - name: amd_versalnet_rpu
+      variants:
+      - name: i2c_slave_10bit

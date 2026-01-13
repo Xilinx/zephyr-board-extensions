@@ -1,5 +1,6 @@
 board:
   name: versalnet_apu_se9
+  full_name: Versal NET APU SE9
   vendor: amd
   socs:
   - name: amd_versalnet_apu

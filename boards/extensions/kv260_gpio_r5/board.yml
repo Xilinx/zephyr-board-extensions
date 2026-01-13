@@ -1,5 +1,6 @@
 board:
   name: kv260_gpio_r5
+  full_name: KV260 GPIO loopback for R5
   vendor: amd
   socs:
   - name: zynqmp_rpu

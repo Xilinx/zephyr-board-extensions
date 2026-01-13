@@ -1,5 +1,6 @@
 board:
   name: sp701_mbv32
+  full_name: SP701 mbv32
   vendor: amd
   socs:
   - name: mbv32

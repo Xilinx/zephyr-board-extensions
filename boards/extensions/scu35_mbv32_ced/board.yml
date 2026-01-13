@@ -1,5 +1,6 @@
-boards:
-  - name: scu35_mbv32_ced
-    vendor: amd
-    socs:
+board:
+  name: scu35_mbv32_ced
+  full_name: SCU35 MBV32 CED design
+  vendor: amd
+  socs:
     - name: mbv32

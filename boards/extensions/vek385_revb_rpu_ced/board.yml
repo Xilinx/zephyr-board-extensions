@@ -1,5 +1,6 @@
 board:
   name: vek385_revb_rpu_ced
+  full_name: VEK385 revB RPU CED
   vendor: amd
   socs:
   - name: amd_versal2_rpu

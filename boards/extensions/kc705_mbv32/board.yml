@@ -1,5 +1,6 @@
 board:
   name: kc705_mbv32
+  full_name: KC705 MBV32
   vendor: amd
   socs:
   - name: mbv32

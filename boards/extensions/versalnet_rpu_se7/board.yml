@@ -1,7 +1,8 @@
-boards:
-  - name: versalnet_rpu_se7
-    vendor: amd
-    socs:
-      - name: amd_versalnet_rpu
-        variants:
-        - name: ospi
+board:
+  name: versalnet_rpu_se7
+  full_name: VNC board RPU for SE7
+  vendor: amd
+  socs:
+    - name: amd_versalnet_rpu
+      variants:
+      - name: ospi

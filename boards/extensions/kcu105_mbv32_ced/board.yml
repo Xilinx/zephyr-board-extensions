@@ -1,5 +1,6 @@
-boards:
-  - name: kcu105_mbv32_ced
-    vendor: amd
-    socs:
+board:
+  name: kcu105_mbv32_ced
+  full_name: KCU105 mbv32 CED design
+  vendor: amd
+  socs:
     - name: mbv32

@@ -1,5 +1,6 @@
-boards:
-  - name: kcu105_mbv32_jumbo
-    vendor: amd
-    socs:
+board:
+  name: kcu105_mbv32_jumbo
+  full_name: KCU105 mbv32 design with all IPs inside
+  vendor: amd
+  socs:
     - name: mbv32

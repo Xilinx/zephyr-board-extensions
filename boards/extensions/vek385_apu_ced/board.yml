@@ -1,5 +1,6 @@
 board:
   name: vek385_apu_ced
+  full_name: VEK385 APU CED
   vendor: amd
   socs:
   - name: amd_versal2_apu

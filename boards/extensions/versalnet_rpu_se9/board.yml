@@ -1,5 +1,6 @@
-boards:
-  - name: versalnet_rpu_se9
-    vendor: amd
-    socs:
-      - name: amd_versalnet_rpu
+board:
+  name: versalnet_rpu_se9
+  full_name: Versal NET RPU SE9
+  vendor: amd
+  socs:
+    - name: amd_versalnet_rpu
