@@ -37,24 +37,18 @@
 		};
 	};
 
-	clock: clocks {
-		phandle = <0x14>;
-		#address-cells = <0x1>;
-		#size-cells = <0x0>;
+	clk_cpu_0: clk_cpu {
+		phandle = <0x15>;
+		compatible = "fixed-clock";
+		clock-frequency = <0xbebc200>;
+		#clock-cells = <0x0>;
+	};
 
-		clk_cpu_0: clk_cpu {
-			phandle = <0x15>;
-			compatible = "fixed-clock";
-			clock-frequency = <0xbebc200>;
-			#clock-cells = <0x0>;
-		};
-
-		clk_bus_0: clk_bus_0 {
-			phandle = <0x11>;
-			compatible = "fixed-clock";
-			clock-frequency = <0xbebc200>;
-			#clock-cells = <0x0>;
-		};
+	clk_bus_0: clk_bus_0 {
+		phandle = <0x11>;
+		compatible = "fixed-clock";
+		clock-frequency = <0xbebc200>;
+		#clock-cells = <0x0>;
 	};
 
 	ddr3_sdram_memory: memory@80000000 {
