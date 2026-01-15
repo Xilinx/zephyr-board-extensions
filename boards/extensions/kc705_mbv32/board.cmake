@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-set(XSDB_BITSTREAM_PATH ${BOARD_DIR}/support/mb_preset_wrapper.bit)
+set(XSDB_BITSTREAM_PATH ${BOARD_DIR}/support/design_1_wrapper.bit)
 board_runner_args(xsdb "--bitstream" "${XSDB_BITSTREAM_PATH}")
 message("BITSTREAM: ${XSDB_BITSTREAM_PATH}")
 
