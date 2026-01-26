@@ -26,6 +26,11 @@
 		rtc = &rtc0;
 	};
 
+	sram0: memory@0 {
+		compatible = "mmio-sram";
+		reg = <0 DT_SIZE_M(64)>;
+	};
+
 	i2c_ref_clk: i2c-ref-clk {
 		compatible = "fixed-clock";
 		clock-frequency = <100000000>;
