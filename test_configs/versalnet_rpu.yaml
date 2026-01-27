@@ -34,6 +34,7 @@ levels:
       - arch.shared_interrupt.lto
       - kernel.threads.apis
       - sample.drivers.dma
+      - sample.drivers.dma.scatter_gather
       - sample.drivers.mbox.xlnx_ipi
       - sd.xlnx_sdhc.mmc
       - sd.xlnx_sdhc.sdmmc

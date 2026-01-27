@@ -50,6 +50,7 @@ levels:
       - sd.xlnx_sdhc.sdmmc
       - drivers.watchdog.wdt_error_cases.xilinx_wwdt
       - sample.drivers.dma
+      - sample.drivers.dma.scatter_gather
       - drivers.dma.chan_blen_transfer
       - drivers.dma.chan_blen_transfer.low_footprint
       - drivers.dma.scatter_gather

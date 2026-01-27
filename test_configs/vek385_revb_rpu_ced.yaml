@@ -42,6 +42,7 @@ levels:
       - sample.drivers.mbox.xlnx_ipi
       - ufs.ufs_api
       - sample.drivers.dma
+      - sample.drivers.dma.scatter_gather
       - drivers.dma.chan_blen_transfer
       - drivers.dma.chan_blen_transfer.low_footprint
       - drivers.dma.scatter_gather

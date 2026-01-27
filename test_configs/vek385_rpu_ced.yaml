@@ -51,6 +51,7 @@ levels:
       - drivers.rtc.rtc_api_helpers
       - drivers.rtc.rtc_utils
       - sample.drivers.dma
+      - sample.drivers.dma.scatter_gather
       - drivers.dma.chan_blen_transfer
       - drivers.dma.chan_blen_transfer.low_footprint
       - drivers.dma.scatter_gather
