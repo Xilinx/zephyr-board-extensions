@@ -7,7 +7,8 @@
 identifier: sp701_mbv32
 name: MBV32 softcore CPU for SP701
 type: mcu
-simulation: qemu
+simulation:
+  - name: qemu
 arch: riscv
 toolchain:
   - zephyr

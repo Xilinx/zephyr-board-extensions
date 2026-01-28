@@ -7,7 +7,8 @@
 identifier: kc705_mbv32
 name: MBV32 softcore CPU for KC705
 type: mcu
-simulation: qemu
+simulation:
+  - name: qemu
 arch: riscv
 toolchain:
   - zephyr

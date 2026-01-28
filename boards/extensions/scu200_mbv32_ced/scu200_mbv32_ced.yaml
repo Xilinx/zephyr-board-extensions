@@ -7,7 +7,8 @@
 identifier: scu200_mbv32_ced
 name: MBV32 softcore CPU
 type: mcu
-simulation: qemu
+simulation:
+  - name: qemu
 arch: riscv
 toolchain:
   - zephyr
