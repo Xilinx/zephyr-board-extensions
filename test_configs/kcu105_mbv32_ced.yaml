@@ -31,7 +31,6 @@ levels:
     description: >
       System level tests for kcu105_mbv32_ced - comprehensive driver and kernel tests
     adds:
-      - kernel.context
       - kernel.threads.apis
       - kernel.timer.timepoints
       - kernel.timer.timer

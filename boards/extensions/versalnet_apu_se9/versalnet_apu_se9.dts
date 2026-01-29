@@ -404,6 +404,7 @@
 
 			sdmmc {
 				compatible = "zephyr,sdmmc-disk";
+				disk-name = "sdhci";
 			};
 		};
 
@@ -487,9 +488,9 @@
 	};
 
 	chosen {
-		stdout-path = "serial1:115200n8";
-		zephyr,console = "serial1";
-		zephyr,shell-uart = "serial1";
+		stdout-path = "serial0:115200n8";
+		zephyr,console = "serial0";
+		zephyr,shell-uart = "serial0";
 		zephyr,canbus = "/axi/can@f1980000";
 		zephyr,sram = &memory;
 	};

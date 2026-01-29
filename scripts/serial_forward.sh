@@ -22,22 +22,22 @@ configure_board_serial() {
     
     case "${board}" in
         # Xilinx/AMD FPGA Boards - All using com0 @ 115200
-        kcu105_mbv32_ced)
+        kcu105_mbv32_ced/mbv32)
             SERIAL_PORT="serial"
             BAUDRATE="115200"
             ;;
         
-        kcu105_mbv32_jumbo)
+        kcu105_mbv32_jumbo/mbv32)
             SERIAL_PORT="com1"
             BAUDRATE="115200"
             ;;
         
-        scu35_mbv32_ced)
+        scu35_mbv32_ced/mbv32)
             SERIAL_PORT="serial"
             BAUDRATE="115200"
             ;;
         
-        sp701_mbv32)
+        sp701_mbv32/mbv32)
             SERIAL_PORT="serial"
             BAUDRATE="115200"
             ;;
