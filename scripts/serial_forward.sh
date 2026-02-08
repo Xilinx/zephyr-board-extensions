@@ -58,7 +58,12 @@ configure_board_serial() {
             SERIAL_PORT="com0"
             BAUDRATE="115200"
             ;;
-        
+
+        vek385_revb_rpu_ced/amd_versal2_rpu)
+            SERIAL_PORT="com1"
+            BAUDRATE="115200"
+            ;;
+
         versalnet_rpu_se7)
             SERIAL_PORT="com0"
             BAUDRATE="115200"

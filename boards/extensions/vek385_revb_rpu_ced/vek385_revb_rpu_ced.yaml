@@ -12,6 +12,7 @@ supported:
   - watchdog
   - mbox
   - dma
+  - can
 testing:
   timeout_multiplier: 10
   ignore_tags:
