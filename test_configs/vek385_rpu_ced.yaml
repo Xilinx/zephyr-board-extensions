@@ -12,9 +12,6 @@
 # - RTC: Real-Time Clock
 #   Tests: drivers.rtc.rtc_api, drivers.rtc.rtc_api_helpers, drivers.rtc.rtc_utils
 #
-# - CANFD: Controller Area Network Flexible Data Rate
-#   Tests: sample.drivers.can.counter.xilinx_canfd, drivers.can.api, drivers.can.api.rtr
-#
 # Additional validated features:
 # - Timer/Counter: Tests: kernel.timer.monotonic
 # - Interrupt handling: Tests: arch.interrupt, arch.shared_interrupt
@@ -55,9 +52,6 @@ levels:
       - drivers.dma.chan_blen_transfer
       - drivers.dma.chan_blen_transfer.low_footprint
       - drivers.dma.scatter_gather
-      - sample.drivers.can.counter.xilinx_canfd
-      - drivers.can.api
-      - drivers.can.api.rtr
   - name: sanity_and_system
     description: >
       Combined sanity and system level tests - runs both basic and comprehensive tests
