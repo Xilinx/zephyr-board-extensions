@@ -20,7 +20,7 @@
 			compatible = "arm,cortex-r52";
 			device_type = "cpu";
 			reg = <0x0>;
-			clock-frequency = <0x34274ea8>;
+			clock-frequency = <0x5f5dd19>;
 		};
 	};
 
