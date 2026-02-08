@@ -118,7 +118,7 @@
 				local-mac-address = [00 0a 35 00 00 01];
 				xlnx,rx-ping-pong;
 				xlnx,tx-ping-pong;
-				phy-connection-type = "mii";
+				phy-handle = <&eth_phy0>;
 				status = "okay";
 			};
 
@@ -133,6 +133,10 @@
 					#size-cells = <0>;
 					compatible = "ethernet-phy";
 					reg = <7>;
+					default-speeds = "10BASE Half-Duplex",
+							"10BASE Full-Duplex",
+							"100BASE Half-Duplex",
+							"100BASE Full-Duplex";
 					status = "okay";
 				};
 			};
