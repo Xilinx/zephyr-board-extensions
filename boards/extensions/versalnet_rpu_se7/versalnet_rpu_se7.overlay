@@ -31,8 +31,6 @@ tst_dma7: &adma7 { };
 
 &spi1 {
         status = "okay";
-        cdns,num-ss-bits = <3>;
-        is-decoded-cs = <0>;
         flash@2 {
                 compatible = "jedec,spi-nor";
                 reg = <2>;

@@ -183,12 +183,16 @@
 		};
 
 		spi1: spi@f1970000 {
-			compatible = "cdns,spi-r1p6";
+			compatible = "cdns,spi";
 			interrupt-parent = <&gic_r52>;
 			interrupts = <0x0 0x18 0x4 0xa0>;
 			reg = <0x0 0xf1970000 0x0 0x1000>;
 			#address-cells = <1>;
 			#size-cells = <0>;
+			fifo-width = <8>;
+			tx-fifo-depth = <128>;
+			rx-fifo-depth = <128>;
+			clock-frequency = <120000000>;
 			clocks = <&spi1_ref_clock>;
 		};
 
