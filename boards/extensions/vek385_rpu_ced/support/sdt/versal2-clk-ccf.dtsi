@@ -378,22 +378,22 @@
 };
 
 &can0 {
-	clocks = <&versal2_clk CAN0_REF_2X>, <&versal2_clk LPD_LSBUS>;
+	clocks = <&can0_clk>, <&versal2_clk LPD_LSBUS>;
 	power-domains = <&versal2_firmware PM_DEV_CAN_FD_0>;
 };
 
 &can1 {
-	clocks = <&versal2_clk CAN1_REF_2X>, <&versal2_clk LPD_LSBUS>;
+	clocks = <&can1_clk>, <&versal2_clk LPD_LSBUS>;
 	power-domains = <&versal2_firmware PM_DEV_CAN_FD_1>;
 };
 
 &can2 {
-	clocks = <&versal2_clk CAN2_REF_2X>, <&versal2_clk LPD_LSBUS>;
+	clocks = <&can2_clk>, <&versal2_clk LPD_LSBUS>;
 	power-domains = <&versal2_firmware PM_DEV_CAN_FD_2>;
 };
 
 &can3 {
-	clocks = <&versal2_clk CAN3_REF_2X>, <&versal2_clk LPD_LSBUS>;
+	clocks = <&can3_clk>, <&versal2_clk LPD_LSBUS>;
 	power-domains = <&versal2_firmware PM_DEV_CAN_FD_3>;
 };
 
@@ -412,7 +412,10 @@
 };
 
 &mmi_10gbe {
-	clocks = <&clk150>, <&clk150>, <&clk150>, <&clk250>;
+	clocks = <&versal2_clk LPD_LSBUS>,
+		<&versal2_clk MMI_GEM_HCLK>, <&clk150>,
+		<&clk250>;
+	power-domains = <&versal2_firmware PM_DEV_MMI_GEM>;
 };
 
 &gpio0 {
@@ -465,6 +468,11 @@
 	power-domains = <&versal2_firmware PM_DEV_I2C_7>;
 };
 
+&i2c8 {
+	clocks = <&versal2_clk I2C_REF>;
+	power-domains = <&versal2_firmware PM_DEV_I2C_PMC>;
+};
+
 &i3c0 {
 	clocks = <&versal2_clk I3C0_REF>;
 	power-domains = <&versal2_firmware PM_DEV_I2C_0>;
@@ -503,6 +511,11 @@
 &i3c7 {
 	clocks = <&versal2_clk I3C7_REF>;
 	power-domains = <&versal2_firmware PM_DEV_I2C_7>;
+};
+
+&i3c8 {
+	clocks = <&versal2_clk I2C_REF>;
+	power-domains = <&versal2_firmware PM_DEV_I2C_PMC>;
 };
 
 &mmi_dcdma {
@@ -697,6 +710,14 @@
 };
 
 &mmi_dc {
-	clocks = <&versal2_clk MMI_AUX0_REF>;
+	clocks = <&versal2_clk MMIPLL>, <&versal2_clk DC_PIXEL>, <&versal2_clk MMI_AUX1_REF>;
 	resets = <&versal2_reset VERSAL_RST_DC>;
+};
+
+&mmi_dptx {
+	clocks = <&versal2_clk DC_PIXEL>;
+};
+
+&gpu_mali {
+	clocks = <&versal2_clk PS_AXI_DMA>;
 };

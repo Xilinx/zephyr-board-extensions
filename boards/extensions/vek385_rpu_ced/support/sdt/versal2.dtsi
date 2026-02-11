@@ -262,6 +262,7 @@
 		i2c5 = &i2c5;
 		i2c6 = &i2c6;
 		i2c7 = &i2c7;
+		i2c8 = &i2c8;
 		spi0 = &ospi;
 		spi1 = &qspi;
 		spi2 = &spi0;
@@ -340,6 +341,60 @@
 		};
 	};
 
+	sensor0: versal-thermal-sensor {
+		compatible = "xlnx,versal-thermal";
+		#thermal-sensor-cells = <1>;
+		io-channels = <&sysmon0 0>;
+		io-channel-names = "sysmon-temp-channel";
+	};
+
+	thermal-zones {
+		versal_thermal: versal-thermal {
+			polling-delay-passive = <250>; /* milliseconds */
+			polling-delay = <1000>; /* milliseconds */
+			thermal-sensors = <&sensor0 0>;
+
+			trips {
+				temp_alert: temp-alert {
+					temperature = <70000>; /* millicelsius */
+					hysteresis = <0>; /* millicelsius */
+					type = "passive";
+				};
+
+				ot_crit: ot-crit {
+					temperature = <125000>; /* millicelsius */
+					hysteresis = <0>; /* millicelsius */
+					type = "critical";
+				};
+			};
+
+			cooling-maps {
+			};
+		};
+		versal_thermal_aie: versal-aie-thermal {
+			polling-delay-passive = <250>; /* milliseconds */
+			polling-delay = <1000>; /* milliseconds */
+			thermal-sensors = <&sensor0 1>;
+
+			trips {
+				temp_alert_aie: temp-alert-aie {
+					temperature = <70000>; /* millicelsius */
+					hysteresis = <0>; /* millicelsius */
+					type = "passive";
+				};
+
+				ot_crit_aie: ot-crit-aie {
+					temperature = <125000>; /* millicelsius */
+					hysteresis = <0>; /* millicelsius */
+					type = "critical";
+				};
+			};
+
+			cooling-maps {
+			};
+		};
+	};
+
 	amba: axi {
 		compatible = "simple-bus";
 		bootph-all;
@@ -361,6 +416,7 @@
 			/* 1:1 mapping of all interrupts to gic_a78 and gic_r52 */
 			/* child address cells, child interrupt cells, parent, parent interrupt cells */
 			interrupt-map = <0x0 0x14 0x0 &gic_a78 0x0 0x14 0x4>,
+					<0x0 0x13 0x0 &gic_a78 0x0 0x13 0x4>,
 					<0x0 0x15 0x0 &gic_a78 0x0 0x15 0x4>,
 					<0x0 0x16 0x0 &gic_a78 0x0 0x16 0x4>,
 					<0x0 0x17 0x0 &gic_a78 0x0 0x17 0x4>,
@@ -395,6 +451,9 @@
 					<0x0 0x4d 0x0 &gic_a78 0x0 0x4d 0x4>,
 					<0x0 0x4e 0x0 &gic_a78 0x0 0x4e 0x4>,
 					<0x0 0x4f 0x0 &gic_a78 0x0 0x4f 0x4>,
+					<0x0 0x5f 0x0 &gic_a78 0x0 0x5f 0x4>,
+					<0x0 0x60 0x0 &gic_a78 0x0 0x60 0x4>,
+					<0x0 0x61 0x0 &gic_a78 0x0 0x61 0x4>,
 					<0x0 0x62 0x0 &gic_a78 0x0 0x62 0x4>,
 					<0x0 0x63 0x0 &gic_a78 0x0 0x63 0x4>,
 					<0x0 0xa9 0x0 &gic_a78 0x0 0xa9 0x4>,
@@ -415,6 +474,7 @@
 					<0x0 0x94 0x0 &gic_a78 0x0 0x94 0x1>,
 					<0x0 0xa4 0x0 &gic_a78 0x0 0xa4 0x1>,
 					<0x0 0xa5 0x0 &gic_a78 0x0 0xa5 0x1>,
+					<0x0 0x13 0x0 &gic_r52 0x0 0x13 0x4>,
 					<0x0 0x14 0x0 &gic_r52 0x0 0x14 0x4>,
 					<0x0 0x15 0x0 &gic_r52 0x0 0x15 0x4>,
 					<0x0 0x16 0x0 &gic_r52 0x0 0x16 0x4>,
@@ -450,6 +510,9 @@
 					<0x0 0x4d 0x0 &gic_r52 0x0 0x4d 0x4>,
 					<0x0 0x4e 0x0 &gic_r52 0x0 0x4e 0x4>,
 					<0x0 0x4f 0x0 &gic_r52 0x0 0x4f 0x4>,
+					<0x0 0x5f 0x0 &gic_r52 0x0 0x5f 0x4>,
+					<0x0 0x60 0x0 &gic_r52 0x0 0x60 0x4>,
+					<0x0 0x61 0x0 &gic_r52 0x0 0x61 0x4>,
 					<0x0 0x62 0x0 &gic_r52 0x0 0x62 0x4>,
 					<0x0 0x63 0x0 &gic_r52 0x0 0x63 0x4>,
 					<0x0 0xa9 0x0 &gic_r52 0x0 0xa9 0x4>,
@@ -473,7 +536,7 @@
 		};
 
 		mmi_gpu_slcr@ed720000 {
-			reg = <0x00 0xed720000 0x00 0x20000>;
+			reg = <0 0xed720000 0 0x20000>;
 			no-map;
 		};
 
@@ -485,22 +548,22 @@
 			status = "disabled";
 			compatible = "arm,mali-ptm";
 			ranges;
-			#address-cells = <0x02>;
-			#size-cells = <0x02>;
-			#interrupt-cells = <0x02>;
+			#address-cells = <2>;
+			#size-cells = <2>;
+			#interrupt-cells = <2>;
 			xlnx,gpu-slices = <2>;
 			xlnx,gpu-clk-freq-mhz = <900000000>;
 
 			gpu_interface@ed700000 {
 				compatible = "arm,mali-ptm-interface";
-				ranges = <0x00 0x00 0x00 0xed700000 0x00 0x20000>;
-				reg = <0x00 0xed700000 0x00 0x20000>;
-				#address-cells = <0x02>;
-				#size-cells = <0x02>;
+				ranges = <0 0 0 0xed700000 0 0x20000>;
+				reg = <0 0xed700000 0 0x20000>;
+				#address-cells = <2>;
+				#size-cells = <2>;
 
 				gpu_system@0 {
 					compatible = "arm,mali-gpu-system";
-					reg = <0x00 0x00 0x00 0x10000>;
+					reg = <0 0 0 0x10000>;
 					interrupt-parent = <&imux>;
 					interrupt-names = "PTM_UNCORRECTED_ERROR_IRQ", "PTM_DEFERRED_ERROR_IRQ";
 					interrupts = <0 188 4>, <0 188 4>;
@@ -508,33 +571,33 @@
 
 				gpu_assign@10000 {
 					compatible = "arm,mali-gpu-assign";
-					reg = <0x00 0x10000 0x00 0x10000>;
+					reg = <0 0x10000 0 0x10000>;
 				};
 			};
 
 			gpu_interface@ed000000 {
 				compatible = "arm,mali-ptm-interface";
-				ranges = <0x00 0x00 0x00 0xed000000 0x00 0x300000>;
-				reg = <0x00 0xed000000 0x00 0x300000>;
-				#address-cells = <0x02>;
-				#size-cells = <0x02>;
+				ranges = <0 0 0 0xed000000 0 0x300000>;
+				reg = <0 0xed000000 0 0x300000>;
+				#address-cells = <2>;
+				#size-cells = <2>;
 
 				gpu_partition_config_a_0: gpu_partition_config@20000 {
 					compatible = "arm,mali-gpu-partition-config";
-					reg = <0x00 0x20000 0x00 0x10000>;
+					reg = <0 0x20000 0 0x10000>;
 				};
 
 				gpu_partition_control_a_0: gpu_partition_control@30000 {
 					compatible = "arm,mali-gpu-partition-control";
-					reg = <0x00 0x30000 0x00 0x10000>;
+					reg = <0 0x30000 0 0x10000>;
 					interrupt-parent = <&imux>;
 					interrupt-names = "PTM_PARTITION_IRQ";
 					interrupts = <0 182 4>;
 				};
 
-				gpu_resource_group@a0000 {
+				gpu_resource_group: gpu_resource_group@a0000 {
 					compatible = "arm,mali-gpu-resource-group";
-					reg = <0x00 0xa0000 0x00 0x10000>;
+					reg = <0 0xa0000 0 0x10000>;
 					partition-config = <&gpu_partition_config_a_0>;
 					partition-control = <&gpu_partition_control_a_0>;
 					interrupt-parent = <&imux>;
@@ -544,15 +607,15 @@
 
 				gpu_aw_message_a_0: gpu_aw_message@fffc0 {
 					compatible = "arm,mali-gpu-aw-message";
-					reg = <0x00 0xfffc0 0x00 0x40>;
+					reg = <0 0xfffc0 0 0x40>;
 					interrupt-parent = <&imux>;
 					interrupt-names = "PTM_MESSAGE";
 					interrupts = <0 180 4>;
 				};
 
-				gpu@e0000 {
+				gpu_mali: gpu@e0000 {
 					compatible = "arm,mali-midgard";
-					reg = <0x00 0xe0000 0x00 0x1ffc0>;
+					reg = <0 0xe0000 0 0x1ffc0>;
 					interrupt-parent = <&imux>;
 					interrupt-names = "JOB", "MMU", "GPU";
 					interrupts = <0 180 4>, <0 180 4>, <0 180 4>;
@@ -572,6 +635,7 @@
 			interrupts = <0 178 4>, <0 167 4>;
 			interrupt-names = "dptx", "hdcp";
 			interrupt-parent = <&imux>;
+			clock-names = "pixel_clk";
 
 			ports {
 				#address-cells = <1>;
@@ -631,7 +695,7 @@
 			dmas = <&mmi_dcdma 0>, <&mmi_dcdma 1>, <&mmi_dcdma 2>,
 			       <&mmi_dcdma 3>, <&mmi_dcdma 4>, <&mmi_dcdma 5>,
 			       <&mmi_dcdma 6>, <&mmi_dcdma 7>;
-			clock-names = "ps_vid_clk";
+			clock-names = "mmi_pll", "ps_vid_clk", "stc_ref_clk";
 
 			ports {
 				#address-cells = <1>;
@@ -841,6 +905,29 @@
 			tx-mailbox-count = <32>;
 		};
 
+		/* can4 and can5 are for small variants of versal_2ve_2vm devices */
+		can4: can@f1a90000 {
+			compatible = "xlnx,canfd-2.0";
+			status = "disabled";
+			reg = <0 0xf1a90000 0 0x6000>;
+			interrupt-parent = <&imux>;
+			interrupts = <0 97 4>;
+			clock-names = "can_clk", "s_axi_aclk";
+			rx-fifo-depth = <64>;
+			tx-mailbox-count = <32>;
+		};
+
+		can5: can@f1aa0000 {
+			compatible = "xlnx,canfd-2.0";
+			status = "disabled";
+			reg = <0 0xf1aa0000 0 0x6000>;
+			interrupt-parent = <&imux>;
+			interrupts = <0 19 4>;
+			clock-names = "can_clk", "s_axi_aclk";
+			rx-fifo-depth = <64>;
+			tx-mailbox-count = <32>;
+		};
+
 		dma0: pmcdma@f11c0000 {
 			status = "disabled";
 			compatible = "xlnx,zynqmp-csudma-1.0";
@@ -904,6 +991,7 @@
 			interrupt-parent = <&imux>;
 			interrupts = <0 164 4>, <0 164 4>, <0 164 4>, <0 164 4>;
 			clock-names = "pclk", "hclk", "tx_clk", "tsu_clk";
+			dma-coherent;
 		};
 
 		gpio0: gpio@f1a50000 {
@@ -994,6 +1082,14 @@
 			interrupts = <0 102 0x04>;
 		};
 
+		i2c8: i2c@f1000000 {
+			compatible = "cdns,i2c-r1p14";
+			status = "disabled";
+			reg = <0 0xf1000000 0 0x1000>;
+			interrupt-parent = <&imux>;
+			interrupts = <0 203 4>;
+		};
+
 		i3c0: i3c@f1948000 {
 			compatible = "snps,dw-i3c-master-1.00a";
 			status = "disabled";
@@ -1074,6 +1170,16 @@
 			interrupts = <0 102 4>;
 		};
 
+		i3c8: i3c@f1008000 {
+			compatible = "snps,dw-i3c-master-1.00a";
+			status = "disabled";
+			#address-cells = <3>;
+			#size-cells = <0>;
+			reg = <0 0xf1008000 0 0x1000>;
+			interrupt-parent = <&imux>;
+			interrupts = <0 203 4>;
+		};
+
 		iomodule0: iomodule@f0300000 {
 			status = "disabled";
 			compatible = "xlnx,iomodule-3.1";
@@ -1108,13 +1214,30 @@
 			interrupt-names = "wdt", "wwdt_reset_pending", "gwdt", "gwdt_reset_pending";
 			interrupts = <0 236 1>, <0 237 1>, <0 238 1>, <0 239 1>;
 			interrupt-parent = <&imux>;
-			timeout-sec = <30>;
 		};
 
-		pmc_trng: pmc_trng@f1230000 {
+		trng: rng@f1230000 {
 			compatible = "xlnx,pmc-trng-11.0";
 			status = "disabled";
 			reg = <0x0 0xf1230000 0x0 0x10000>;
+		};
+
+		pmc_cfi_cframe_0: cframe@f12d0000 {
+			compatible = "xlnx,pmc-cfi-cframe-11.0";
+			status = "disabled";
+			reg = <0x0 0xf12d0000 0x0 0x1000>;
+		};
+
+		pmc_cfu_apb_0: cfu_apb@f12b0000 {
+			compatible = "xlnx,pmc-cfu-apb-11.0";
+			status = "disabled";
+			reg = <0x0 0xf12b0000 0x0 0x10000>;
+		};
+
+		pmc_ppu1_mdm_0: ppu1_mdm@f0310000 {
+			compatible = "xlnx,pmc-ppu1-mdm-11.0";
+			status = "disabled";
+			reg = <0x0 0xf0310000 0x0 0x8000>;
 		};
 
 		qspi: spi@f1030000 {
@@ -1133,7 +1256,7 @@
 			interrupt-parent = <&imux>;
 			interrupts = <0 200 4>, <0 201 4>;
 			interrupt-names = "alarm", "sec";
-			calibration = <0x8000>;
+			calibration = <0x7FFF>;
 		};
 
 		sdhci0: mmc@f1040000 {
@@ -1194,6 +1317,7 @@
 		spi0: spi@f19c0000 {
 			compatible = "cdns,spi-r1p6";
 			status = "disabled";
+			interrupt-parent = <&imux>;
 			interrupts = <0 23 4>;
 			reg = <0 0xf19c0000 0 0x1000>;
 			clock-names = "ref_clk", "pclk";
@@ -1202,6 +1326,7 @@
 		spi1: spi@f19d0000 {
 			compatible = "cdns,spi-r1p6";
 			status = "disabled";
+			interrupt-parent = <&imux>;
 			interrupts = <0 24 4>;
 			reg = <0 0xf19d0000 0 0x1000>;
 			clock-names = "ref_clk", "pclk";
@@ -1210,8 +1335,8 @@
 		sysmon0: sysmon@f1270000 {
 			compatible = "xlnx,versal-sysmon";
 			status = "disabled";
+			#io-channel-cells = <1>;
 			reg = <0x0 0xf1270000 0x0 0x4000>;
-			interrupts = <0 202 4>;
 			xlnx,numchannels = /bits/8 <0>;
 		};
 
@@ -1294,8 +1419,8 @@
 			interrupts = <0 234 4>;
 			reg = <0 0xf10b0000 0 0x100>;
 			freq-table-hz = <0 0>;
-			clock-names = "core_clk";
-			reset-names = "ufshc-rst", "ufsphy-rst";
+			clock-names = "core";
+			reset-names = "host", "phy";
 		};
 
 		usb0: usb@f1ee0000 {
@@ -1353,6 +1478,7 @@
 			status = "disabled";
 			clock-names = "bus_clk", "ref_clk";
 			ranges;
+			dma-coherent;
 			#address-cells = <2>;
 			#size-cells = <2>;
 
@@ -1369,6 +1495,7 @@
 				snps,usb3_lpm_capable;
 				dr_mode = "host";
 				clock-names = "ref";
+				dma-coherent;
 			};
 		};
 
@@ -1390,6 +1517,7 @@
 						<0 0 0 3 &mdb_intc_0 2>,
 						<0 0 0 4 &mdb_intc_0 3>;
 				msi-map = <0x0 &its 0x00 0x10000>;
+				/* iommu-map = <0x100 &smmu 0x100 0x1>; */
 				xlnx,num-of-bars = <0x2>;
 				xlnx,port-type = <0x1>;
 				xlnx,csr-slcr = <0x1000 0x0 0x0>;
@@ -1478,6 +1606,12 @@
 			timeout-sec = <30>;
 		};
 
+		xilsem_edac: edac@f2014050 {
+			compatible = "xlnx,versal-xilsem-edac";
+			status = "disabled";
+			reg = <0x0 0xf2014050 0x0 0xc4>;
+		};
+
 		lpd_wwdt0: watchdog@eb000000 {
 			compatible = "xlnx,versal-wwdt";
 			status = "disabled";
@@ -1537,7 +1671,7 @@
 
 		ipi0: mailbox@eb330000 {
 			status = "disabled";
-			compatible = "xlnx,zynqmp-ipi-mailbox";
+			compatible = "xlnx,versal-ipi-mailbox";
 			interrupt-parent = <&imux>;
 			interrupts = <0 57 4>;
 			reg = <0x0 0xEB330000U 0x0 0x20>;
@@ -1551,7 +1685,7 @@
 
 		ipi1: mailbox@eb340000 {
 			status = "disabled";
-			compatible = "xlnx,zynqmp-ipi-mailbox";
+			compatible = "xlnx,versal-ipi-mailbox";
 			interrupt-parent = <&imux>;
 			interrupts = <0 58 4>;
 			reg = <0x0 0xEB340000U 0x0 0x20>;
@@ -1565,7 +1699,7 @@
 
 		ipi2: mailbox@eb350000 {
 			status = "disabled";
-			compatible = "xlnx,zynqmp-ipi-mailbox";
+			compatible = "xlnx,versal-ipi-mailbox";
 			interrupt-parent = <&imux>;
 			interrupts = <0 59 4>;
 			reg = <0x0 0xEB350000U 0x0 0x20>;
@@ -1579,7 +1713,7 @@
 
 		ipi3: mailbox@eb360000 {
 			status = "disabled";
-			compatible = "xlnx,zynqmp-ipi-mailbox";
+			compatible = "xlnx,versal-ipi-mailbox";
 			interrupt-parent = <&imux>;
 			interrupts = <0 60 4>;
 			reg = <0x0 0xEB360000U 0x0 0x20>;
@@ -1594,7 +1728,7 @@
 
 		ipi4: mailbox@eb370000 {
 			status = "disabled";
-			compatible = "xlnx,zynqmp-ipi-mailbox";
+			compatible = "xlnx,versal-ipi-mailbox";
 			interrupt-parent = <&imux>;
 			interrupts = <0 61 4>;
 			reg = <0x0 0xEB370000U 0x0 0x20>;
@@ -1608,7 +1742,7 @@
 
 		ipi5: mailbox@eb380000 {
 			status = "disabled";
-			compatible = "xlnx,zynqmp-ipi-mailbox";
+			compatible = "xlnx,versal-ipi-mailbox";
 			interrupt-parent = <&imux>;
 			interrupts = <0 62 4>;
 			reg = <0x0 0xEB380000U 0x0 0x20>;
@@ -1623,7 +1757,7 @@
 
 		ipi6: mailbox@eb3a0000 {
 			status = "disabled";
-			compatible = "xlnx,zynqmp-ipi-mailbox";
+			compatible = "xlnx,versal-ipi-mailbox";
 			interrupt-parent = <&imux>;
 			interrupts = <0 63 4>;
 			reg = <0x0 0xEB3a0000U 0x0 0x20>;
@@ -1637,7 +1771,7 @@
 
 		ipi_nobuf1: mailbox@eb3b0000 {
 			status = "disabled";
-			compatible = "xlnx,zynqmp-ipi-mailbox";
+			compatible = "xlnx,versal-ipi-mailbox";
 			interrupt-parent = <&imux>;
 			interrupts = <0 64 4>;
 			reg = <0x0 0xEB3B0000U 0x0 0x20>;
@@ -1651,7 +1785,7 @@
 
 		ipi_nobuf2: mailbox@eb3b1000 {
 			status = "disabled";
-			compatible = "xlnx,zynqmp-ipi-mailbox";
+			compatible = "xlnx,versal-ipi-mailbox";
 			interrupt-parent = <&imux>;
 			interrupts = <0 65 4>;
 			reg = <0x0 0xEB3B1000U 0x0 0x20>;
@@ -1665,7 +1799,7 @@
 
 		ipi_nobuf3: mailbox@eb3b2000 {
 			status = "disabled";
-			compatible = "xlnx,zynqmp-ipi-mailbox";
+			compatible = "xlnx,versal-ipi-mailbox";
 			interrupt-parent = <&imux>;
 			interrupts = <0 66 4>;
 			reg = <0x0 0xEB3B2000U 0x0 0x20>;
@@ -1679,7 +1813,7 @@
 
 		ipi_nobuf4: mailbox@eb3b3000 {
 			status = "disabled";
-			compatible = "xlnx,zynqmp-ipi-mailbox";
+			compatible = "xlnx,versal-ipi-mailbox";
 			interrupt-parent = <&imux>;
 			interrupts = <0 67 4>;
 			reg = <0x0 0xEB3B3000U 0x0 0x20>;
@@ -1693,7 +1827,7 @@
 
 		ipi_nobuf5: mailbox@eb3b4000 {
 			status = "disabled";
-			compatible = "xlnx,zynqmp-ipi-mailbox";
+			compatible = "xlnx,versal-ipi-mailbox";
 			interrupt-parent = <&imux>;
 			interrupts = <0 68 4>;
 			reg = <0x0 0xEB3B4000U 0x0 0x20>;
@@ -1707,7 +1841,7 @@
 
 		ipi_nobuf6: mailbox@eb3b5000 {
 			status = "disabled";
-			compatible = "xlnx,zynqmp-ipi-mailbox";
+			compatible = "xlnx,versal-ipi-mailbox";
 			interrupt-parent = <&imux>;
 			interrupts = <0 69 4>;
 			reg = <0x0 0xEB3B5000U 0x0 0x20>;
@@ -1721,7 +1855,7 @@
 
 		ipi_asu: mailbox@eb310000 {
 			status = "disabled";
-			compatible = "xlnx,zynqmp-ipi-mailbox";
+			compatible = "xlnx,versal-ipi-mailbox";
 			interrupt-parent = <&imux>;
 			interrupts = <0 61 4>;
 			reg = <0x0 0xEB310000U 0x0 0x20>;
@@ -1735,7 +1869,7 @@
 
 		ipi_pmc: mailbox@eb320000 {
 			status = "disabled";
-			compatible = "xlnx,zynqmp-ipi-mailbox";
+			compatible = "xlnx,versal-ipi-mailbox";
 			interrupt-parent = <&imux>;
 			interrupts = <0 59 4>;
 			reg = <0x0 0xEB320000U 0x0 0x20>;
@@ -1749,7 +1883,7 @@
 
 		ipi_pmc_nobuf: mailbox@eb390000 {
 			status = "disabled";
-			compatible = "xlnx,zynqmp-ipi-mailbox";
+			compatible = "xlnx,versal-ipi-mailbox";
 			interrupt-parent = <&imux>;
 			interrupts = <0 60 4>;
 			reg = <0x0 0xEB390000U 0x0 0x20>;
