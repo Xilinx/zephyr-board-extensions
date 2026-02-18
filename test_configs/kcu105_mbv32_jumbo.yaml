@@ -16,7 +16,7 @@
 #   Tests: drivers.gpio.mbv32, drivers.gpio.2pin
 #
 # - AXI_TIMEBASE_WDT: Timebase Watchdog driver
-#   Tests: samples.drivers.watchdog
+#   Tests: samples.drivers.watchdog.xlnx (build-only)
 #
 # Additional validated drivers:
 # - Timer/Counter
@@ -62,4 +62,4 @@ levels:
     description: >
       Build-only tests for kcu105_mbv32_jumbo - compilation verification
     adds:
-      - sample.drivers.watchdog
+      - sample.drivers.watchdog.xlnx
