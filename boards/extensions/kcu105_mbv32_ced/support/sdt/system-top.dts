@@ -5,6 +5,7 @@
 	compatible = "xlnx,kcu105";
 	device_id = "xcku040";
 	#address-cells = <1>;
+	variant = "kintexu";
 	model = "Microblaze RISCV";
 	#size-cells = <1>;
 	slrcount = <1>;
@@ -22,7 +23,7 @@
 		xlnx,ip-name = "lmb_bram_if_cntlr";
 		device_type = "memory";
 		memory_type = "memory";
-		reg = <0x00000000 0x20000>;
+		reg = <0x0 0x20000>;
 	};
 	chosen {
 		stdout-path = "serial0:115200n8";

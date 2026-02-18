@@ -23,6 +23,12 @@ config RISCV_ISA_EXT_ZICSR
 config RISCV_ISA_EXT_ZIFENCEI
 	default y
 
+config ARCH_HAS_CUSTOM_CPU_IDLE
+	default n
+
+config ARCH_HAS_CUSTOM_CPU_ATOMIC_IDLE
+	default n 
+
 config NUM_IRQS
 	default 16
 
