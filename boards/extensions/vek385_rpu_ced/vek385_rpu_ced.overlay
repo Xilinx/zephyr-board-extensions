@@ -31,3 +31,20 @@ tst_dma4: &adma4 { };
 tst_dma5: &adma5 { };
 tst_dma6: &adma6 { };
 tst_dma7: &adma7 { };
+
+&gem0 {
+	gem0_mac: ethernet_mac {
+		phy-handle = <&phy0>;
+	};
+
+	gem0_mdio: mdio {
+
+		phy0: ethernet-phy@1 {
+			reg = <0x1>;
+			compatible = "ti,dp83867";
+			ti,rx-internal-delay = <0x8>;
+			ti,tx-internal-delay = <0xa>;
+			ti,interface-type = "rgmii-id";
+		};
+	};
+};

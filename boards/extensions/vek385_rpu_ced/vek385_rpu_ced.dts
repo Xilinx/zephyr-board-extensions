@@ -140,6 +140,37 @@
 			clocks = <&adma_ref_clk>, <&adma_ref_clk>;
 		};
 
+		gem0: ethernet@f1a60000 {
+			compatible = "xlnx,gem-controller";
+			reg = <0x0 0xf1a60000 0x0 0x1000>, <0x0 0xff5e0050 0x0 0x4>;
+
+			gem0_mac: ethernet_mac {
+				compatible = "xlnx,gem";
+				status = "okay";
+				clock-frequency = <124998756>;
+				interrupts = <0x0 0x27 0x04 0xa0>, <0x0 0x27 0x04 0xa0>;
+				interrupt-names = "irq0","irq_1";
+				amba-ahb-burst-length = <1>;
+				hw-rx-buffer-size = <3>;
+				hw-rx-buffer-offset = <0>;
+				hw-tx-buffer-size-full;
+				rx-buffer-descriptors = <32>;
+				tx-buffer-descriptors = <32>;
+				rx-buffer-size = <512>;
+				tx-buffer-size = <512>;
+				discard-rx-fcs;
+				unicast-hash;
+				local-mac-address = [00 0a 35 00 01 02];
+			};
+
+			gem0_mdio: mdio {
+				compatible = "xlnx,gem-mdio";
+				status = "okay";
+				#address-cells = <1>;
+				#size-cells = <0>;
+			};
+	       };
+
 		can0: can@f19e0000 {
 			phandle = <0x99>;
 			compatible = "xlnx,canfd-2.0";
