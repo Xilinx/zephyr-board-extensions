@@ -42,7 +42,7 @@ levels:
       - kernel.context
       - kernel.memory_protection
       - kernel.threads.apis
-      - sample.drivers.mbox.xlnx_ipi
+      - sample.drivers.mbox
       - ufs.ufs_api
       - drivers.rtc.rtc_api
       - drivers.rtc.rtc_api_helpers
