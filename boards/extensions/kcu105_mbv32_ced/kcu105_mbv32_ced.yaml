@@ -15,7 +15,6 @@ toolchain:
 ram: 2097152
 supported:
   - gpio
-  - watchdog
   - spi
   - flash
   - eeprom

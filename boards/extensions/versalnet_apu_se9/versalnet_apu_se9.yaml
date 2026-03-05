@@ -12,6 +12,4 @@ vendor: amd
 supported:
   - sdhc
   - dma
-  - spi
-  - flash
   - eeprom

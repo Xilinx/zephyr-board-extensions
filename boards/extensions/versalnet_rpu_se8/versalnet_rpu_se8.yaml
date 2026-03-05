@@ -16,5 +16,4 @@ supported:
   - sdhc
   - dma
   - spi
-  - flash
   - mbox
