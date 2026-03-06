@@ -59,6 +59,24 @@
 		has-dpd;
 		t-enter-dpd = <10000>;
 		t-exit-dpd = <35000>;
+
+                partitions {
+                        compatible = "fixed-partitions";
+                        #address-cells = <1>;
+                        #size-cells = <1>;
+
+                        /* Boot partition: 1 MB */
+                        boot_partition: partition@0 {
+                                label = "boot";
+                                reg = <0x0 0x100000>;
+                        };
+
+                        /* Storage partition: 127 MB */
+                        storage_partition: partition@100000 {
+                                label = "storage";
+                                reg = <0x100000 0x7F00000>;
+                        };
+                };
 	};
 };
 
