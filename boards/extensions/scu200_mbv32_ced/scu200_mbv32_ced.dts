@@ -1,11 +1,11 @@
 /dts-v1/;
 / {
-        board = "scu200_es";
-        compatible = "xlnx,scu200_es";
+        board = "scu200";
+        compatible = "xlnx,scu200-riscv", "qemu,mbv", "amd,mbv";
         device_id = "xcsu200p";
         #address-cells = <0x1>;
         variant = "spartanuplus", "spartanuplusaes1";
-        model = "Microblaze RISCV";
+        model = "SCU200 AMD Microblaze RISCV 32bit";
         #size-cells = <0x1>;
         slrcount = <0x1>;
         family = "microblaze_riscv";
@@ -13,7 +13,7 @@
         pruned-sdt = <0x1>;
 
         cpus_microblaze_riscv_0: cpus {
-                phandle = <0xf>;
+                phandle = <0x23>;
                 #cpu-mask-cells = <0x1>;
                 #address-cells = <0x1>;
                 #size-cells = <0x0>;
@@ -21,7 +21,7 @@
                 #ranges-size-cells = <0x1>;
 
                 microblaze_riscv_0: cpu@0 {
-                        phandle = <0x10>;
+                        phandle = <0x24>;
                         reg = <0x0>;
                         clock-frequency = <0x5f5e100>;
                         compatible = "amd,mbv32", "riscv";
@@ -29,7 +29,7 @@
                         riscv,isa = "rv32imac_zicsr_zifencei_zicbom";
 
                         cpu_intc: interrupt-controller {
-                                phandle = <0x12>;
+                                phandle = <0x26>;
                                 compatible = "riscv,cpu-intc";
                                 interrupt-controller;
                                 #interrupt-cells = <0x1>;
@@ -38,29 +38,29 @@
         };
 
         clock: clocks {
-                phandle = <0x11>;
+                phandle = <0x25>;
                 #address-cells = <0x1>;
                 #size-cells = <0x0>;
 
                 clk_cpu_0: clk_cpu {
-                        phandle = <0xd>;
+                        phandle = <0x21>;
                         compatible = "fixed-clock";
                         clock-frequency = <0x5f5e100>;
                         #clock-cells = <0x0>;
                 };
 
                 clk_bus_0: clk_bus_0 {
-                        phandle = <0xe>;
+                        phandle = <0x22>;
                         compatible = "fixed-clock";
                         clock-frequency = <0x5f5e100>;
                         #clock-cells = <0x0>;
                 };
         };
 
-        ddr4_0_memory: memory@80000000 {
+        lpddrmc_0_ddr_memory: memory@80000000 {
                 phandle = <0x1>;
                 device_type = "memory";
-                reg = <0x80000000 0x40000000>;
+                reg = <0x80000000 0x80000000>;
         };
 
         microblaze_riscv_0_local_memory_dlmb_bram_if_cntlr_memory: memory@0 {
@@ -74,9 +74,9 @@
         };
 
         chosen {
-                stdout-path = "serial1:115200n8";
-                zephyr,console = "serial1";
-                zephyr,shell-uart = "serial1";
+                stdout-path = "serial0:115200n8";
+                zephyr,console = "serial0";
+                zephyr,shell-uart = "serial0";
                 zephyr,sram = "/memory@80000000";
         };
 
@@ -88,27 +88,27 @@
         };
 
         amba_pl: soc {
-                phandle = <0xc>;
+                phandle = <0x20>;
                 #size-cells = <0x1>;
                 #address-cells = <0x1>;
                 compatible = "simple-bus";
                 ranges;
 
                 microblaze_riscv_0_axi_intc: interrupt-controller@41200000 {
-                        phandle = <0xa>;
+                        phandle = <0x1d>;
                         interrupt-controller;
                         xlnx,is-fast = <0x1>;
                         xlnx,num-intr-inputs = <0x5>;
                         reg = <0x41200000 0x10000>;
                         compatible = "xlnx,axi-intc-4.1", "xlnx,xps-intc-1.00.a";
-                        xlnx,kind-of-intr = <0x1a>;
+                        xlnx,kind-of-intr = <0x1c>;
                         #interrupt-cells = <0x2>;
                         interrupt-parent = <&cpu_intc>;
                         interrupts-extended = <&cpu_intc 11>;
                 };
 
                 axi_gpio_0: gpio@40000000 {
-                        phandle = <0x4>;
+                        phandle = <0x17>;
                         xlnx,all-inputs = <0x1>;
                         xlnx,tri-default = <0xffffffff>;
                         xlnx,gpio2-width = <0x8>;
@@ -134,7 +134,7 @@
                 };
 
                 axi_gpio_1: gpio@40010000 {
-                        phandle = <0x5>;
+                        phandle = <0x18>;
                         xlnx,all-inputs = <0x1>;
                         xlnx,tri-default = <0xffffffff>;
                         xlnx,gpio2-width = <0x20>;
@@ -153,17 +153,17 @@
                 };
 
                 axi_iic_0: i2c@40800000 {
-                        phandle = <0x9>;
+                        phandle = <0x1c>;
                         #size-cells = <0x0>;
                         #address-cells = <0x1>;
                         reg = <0x40800000 0x10000>;
                         interrupt-parent = <&microblaze_riscv_0_axi_intc>;
                         compatible = "xlnx,xps-iic-2.1";
-                        interrupts = <0x2 0x2>;
+                        interrupts = <0x1 0x2>;
                 };
 
                 axi_timer_0: timer@41c00000 {
-                        phandle = <0xb>;
+                        phandle = <0x1e>;
                         clocks = <&clk_bus_0>;
                         reg = <0x41c00000 0x10000>;
                         xlnx,one-timer-only = <0x0>;
@@ -173,17 +173,17 @@
                 };
 
                 axi_uartlite_0: serial@40600000 {
-                        phandle = <0x6>;
+                        phandle = <0x19>;
                         current-speed = <0x1c200>;
                         clocks = <&clk_bus_0>;
                         reg = <0x40600000 0x10000>;
                         interrupt-parent = <&microblaze_riscv_0_axi_intc>;
                         compatible = "xlnx,axi-uartlite-2.0", "xlnx,xps-uartlite-1.00.a";
-                        interrupts = <0x1 0x0>;
+                        interrupts = <0x2 0x0>;
                 };
 
                 axi_uartlite_1: serial@40610000 {
-                        phandle = <0x7>;
+                        phandle = <0x1a>;
                         current-speed = <0x1c200>;
                         clocks = <&clk_bus_0>;
                         reg = <0x40610000 0x10000>;
@@ -193,7 +193,7 @@
                 };
 
                 axi_uartlite_2: serial@40620000 {
-                        phandle = <0x8>;
+                        phandle = <0x1b>;
                         current-speed = <0x1c200>;
                         clocks = <&clk_bus_0>;
                         reg = <0x40620000 0x10000>;

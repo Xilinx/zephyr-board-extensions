@@ -2,49 +2,10 @@
 /*
  * (C) Copyright 2025, Advanced Micro Devices, Inc.
  *
+ * Appana Durga Kedareswara rao <appana.durga.kedareswara.rao@amd.com>
  */
 
+/* Placeholder for inserting slave peripheral nodes. */
+
 / {
-	aliases {
-		dma0 = &adma0;
-		dma1 = &adma1;
-		dma2 = &adma2;
-		dma3 = &adma3;
-		dma4 = &adma4;
-		dma5 = &adma5;
-		dma6 = &adma6;
-		dma7 = &adma7;
-	};
-
-	mbox-consumer {
-		compatible = "vnd,mbox-consumer";
-		mboxes = <&ipi_1_to_ipi_1 0>, <&ipi_1_to_ipi_1 1>;
-		mbox-names = "tx", "rx";
-	};
-};
-
-tst_dma0: &adma0 { };
-tst_dma1: &adma1 { };
-tst_dma2: &adma2 { };
-tst_dma3: &adma3 { };
-tst_dma4: &adma4 { };
-tst_dma5: &adma5 { };
-tst_dma6: &adma6 { };
-tst_dma7: &adma7 { };
-
-&gem0 {
-	gem0_mac: ethernet_mac {
-		phy-handle = <&phy0>;
-	};
-
-	gem0_mdio: mdio {
-
-		phy0: ethernet-phy@1 {
-			reg = <0x1>;
-			compatible = "ti,dp83867";
-			ti,rx-internal-delay = <0x8>;
-			ti,tx-internal-delay = <0xa>;
-			ti,interface-type = "rgmii-id";
-		};
-	};
 };

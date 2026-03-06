@@ -1,11 +1,11 @@
 /dts-v1/;
 / {
         board = "kcu105";
-        compatible = "xlnx,kcu105";
+        compatible = "xlnx,kcu105-riscv", "qemu,mbv", "amd,mbv";
         device_id = "xcku040";
         #address-cells = <0x1>;
         variant = "kintexu";
-        model = "Microblaze RISCV";
+        model = "KCU105 AMD Microblaze RISCV 32bit";
         #size-cells = <0x1>;
         slrcount = <0x1>;
         family = "microblaze_riscv";
@@ -13,7 +13,7 @@
         pruned-sdt = <0x1>;
 
         cpus_microblaze_riscv_0: cpus {
-                phandle = <0xd>;
+                phandle = <0xe>;
                 #cpu-mask-cells = <0x1>;
                 #address-cells = <0x1>;
                 #size-cells = <0x0>;
@@ -21,7 +21,7 @@
                 #ranges-size-cells = <0x1>;
 
                 microblaze_riscv_0: cpu@0 {
-                        phandle = <0xe>;
+                        phandle = <0xf>;
                         reg = <0x0>;
                         clock-frequency = <0x5f5e100>;
                         compatible = "amd,mbv32", "riscv";
@@ -38,19 +38,19 @@
         };
 
         clock: clocks {
-                phandle = <0xf>;
+                phandle = <0x10>;
                 #address-cells = <0x1>;
                 #size-cells = <0x0>;
 
                 clk_cpu_0: clk_cpu {
-                        phandle = <0x10>;
+                        phandle = <0xc>;
                         compatible = "fixed-clock";
                         clock-frequency = <0x5f5e100>;
                         #clock-cells = <0x0>;
                 };
 
                 clk_bus_0: clk_bus_0 {
-                        phandle = <0xc>;
+                        phandle = <0xd>;
                         compatible = "fixed-clock";
                         clock-frequency = <0x5f5e100>;
                         #clock-cells = <0x0>;
@@ -65,8 +65,11 @@
 
         microblaze_riscv_0_local_memory_dlmb_bram_if_cntlr_memory: memory@0 {
                 phandle = <0x2>;
+                ranges = <0x0 0x0 0x20000>;
                 compatible = "mmio-sram";
+                #address-cells = <0x1>;
                 device_type = "memory";
+                #size-cells = <0x1>;
                 reg = <0x0 0x20000>;
         };
 

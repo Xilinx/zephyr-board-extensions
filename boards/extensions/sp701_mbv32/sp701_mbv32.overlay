@@ -6,16 +6,13 @@
  */
 
 / {
-	aliases {
-	};
-};
 
+};
 &axi_enet {
 
 	axi_ethernet: ethernet-mac {
 		phy-handle = <&axi_ethernetphy1>;
 	};
-	
 	axi_ethernet_mdio: mdio {
 		#address-cells = <1>;
 		#size-cells = <0>;

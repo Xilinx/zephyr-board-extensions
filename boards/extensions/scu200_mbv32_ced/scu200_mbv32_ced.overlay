@@ -10,7 +10,6 @@
 		eeprom-0 = &eeprom0;
 	};
 };
-
 &axi_iic_0 {
 	eeprom0: eeprom@50 {
 		compatible = "atmel,at24";

@@ -2,31 +2,10 @@
 /*
  * (C) Copyright 2025, Advanced Micro Devices, Inc.
  *
+ * Appana Durga Kedareswara rao <appana.durga.kedareswara.rao@amd.com>
  */
 
-/* Note: This design has SCL, SDA pins of I2C0 and I2C1 in loopback */
+/* Placeholder for inserting slave peripheral nodes. */
 
 / {
-	aliases {
-	};
-};
-
-&i2c0 {
-	clock-frequency = <100000>;
-
-	eeprom0: eeprom@54 {
-		compatible = "zephyr,i2c-target-eeprom";
-		reg = <0x54>;
-		size = <256>;
-	};
-};
-
-&i2c1 {
-	clock-frequency = <100000>;
-
-	eeprom1: eeprom@56 {
-		compatible = "zephyr,i2c-target-eeprom";
-		reg = <0x56>;
-		size = <256>;
-	};
 };

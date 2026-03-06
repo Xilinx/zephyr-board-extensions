@@ -10,14 +10,6 @@
 		eeprom-0 = &eeprom0;
 		i2c-channel-0 = &ch1;
 		i2c-channel-1 = &ch3;
-		watchdog0 = &axi_timebase_wdt_0;
-	};
-
-	loop {
-		compatible = "test-gpio-basic-api";
-
-		out-gpios = <&axi_gpio 0 0>; /* AXI-GPIO CHANNEL 0 PIN 0 */
-		in-gpios = <&axi_gpio 1 0>; /* AXI-GPIO CHANNEL 0 PIN 1 */
 	};
 };
 &axi_iic_0 {
@@ -64,5 +56,22 @@
 		has-dpd;
 		t-enter-dpd = <10000>;
 		t-exit-dpd = <35000>;
+
+                partitions {
+                        compatible = "fixed-partitions";
+                        #address-cells = <1>;
+                        #size-cells = <1>;
+
+                        /* Boot partition: 1 MB */
+                        boot_partition: partition@0 {
+                                label = "boot";
+                                reg = <0x0 0x100000>;
+                        };
+                        /* Storage partition: 127 MB */
+                        storage_partition: partition@100000 {
+                                label = "storage";
+                                reg = <0x100000 0x7F00000>;
+                        };
+                };
 	};
 };
