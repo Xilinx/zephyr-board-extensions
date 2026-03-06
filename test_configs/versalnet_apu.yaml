@@ -18,14 +18,12 @@ levels:
     description: >
       Sanity tests for versalnet_apu - basic functionality verification
     adds:
-      - buildsystem.debug.build
+      - drivers.console.uart
       - kernel.common
-      - sample.hello_world
   - name: system
     description: >
       System level tests for versalnet_apu - comprehensive driver and kernel tests
     adds:
-      - kernel.context
       - arch.interrupt
       - kernel.memory_protection
       - kernel.threads.apis

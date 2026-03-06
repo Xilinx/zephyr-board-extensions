@@ -43,7 +43,7 @@ configure_board_serial() {
             ;;
         
         # Versal Boards - APU variants
-        vek385_apu_ced)
+        vek385_apu_ced/amd_versal2_apu)
             SERIAL_PORT="com0"
             BAUDRATE="115200"
             ;;

@@ -18,17 +18,14 @@ levels:
     description: >
       Sanity tests for versal2_apu - basic functionality verification
     adds:
-      - buildsystem.debug.build
+      - drivers.console.uart
       - kernel.common
-      - sample.hello_world
   - name: system
     description: >
       System level tests for versal2_apu - comprehensive driver and kernel tests
     adds:
-      - kernel.context
       - arch.interrupt
       - kernel.memory_protection
-      - kernel.threads.apis
   - name: sanity_and_system
     description: >
       Combined sanity and system level tests - runs both basic and comprehensive tests

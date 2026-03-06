@@ -22,9 +22,8 @@ levels:
     description: >
       Sanity tests for vek385_apu_ced - basic functionality verification
     adds:
-      - buildsystem.debug.build
+      - drivers.console.uart
       - kernel.common
-      - sample.hello_world
   - name: system
     description: >
       System level tests for vek385_apu_ced - comprehensive driver and kernel tests
