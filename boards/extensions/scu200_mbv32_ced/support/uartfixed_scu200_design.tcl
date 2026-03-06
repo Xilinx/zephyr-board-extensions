@@ -49,8 +49,8 @@ if { [string first $scripts_vivado_version $current_vivado_version] == -1 } {
 
 set list_projs [get_projects -quiet]
 if { $list_projs eq "" } {
-   create_project project_1 myproj -part xcsu200p-sbva1024-2-e-es1
-   set_property BOARD_PART xilinx.com:scu200_es:part0:1.0 [current_project]
+   create_project project_1 myproj -part xcsu200p-sbva1024-2-e
+   set_property BOARD_PART xilinx.com:scu200:part0:1.0 [current_project]
 }
 
 
@@ -131,18 +131,19 @@ set bCheckIPs 1
 if { $bCheckIPs == 1 } {
    set list_check_ips "\ 
 xilinx.com:ip:axi_timer:2.0\
-xilinx.com:ip:axi_uartlite:2.0\
 xilinx.com:ip:axi_iic:2.1\
 xilinx.com:ip:microblaze_riscv:1.0\
-xilinx.com:ip:ddr4:2.2\
 xilinx.com:ip:smartconnect:1.0\
 xilinx.com:ip:axi_intc:4.1\
 xilinx.com:inline_hdl:ilconcat:1.0\
 xilinx.com:ip:mdm_riscv:1.0\
-xilinx.com:ip:proc_sys_reset:5.0\
 xilinx.com:ip:clk_wiz:6.0\
+xilinx.com:ip:proc_sys_reset:5.0\
 xilinx.com:inline_hdl:ilvector_logic:1.0\
+xilinx.com:ip:lpddrmc:1.0\
+xilinx.com:ip:pmcbridge:1.0\
 xilinx.com:ip:axi_gpio:2.0\
+xilinx.com:ip:axi_uartlite:2.0\
 xilinx.com:ip:lmb_v10:3.0\
 xilinx.com:ip:lmb_bram_if_cntlr:4.0\
 xilinx.com:ip:blk_mem_gen:8.4\
@@ -301,17 +302,17 @@ proc create_root_design { parentCell } {
 
 
   # Create interface ports
-  set ddr4_sdram [ create_bd_intf_port -mode Master -vlnv xilinx.com:interface:ddr4_rtl:1.0 ddr4_sdram ]
-
   set sys_diff_clock [ create_bd_intf_port -mode Slave -vlnv xilinx.com:interface:diff_clock_rtl:1.0 sys_diff_clock ]
   set_property -dict [ list \
    CONFIG.FREQ_HZ {200000000} \
    ] $sys_diff_clock
 
-  set default_sysclk1_300 [ create_bd_intf_port -mode Slave -vlnv xilinx.com:interface:diff_clock_rtl:1.0 default_sysclk1_300 ]
+  set lpddr5_sdram [ create_bd_intf_port -mode Master -vlnv xilinx.com:interface:lpddr5_rtl:1.0 lpddr5_sdram ]
+
+  set default_sysclk1_lpddrmc [ create_bd_intf_port -mode Slave -vlnv xilinx.com:interface:diff_clock_rtl:1.0 default_sysclk1_lpddrmc ]
   set_property -dict [ list \
-   CONFIG.FREQ_HZ {300000000} \
-   ] $default_sysclk1_300
+   CONFIG.FREQ_HZ {266670000} \
+   ] $default_sysclk1_lpddrmc
 
   set dip_switches_8bits [ create_bd_intf_port -mode Master -vlnv xilinx.com:interface:gpio_rtl:1.0 dip_switches_8bits ]
 
@@ -321,11 +322,11 @@ proc create_root_design { parentCell } {
 
   set iic [ create_bd_intf_port -mode Master -vlnv xilinx.com:interface:iic_rtl:1.0 iic ]
 
-  set uart0 [ create_bd_intf_port -mode Master -vlnv xilinx.com:interface:uart_rtl:1.0 uart0 ]
-
   set uartb [ create_bd_intf_port -mode Master -vlnv xilinx.com:interface:uart_rtl:1.0 uartb ]
 
   set uartc [ create_bd_intf_port -mode Master -vlnv xilinx.com:interface:uart_rtl:1.0 uartc ]
+
+  set uart0 [ create_bd_intf_port -mode Master -vlnv xilinx.com:interface:uart_rtl:1.0 uart0 ]
 
 
   # Create ports
@@ -336,15 +337,6 @@ proc create_root_design { parentCell } {
 
   # Create instance: axi_timer_0, and set properties
   set axi_timer_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_timer:2.0 axi_timer_0 ]
-
-  # Create instance: axi_uartlite_0, and set properties
-  set axi_uartlite_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_uartlite:2.0 axi_uartlite_0 ]
-  set_property -dict [list \
-    CONFIG.C_BAUDRATE {115200} \
-    CONFIG.UARTLITE_BOARD_INTERFACE {uart0} \
-    CONFIG.USE_BOARD_FLOW {true} \
-  ] $axi_uartlite_0
-
 
   # Create instance: axi_iic_0, and set properties
   set axi_iic_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_iic:2.1 axi_iic_0 ]
@@ -365,22 +357,13 @@ proc create_root_design { parentCell } {
   ] $microblaze_riscv_0
 
 
-  # Create instance: ddr4_0, and set properties
-  set ddr4_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:ddr4:2.2 ddr4_0 ]
-  set_property -dict [list \
-    CONFIG.C0_CLOCK_BOARD_INTERFACE {default_sysclk1_300} \
-    CONFIG.C0_DDR4_BOARD_INTERFACE {ddr4_sdram} \
-    CONFIG.RESET_BOARD_INTERFACE {reset} \
-  ] $ddr4_0
-
-
   # Create instance: microblaze_riscv_0_local_memory
   create_hier_cell_microblaze_riscv_0_local_memory [current_bd_instance .] microblaze_riscv_0_local_memory
 
   # Create instance: microblaze_riscv_0_axi_periph, and set properties
   set microblaze_riscv_0_axi_periph [ create_bd_cell -type ip -vlnv xilinx.com:ip:smartconnect:1.0 microblaze_riscv_0_axi_periph ]
   set_property -dict [list \
-    CONFIG.NUM_MI {8} \
+    CONFIG.NUM_MI {9} \
     CONFIG.NUM_SI {1} \
   ] $microblaze_riscv_0_axi_periph
 
@@ -398,14 +381,6 @@ proc create_root_design { parentCell } {
   # Create instance: mdm_1, and set properties
   set mdm_1 [ create_bd_cell -type ip -vlnv xilinx.com:ip:mdm_riscv:1.0 mdm_1 ]
 
-  # Create instance: rst_ddr4_0_100M, and set properties
-  set rst_ddr4_0_100M [ create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset:5.0 rst_ddr4_0_100M ]
-  set_property -dict [list \
-    CONFIG.RESET_BOARD_INTERFACE {reset} \
-    CONFIG.USE_BOARD_FLOW {true} \
-  ] $rst_ddr4_0_100M
-
-
   # Create instance: clk_wiz_1, and set properties
   set clk_wiz_1 [ create_bd_cell -type ip -vlnv xilinx.com:ip:clk_wiz:6.0 clk_wiz_1 ]
   set_property -dict [list \
@@ -416,6 +391,14 @@ proc create_root_design { parentCell } {
   ] $clk_wiz_1
 
 
+  # Create instance: rst_clk_wiz_1_100M, and set properties
+  set rst_clk_wiz_1_100M [ create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset:5.0 rst_clk_wiz_1_100M ]
+  set_property -dict [list \
+    CONFIG.RESET_BOARD_INTERFACE {reset} \
+    CONFIG.USE_BOARD_FLOW {true} \
+  ] $rst_clk_wiz_1_100M
+
+
   # Create instance: reset_inv_0, and set properties
   set reset_inv_0 [ create_bd_cell -type inline_hdl -vlnv xilinx.com:inline_hdl:ilvector_logic:1.0 reset_inv_0 ]
   set_property -dict [list \
@@ -424,24 +407,43 @@ proc create_root_design { parentCell } {
   ] $reset_inv_0
 
 
+  # Create instance: lpddrmc_0, and set properties
+  set lpddrmc_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:lpddrmc:1.0 lpddrmc_0 ]
+  set_property -dict [list \
+    CONFIG.BANK_ARCH {BG} \
+    CONFIG.COL_WIDTH {6} \
+    CONFIG.ILC_SIZE {1820M} \
+    CONFIG.LP4_CA_WIDTH {0} \
+    CONFIG.LP4_CKE_WIDTH {0} \
+    CONFIG.LP4_CK_WIDTH {0} \
+    CONFIG.LP4_CS_WIDTH {0} \
+    CONFIG.LP4_DMI_WIDTH {0} \
+    CONFIG.LP4_DQS_WIDTH {0} \
+    CONFIG.LP4_DQ_PER_CH_WIDTH {0} \
+    CONFIG.LP4_DQ_WIDTH {0} \
+    CONFIG.LP4_RESET_WIDTH {0} \
+    CONFIG.LPDDR5_BOARD_INTERFACE {lpddr5_sdram} \
+    CONFIG.MEMORY_DENSITY {2GB} \
+    CONFIG.MEMORY_SIZE {2147483648} \
+    CONFIG.SYSCLK_BOARD_INTERFACE {default_sysclk1_lpddrmc} \
+    CONFIG.TFAW {15000} \
+    CONFIG.TREFI {3906000} \
+    CONFIG.TRFCAB {210000} \
+    CONFIG.TRRD {3752} \
+    CONFIG.USER_XSDB_INTF_EN {TRUE} \
+  ] $lpddrmc_0
+
+
   # Create instance: axi_smc, and set properties
   set axi_smc [ create_bd_cell -type ip -vlnv xilinx.com:ip:smartconnect:1.0 axi_smc ]
   set_property -dict [list \
-    CONFIG.NUM_CLKS {2} \
+    CONFIG.NUM_MI {2} \
     CONFIG.NUM_SI {2} \
   ] $axi_smc
 
 
-  # Create instance: rst_ddr4_0_200M, and set properties
-  set rst_ddr4_0_200M [ create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset:5.0 rst_ddr4_0_200M ]
-
-  # Create instance: reset_inv_1, and set properties
-  set reset_inv_1 [ create_bd_cell -type inline_hdl -vlnv xilinx.com:inline_hdl:ilvector_logic:1.0 reset_inv_1 ]
-  set_property -dict [list \
-    CONFIG.C_OPERATION {not} \
-    CONFIG.C_SIZE {1} \
-  ] $reset_inv_1
-
+  # Create instance: pmcbridge_0, and set properties
+  set pmcbridge_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:pmcbridge:1.0 pmcbridge_0 ]
 
   # Create instance: axi_gpio_0, and set properties
   set axi_gpio_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_gpio:2.0 axi_gpio_0 ]
@@ -460,11 +462,20 @@ proc create_root_design { parentCell } {
   ] $axi_gpio_1
 
 
+  # Create instance: axi_uartlite_0, and set properties
+  set axi_uartlite_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_uartlite:2.0 axi_uartlite_0 ]
+  set_property -dict [list \
+    CONFIG.C_BAUDRATE {115200} \
+    CONFIG.UARTLITE_BOARD_INTERFACE {uartb} \
+    CONFIG.USE_BOARD_FLOW {true} \
+  ] $axi_uartlite_0
+
+
   # Create instance: axi_uartlite_1, and set properties
   set axi_uartlite_1 [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_uartlite:2.0 axi_uartlite_1 ]
   set_property -dict [list \
     CONFIG.C_BAUDRATE {115200} \
-    CONFIG.UARTLITE_BOARD_INTERFACE {uartb} \
+    CONFIG.UARTLITE_BOARD_INTERFACE {uartc} \
     CONFIG.USE_BOARD_FLOW {true} \
   ] $axi_uartlite_1
 
@@ -473,7 +484,7 @@ proc create_root_design { parentCell } {
   set axi_uartlite_2 [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_uartlite:2.0 axi_uartlite_2 ]
   set_property -dict [list \
     CONFIG.C_BAUDRATE {115200} \
-    CONFIG.UARTLITE_BOARD_INTERFACE {uartc} \
+    CONFIG.UARTLITE_BOARD_INTERFACE {uart0} \
     CONFIG.USE_BOARD_FLOW {true} \
   ] $axi_uartlite_2
 
@@ -483,22 +494,24 @@ proc create_root_design { parentCell } {
   connect_bd_intf_net -intf_net axi_gpio_0_GPIO2 [get_bd_intf_ports led_8bits] [get_bd_intf_pins axi_gpio_0/GPIO2]
   connect_bd_intf_net -intf_net axi_gpio_1_GPIO [get_bd_intf_ports push_buttons_5bits] [get_bd_intf_pins axi_gpio_1/GPIO]
   connect_bd_intf_net -intf_net axi_iic_0_IIC [get_bd_intf_ports iic] [get_bd_intf_pins axi_iic_0/IIC]
-  connect_bd_intf_net -intf_net axi_smc_M00_AXI [get_bd_intf_pins axi_smc/M00_AXI] [get_bd_intf_pins ddr4_0/C0_DDR4_S_AXI]
-  connect_bd_intf_net -intf_net axi_uartlite_0_UART [get_bd_intf_ports uart0] [get_bd_intf_pins axi_uartlite_0/UART]
-  connect_bd_intf_net -intf_net axi_uartlite_1_UART [get_bd_intf_ports uartb] [get_bd_intf_pins axi_uartlite_1/UART]
-  connect_bd_intf_net -intf_net axi_uartlite_2_UART [get_bd_intf_ports uartc] [get_bd_intf_pins axi_uartlite_2/UART]
-  connect_bd_intf_net -intf_net ddr4_0_C0_DDR4 [get_bd_intf_ports ddr4_sdram] [get_bd_intf_pins ddr4_0/C0_DDR4]
-  connect_bd_intf_net -intf_net default_sysclk1_300_1 [get_bd_intf_ports default_sysclk1_300] [get_bd_intf_pins ddr4_0/C0_SYS_CLK]
+  connect_bd_intf_net -intf_net axi_smc_M00_AXI [get_bd_intf_pins axi_smc/M00_AXI] [get_bd_intf_pins lpddrmc_0/S0_AXI]
+  connect_bd_intf_net -intf_net axi_smc_M01_AXI [get_bd_intf_pins axi_smc/M01_AXI] [get_bd_intf_pins lpddrmc_0/S1_AXI]
+  connect_bd_intf_net -intf_net axi_uartlite_0_UART [get_bd_intf_ports uartb] [get_bd_intf_pins axi_uartlite_0/UART]
+  connect_bd_intf_net -intf_net axi_uartlite_1_UART [get_bd_intf_ports uartc] [get_bd_intf_pins axi_uartlite_1/UART]
+  connect_bd_intf_net -intf_net axi_uartlite_2_UART [get_bd_intf_ports uart0] [get_bd_intf_pins axi_uartlite_2/UART]
+  connect_bd_intf_net -intf_net default_sysclk1_lpddrmc_1 [get_bd_intf_ports default_sysclk1_lpddrmc] [get_bd_intf_pins lpddrmc_0/SYS_CLK]
+  connect_bd_intf_net -intf_net lpddrmc_0_LPDDR5 [get_bd_intf_ports lpddr5_sdram] [get_bd_intf_pins lpddrmc_0/LPDDR5]
   connect_bd_intf_net -intf_net microblaze_riscv_0_M_AXI_DC [get_bd_intf_pins microblaze_riscv_0/M_AXI_DC] [get_bd_intf_pins axi_smc/S00_AXI]
   connect_bd_intf_net -intf_net microblaze_riscv_0_M_AXI_IC [get_bd_intf_pins microblaze_riscv_0/M_AXI_IC] [get_bd_intf_pins axi_smc/S01_AXI]
   connect_bd_intf_net -intf_net microblaze_riscv_0_axi_dp [get_bd_intf_pins microblaze_riscv_0_axi_periph/S00_AXI] [get_bd_intf_pins microblaze_riscv_0/M_AXI_DP]
-  connect_bd_intf_net -intf_net microblaze_riscv_0_axi_periph_M01_AXI [get_bd_intf_pins microblaze_riscv_0_axi_periph/M01_AXI] [get_bd_intf_pins axi_iic_0/S_AXI]
-  connect_bd_intf_net -intf_net microblaze_riscv_0_axi_periph_M02_AXI [get_bd_intf_pins microblaze_riscv_0_axi_periph/M02_AXI] [get_bd_intf_pins axi_uartlite_0/S_AXI]
+  connect_bd_intf_net -intf_net microblaze_riscv_0_axi_periph_M01_AXI [get_bd_intf_pins microblaze_riscv_0_axi_periph/M01_AXI] [get_bd_intf_pins pmcbridge_0/S_AXI]
+  connect_bd_intf_net -intf_net microblaze_riscv_0_axi_periph_M02_AXI [get_bd_intf_pins microblaze_riscv_0_axi_periph/M02_AXI] [get_bd_intf_pins axi_iic_0/S_AXI]
   connect_bd_intf_net -intf_net microblaze_riscv_0_axi_periph_M03_AXI [get_bd_intf_pins microblaze_riscv_0_axi_periph/M03_AXI] [get_bd_intf_pins axi_timer_0/S_AXI]
   connect_bd_intf_net -intf_net microblaze_riscv_0_axi_periph_M04_AXI [get_bd_intf_pins microblaze_riscv_0_axi_periph/M04_AXI] [get_bd_intf_pins axi_gpio_0/S_AXI]
   connect_bd_intf_net -intf_net microblaze_riscv_0_axi_periph_M05_AXI [get_bd_intf_pins microblaze_riscv_0_axi_periph/M05_AXI] [get_bd_intf_pins axi_gpio_1/S_AXI]
-  connect_bd_intf_net -intf_net microblaze_riscv_0_axi_periph_M06_AXI [get_bd_intf_pins microblaze_riscv_0_axi_periph/M06_AXI] [get_bd_intf_pins axi_uartlite_1/S_AXI]
-  connect_bd_intf_net -intf_net microblaze_riscv_0_axi_periph_M07_AXI [get_bd_intf_pins microblaze_riscv_0_axi_periph/M07_AXI] [get_bd_intf_pins axi_uartlite_2/S_AXI]
+  connect_bd_intf_net -intf_net microblaze_riscv_0_axi_periph_M06_AXI [get_bd_intf_pins microblaze_riscv_0_axi_periph/M06_AXI] [get_bd_intf_pins axi_uartlite_0/S_AXI]
+  connect_bd_intf_net -intf_net microblaze_riscv_0_axi_periph_M07_AXI [get_bd_intf_pins microblaze_riscv_0_axi_periph/M07_AXI] [get_bd_intf_pins axi_uartlite_1/S_AXI]
+  connect_bd_intf_net -intf_net microblaze_riscv_0_axi_periph_M08_AXI [get_bd_intf_pins microblaze_riscv_0_axi_periph/M08_AXI] [get_bd_intf_pins axi_uartlite_2/S_AXI]
   connect_bd_intf_net -intf_net microblaze_riscv_0_debug [get_bd_intf_pins mdm_1/MBDEBUG_0] [get_bd_intf_pins microblaze_riscv_0/DEBUG]
   connect_bd_intf_net -intf_net microblaze_riscv_0_dlmb_1 [get_bd_intf_pins microblaze_riscv_0/DLMB] [get_bd_intf_pins microblaze_riscv_0_local_memory/DLMB]
   connect_bd_intf_net -intf_net microblaze_riscv_0_ilmb_1 [get_bd_intf_pins microblaze_riscv_0/ILMB] [get_bd_intf_pins microblaze_riscv_0_local_memory/ILMB]
@@ -508,65 +521,60 @@ proc create_root_design { parentCell } {
 
   # Create port connections
   connect_bd_net -net axi_iic_0_iic2intc_irpt  [get_bd_pins axi_iic_0/iic2intc_irpt] \
-  [get_bd_pins microblaze_riscv_0_ilconcat/In2]
+  [get_bd_pins microblaze_riscv_0_ilconcat/In1]
   connect_bd_net -net axi_timer_0_interrupt  [get_bd_pins axi_timer_0/interrupt] \
   [get_bd_pins microblaze_riscv_0_ilconcat/In0]
   connect_bd_net -net axi_uartlite_0_interrupt  [get_bd_pins axi_uartlite_0/interrupt] \
-  [get_bd_pins microblaze_riscv_0_ilconcat/In1]
+  [get_bd_pins microblaze_riscv_0_ilconcat/In2]
   connect_bd_net -net axi_uartlite_1_interrupt  [get_bd_pins axi_uartlite_1/interrupt] \
   [get_bd_pins microblaze_riscv_0_ilconcat/In3]
   connect_bd_net -net axi_uartlite_2_interrupt  [get_bd_pins axi_uartlite_2/interrupt] \
   [get_bd_pins microblaze_riscv_0_ilconcat/In4]
-  connect_bd_net -net ddr4_0_c0_ddr4_ui_clk  [get_bd_pins ddr4_0/c0_ddr4_ui_clk] \
-  [get_bd_pins axi_smc/aclk] \
-  [get_bd_pins rst_ddr4_0_200M/slowest_sync_clk]
-  connect_bd_net -net ddr4_0_c0_ddr4_ui_clk_sync_rst  [get_bd_pins ddr4_0/c0_ddr4_ui_clk_sync_rst] \
-  [get_bd_pins rst_ddr4_0_200M/ext_reset_in]
   connect_bd_net -net mdm_1_Debug_SYS_Rst  [get_bd_pins mdm_1/Debug_SYS_Rst] \
-  [get_bd_pins rst_ddr4_0_100M/mb_debug_sys_rst]
+  [get_bd_pins rst_clk_wiz_1_100M/mb_debug_sys_rst]
   connect_bd_net -net microblaze_riscv_0_Clk  [get_bd_pins clk_wiz_1/clk_out1] \
+  [get_bd_pins rst_clk_wiz_1_100M/slowest_sync_clk] \
   [get_bd_pins microblaze_riscv_0/Clk] \
-  [get_bd_pins microblaze_riscv_0_axi_periph/aclk] \
   [get_bd_pins microblaze_riscv_0_axi_intc/s_axi_aclk] \
   [get_bd_pins microblaze_riscv_0_axi_intc/processor_clk] \
   [get_bd_pins microblaze_riscv_0_local_memory/LMB_Clk] \
-  [get_bd_pins rst_ddr4_0_100M/slowest_sync_clk] \
-  [get_bd_pins axi_smc/aclk1] \
+  [get_bd_pins axi_smc/aclk] \
+  [get_bd_pins pmcbridge_0/S_AXI_clk] \
   [get_bd_pins axi_iic_0/s_axi_aclk] \
-  [get_bd_pins axi_uartlite_0/s_axi_aclk] \
   [get_bd_pins axi_timer_0/s_axi_aclk] \
   [get_bd_pins axi_gpio_0/s_axi_aclk] \
   [get_bd_pins axi_gpio_1/s_axi_aclk] \
+  [get_bd_pins axi_uartlite_0/s_axi_aclk] \
   [get_bd_pins axi_uartlite_1/s_axi_aclk] \
-  [get_bd_pins axi_uartlite_2/s_axi_aclk]
+  [get_bd_pins axi_uartlite_2/s_axi_aclk] \
+  [get_bd_pins lpddrmc_0/aclk0] \
+  [get_bd_pins lpddrmc_0/aclk1] \
+  [get_bd_pins lpddrmc_0/dbg_apb_clk] \
+  [get_bd_pins microblaze_riscv_0_axi_periph/aclk]
   connect_bd_net -net microblaze_riscv_0_intr  [get_bd_pins microblaze_riscv_0_ilconcat/dout] \
   [get_bd_pins microblaze_riscv_0_axi_intc/intr]
   connect_bd_net -net reset_1  [get_bd_ports reset] \
   [get_bd_pins reset_inv_0/Op1] \
-  [get_bd_pins reset_inv_1/Op1] \
-  [get_bd_pins rst_ddr4_0_100M/ext_reset_in]
+  [get_bd_pins rst_clk_wiz_1_100M/ext_reset_in]
   connect_bd_net -net reset_inv_0_Res  [get_bd_pins reset_inv_0/Res] \
   [get_bd_pins clk_wiz_1/reset]
-  connect_bd_net -net reset_inv_1_Res  [get_bd_pins reset_inv_1/Res] \
-  [get_bd_pins ddr4_0/sys_rst]
-  connect_bd_net -net rst_ddr4_0_100M_bus_struct_reset  [get_bd_pins rst_ddr4_0_100M/bus_struct_reset] \
+  connect_bd_net -net rst_clk_wiz_1_100M_bus_struct_reset  [get_bd_pins rst_clk_wiz_1_100M/bus_struct_reset] \
   [get_bd_pins microblaze_riscv_0_local_memory/SYS_Rst]
-  connect_bd_net -net rst_ddr4_0_100M_mb_reset  [get_bd_pins rst_ddr4_0_100M/mb_reset] \
-  [get_bd_pins microblaze_riscv_0/Reset] \
-  [get_bd_pins microblaze_riscv_0_axi_intc/processor_rst]
-  connect_bd_net -net rst_ddr4_0_100M_peripheral_aresetn  [get_bd_pins rst_ddr4_0_100M/peripheral_aresetn] \
-  [get_bd_pins microblaze_riscv_0_axi_periph/aresetn] \
+  connect_bd_net -net rst_clk_wiz_1_100M_interconnect_aresetn  [get_bd_pins rst_clk_wiz_1_100M/interconnect_aresetn] \
+  [get_bd_pins lpddrmc_0/apb_rst_n]
+  connect_bd_net -net rst_clk_wiz_1_100M_mb_reset  [get_bd_pins rst_clk_wiz_1_100M/mb_reset] \
+  [get_bd_pins microblaze_riscv_0/Reset]
+  connect_bd_net -net rst_clk_wiz_1_100M_peripheral_aresetn  [get_bd_pins rst_clk_wiz_1_100M/peripheral_aresetn] \
   [get_bd_pins microblaze_riscv_0_axi_intc/s_axi_aresetn] \
+  [get_bd_pins axi_smc/aresetn] \
   [get_bd_pins axi_iic_0/s_axi_aresetn] \
-  [get_bd_pins axi_uartlite_0/s_axi_aresetn] \
   [get_bd_pins axi_timer_0/s_axi_aresetn] \
   [get_bd_pins axi_gpio_0/s_axi_aresetn] \
   [get_bd_pins axi_gpio_1/s_axi_aresetn] \
+  [get_bd_pins axi_uartlite_0/s_axi_aresetn] \
   [get_bd_pins axi_uartlite_1/s_axi_aresetn] \
-  [get_bd_pins axi_uartlite_2/s_axi_aresetn]
-  connect_bd_net -net rst_ddr4_0_200M_peripheral_aresetn  [get_bd_pins rst_ddr4_0_200M/peripheral_aresetn] \
-  [get_bd_pins ddr4_0/c0_ddr4_aresetn] \
-  [get_bd_pins axi_smc/aresetn]
+  [get_bd_pins axi_uartlite_2/s_axi_aresetn] \
+  [get_bd_pins microblaze_riscv_0_axi_periph/aresetn]
 
   # Create address segments
   assign_bd_address -offset 0x40000000 -range 0x00010000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs axi_gpio_0/S_AXI/Reg] -force
@@ -576,11 +584,32 @@ proc create_root_design { parentCell } {
   assign_bd_address -offset 0x40600000 -range 0x00010000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs axi_uartlite_0/S_AXI/Reg] -force
   assign_bd_address -offset 0x40610000 -range 0x00010000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs axi_uartlite_1/S_AXI/Reg] -force
   assign_bd_address -offset 0x40620000 -range 0x00010000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs axi_uartlite_2/S_AXI/Reg] -force
-  assign_bd_address -offset 0x80000000 -range 0x40000000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs ddr4_0/C0_DDR4_MEMORY_MAP/C0_DDR4_ADDRESS_BLOCK] -force
   assign_bd_address -offset 0x00000000 -range 0x00020000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs microblaze_riscv_0_local_memory/dlmb_bram_if_cntlr/SLMB/Mem] -force
+  assign_bd_address -offset 0x80000000 -range 0x40000000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs lpddrmc_0/LPDDRMC_S0_AXI/LPDDRMC_ADDRESS_BLOCK] -force
+  assign_bd_address -offset 0xC0000000 -range 0x40000000 -with_name SEG_lpddrmc_0_LPDDRMC_ADDRESS_BLOCK_1 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs lpddrmc_0/LPDDRMC_S1_AXI/LPDDRMC_ADDRESS_BLOCK] -force
   assign_bd_address -offset 0x41200000 -range 0x00010000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs microblaze_riscv_0_axi_intc/S_AXI/Reg] -force
-  assign_bd_address -offset 0x80000000 -range 0x40000000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Instruction] [get_bd_addr_segs ddr4_0/C0_DDR4_MEMORY_MAP/C0_DDR4_ADDRESS_BLOCK] -force
+  assign_bd_address -offset 0x04130000 -range 0x00010000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs pmcbridge_0/CCU_APB/ccu_apb_0] -force
+  assign_bd_address -offset 0x04060000 -range 0x00010000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs pmcbridge_0/CCU_RD_STREAM/ccu_rd_stream_0] -force
+  assign_bd_address -offset 0x04070000 -range 0x00010000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs pmcbridge_0/CCU_WR_STREAM/ccu_wr_stream_0] -force
+  assign_bd_address -offset 0x04028000 -range 0x00008000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs pmcbridge_0/PLM_CONFIG/plm_config_0] -force
+  assign_bd_address -offset 0x040F0000 -range 0x00010000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs pmcbridge_0/PMC_AES/pmcl_aes_0] -force
+  assign_bd_address -offset 0x040E0000 -range 0x00010000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs pmcbridge_0/PMCL_DMA/pmcl_dma_0] -force
+  assign_bd_address -offset 0x04140000 -range 0x00010000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs pmcbridge_0/PMCL_ECDSA_RSA/pmcl_ecdsa_rsa_0] -force
+  assign_bd_address -offset 0x04160000 -range 0x00010000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs pmcbridge_0/PMCL_EFUSE/pmcl_efuse_0] -force
+  assign_bd_address -offset 0x040A0000 -range 0x00020000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs pmcbridge_0/PMCL_GLOBAL/pmcl_global_0] -force
+  assign_bd_address -offset 0x04090000 -range 0x00010000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs pmcbridge_0/PMCL_OSPI/pmcl_ospi_0] -force
+  assign_bd_address -offset 0x04080000 -range 0x00010000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs pmcbridge_0/PMCL_PUF/pmcl_puf_0] -force
+  assign_bd_address -offset 0x04100000 -range 0x00010000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs pmcbridge_0/PMCL_SHA3/pmcl_sha3_0] -force
+  assign_bd_address -offset 0x04110000 -range 0x00010000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs pmcbridge_0/PMCL_SLAVE_BOOT/pmcl_slave_boot_0] -force
+  assign_bd_address -offset 0x040C0000 -range 0x00020000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs pmcbridge_0/PMCL_TAP/pmcl_tap_0] -force
+  assign_bd_address -offset 0x04120000 -range 0x00010000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs pmcbridge_0/PMCL_TRNG/pmcl_trng_0] -force
+  assign_bd_address -offset 0x04040000 -range 0x00001000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs pmcbridge_0/RV_IOMODULE/rv_iomodule_0] -force
+  assign_bd_address -offset 0x04042000 -range 0x00001000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs pmcbridge_0/RV_RAM_DATA_ECC_CTRL/rv_ram_data_ecc_ctrl_0] -force
+  assign_bd_address -offset 0x04041000 -range 0x00001000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs pmcbridge_0/RV_RAM_INSTR_ECC_CTRL/rv_ram_instr_ecc_ctrl_0] -force
+  assign_bd_address -offset 0x04050000 -range 0x00010000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Data] [get_bd_addr_segs pmcbridge_0/SLAVE_BOOT_STREAM/slave_boot_stream_0] -force
   assign_bd_address -offset 0x00000000 -range 0x00020000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Instruction] [get_bd_addr_segs microblaze_riscv_0_local_memory/ilmb_bram_if_cntlr/SLMB/Mem] -force
+  assign_bd_address -offset 0x80000000 -range 0x40000000 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Instruction] [get_bd_addr_segs lpddrmc_0/LPDDRMC_S0_AXI/LPDDRMC_ADDRESS_BLOCK] -force
+  assign_bd_address -offset 0xC0000000 -range 0x40000000 -with_name SEG_lpddrmc_0_LPDDRMC_ADDRESS_BLOCK_1 -target_address_space [get_bd_addr_spaces microblaze_riscv_0/Instruction] [get_bd_addr_segs lpddrmc_0/LPDDRMC_S1_AXI/LPDDRMC_ADDRESS_BLOCK] -force
 
 
   # Restore current instance
@@ -595,9 +624,6 @@ proc create_root_design { parentCell } {
 ##################################################################
 # MAIN FLOW
 ##################################################################
-
-
-common::send_gid_msg -ssname BD::TCL -id 2052 -severity "CRITICAL WARNING" "This Tcl script was generated from a block design that is out-of-date/locked. It is possible that design <$design_name> may result in errors during construction."
 
 create_root_design ""
 
