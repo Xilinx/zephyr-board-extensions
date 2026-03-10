@@ -6,3 +6,8 @@
 
 config BOARD_VEK385_RPU_CED
 	select SOC_AMD_VERSAL2_RPU
+
+if NETWORKING
+config NET_L2_ETHERNET
+    default y
+endif
