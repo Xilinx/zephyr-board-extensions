@@ -1,0 +1,6 @@
+
+/ {
+	aliases {
+		sdhc0 = &sdhci1;
+	};
+};

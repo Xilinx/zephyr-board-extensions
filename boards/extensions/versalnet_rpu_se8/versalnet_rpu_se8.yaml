@@ -13,7 +13,5 @@ testing:
 vendor: amd
 supported:
   - watchdog
-  - sdhc
   - dma
   - spi
-  - mbox

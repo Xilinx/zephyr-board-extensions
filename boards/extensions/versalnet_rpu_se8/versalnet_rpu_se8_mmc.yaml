@@ -1,0 +1,15 @@
+identifier: versalnet_rpu_se8/amd_versalnet_rpu/mmc
+name: AMD Development board for Versal NET RPU - MMC
+arch: arm
+simulation:
+  - name: qemu
+toolchain:
+  - zephyr
+testing:
+  timeout_multiplier: 6
+  ignore_tags:
+    - net
+    - bluetooth
+vendor: amd
+supported:
+  - sdhc
