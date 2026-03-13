@@ -1,0 +1,12 @@
+identifier: vek385_revb_apu_ced/amd_versal2_apu/smp
+name: AMD Development board for Versal Gen 2 APU
+arch: arm
+toolchain:
+  - zephyr
+testing:
+  timeout_multiplier: 6
+  ignore_tags:
+    - net
+    - bluetooth
+    - fpu
+vendor: amd

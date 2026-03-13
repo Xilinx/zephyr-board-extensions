@@ -1,0 +1,15 @@
+/*
+ * Copyright (c) 2026, Advanced Micro Devices, Inc.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/dts-v1/;
+#include "vek385_revb_apu_ced.dts"
+
+/delete-node/ &cortexa78_2;
+/delete-node/ &cortexa78_3;
+/delete-node/ &cortexa78_4;
+/delete-node/ &cortexa78_5;
+/delete-node/ &cortexa78_6;
+/delete-node/ &cortexa78_7;
