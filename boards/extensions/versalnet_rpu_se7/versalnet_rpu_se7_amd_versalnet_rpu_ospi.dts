@@ -298,6 +298,7 @@
 			mmc {
 				compatible = "zephyr,mmc-disk";
 				bus-width = <0x8>;
+				disk-name = "EMMC";
 			};
 		};
 
