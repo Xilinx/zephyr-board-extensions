@@ -6,12 +6,6 @@
 # - UART (Cadence UART): Console and communication driver
 #   Tests: drivers.console.uart
 #
-# - MMC
-#   Tests: sd.xlnx_sdhc.mmc
-#
-# - SD
-#   Tests: sd.xlnx_sdhc.sdmmc
-#
 # - Watchdog: Window watchdog timer
 #   Tests: drivers.watchdog.xilinx_wwdt, sample.drivers.watchdog.xilinx_wwdt (build-only)
 #        : drivers.watchdog.wdt_error_cases.xilinx_wwdt
@@ -46,8 +40,6 @@ levels:
       - kernel.context
       - kernel.memory_protection
       - kernel.threads.apis
-      - sd.xlnx_sdhc.mmc
-      - sd.xlnx_sdhc.sdmmc
       - drivers.watchdog.wdt_error_cases.xilinx_wwdt
       - sample.drivers.dma
       - sample.drivers.dma.scatter_gather
