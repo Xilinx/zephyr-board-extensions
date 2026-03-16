@@ -1,0 +1,21 @@
+/*
+ * Copyright (c) 2026, Advanced Micro Devices, Inc.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/dts-v1/;
+#include "versalnet_apu_se9.dts"
+
+/delete-node/ &psx_cortexa78_4;
+/delete-node/ &psx_cortexa78_5;
+/delete-node/ &psx_cortexa78_6;
+/delete-node/ &psx_cortexa78_7;
+/delete-node/ &psx_cortexa78_8;
+/delete-node/ &psx_cortexa78_9;
+/delete-node/ &psx_cortexa78_10;
+/delete-node/ &psx_cortexa78_11;
+/delete-node/ &psx_cortexa78_12;
+/delete-node/ &psx_cortexa78_13;
+/delete-node/ &psx_cortexa78_14;
+/delete-node/ &psx_cortexa78_15;
