@@ -1,0 +1,38 @@
+# Board: vck190_apu_ced
+# Description: Test configuration for VCK190 APU CED board
+#
+# Supported Drivers and Tests:
+# ----------------------------
+# - System Integration: Hello world and basic kernel tests
+#   Tests: drivers.console.uart, kernel.common
+#
+# Additional validated features:
+# - Interrupt handling: Tests: arch.interrupt
+# - Memory protection: Tests: kernel.memory_protection
+# - Kernel subsystems (context switching, threads)
+# - Performance benchmarking
+
+platforms:
+  override_default_platforms: true
+levels:
+  - name: sanity
+    description: >
+      Sanity tests for vck190_apu_ced - basic functionality verification
+    adds:
+      - drivers.console.uart
+      - kernel.common
+      - kernel.cache.api
+  - name: system
+    description: >
+      System level tests for vck190_apu_ced - comprehensive driver and kernel tests
+    adds:
+      - kernel.context
+      - arch.interrupt
+      - kernel.memory_protection
+      - kernel.threads.apis
+  - name: sanity_and_system
+    description: >
+      Combined sanity and system level tests - runs both basic and comprehensive tests
+    inherits:
+      - sanity
+      - system
