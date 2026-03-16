@@ -1,0 +1,14 @@
+identifier: vek385_revb_apu_ced
+name: AMD Development board for Versal Gen 2 APU
+arch: arm
+simulation:
+  - name: qemu
+toolchain:
+  - zephyr
+testing:
+  timeout_multiplier: 6
+  ignore_tags:
+    - net
+    - bluetooth
+    - fpu
+vendor: amd
