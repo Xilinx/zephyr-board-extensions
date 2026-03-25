@@ -32,6 +32,11 @@ levels:
       - arch.interrupt
       - kernel.memory_protection
       - kernel.threads.apis
+      - sample.drivers.dma
+      - sample.drivers.dma.scatter_gather
+      - drivers.dma.scatter_gather
+      - drivers.dma.chan_blen_transfer
+      - drivers.dma.chan_blen_transfer.low_footprint
   - name: sanity_and_system
     description: >
       Combined sanity and system level tests - runs both basic and comprehensive tests
