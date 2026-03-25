@@ -4,7 +4,7 @@ arch: arm64
 toolchain:
   - zephyr
 testing:
-  timeout_multiplier: 6
+  timeout_multiplier: 10
   ignore_tags:
     - net
     - fpu
@@ -12,3 +12,4 @@ testing:
 vendor: amd
 supported:
   - sdhc
+  - dma
