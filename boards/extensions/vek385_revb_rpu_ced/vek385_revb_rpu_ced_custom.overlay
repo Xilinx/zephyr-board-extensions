@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * (C) Copyright 2026, Advanced Micro Devices, Inc.
+ *
+ */
+
+/*
+ * Custom overlay for DMA aliases and test labels needed for ADMA test cases.
+ * These are kept separate from the main overlay as it will be overridden by
+ * regressions daily/weekly by running lopper with the latest SDT.
+ */
+
+tst_dma0: &adma0 { };
