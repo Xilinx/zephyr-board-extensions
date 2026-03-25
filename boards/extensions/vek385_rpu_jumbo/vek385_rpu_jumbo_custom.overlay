@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * (C) Copyright 2026, Advanced Micro Devices, Inc.
+ *
+ */
+
+/*
+ * Custom overlay for Application specific test cases.
+ * These are kept separate from the main overlay as it will be overridden by
+ * regressions daily/weekly by running lopper with latest SDT.
+ */
+
+/*
+ * I2C0 and I2C1 SCL/SDA pins are looped back using EMIO for I2C Loopback testing
+ * Virtual EEPROM devices are added for I2C Master-Slave loopback testcase
+ */
+
+&i2c0 {
+	clock-frequency = <100000>;
+
+	eeprom0: eeprom@54 {
+		compatible = "zephyr,i2c-target-eeprom";
+		reg = <0x54>;
+		size = <256>;
+	};
+};
+
+&i2c1 {
+	clock-frequency = <100000>;
+
+	eeprom1: eeprom@56 {
+		compatible = "zephyr,i2c-target-eeprom";
+		reg = <0x56>;
+		size = <256>;
+	};
+};
