@@ -1,62 +1,111 @@
-# 🧩 Zephyr Board Extensions Repository Overview
+# Zephyr Board Extensions for AMD Adaptive SoCs
 
-This repository helps users to **build and run Zephyr applications** on **Xilinx/AMD SoCs** easily.  
-It provides:
-- ⚙️ **Ready-to-use board definitions** for supported evaluation boards  
-- 🧱 **Overlay files** to extend support for **custom hardware designs**
+This repository provides board definitions, Zephyr board DTS files, and test
+configurations for running [Zephyr RTOS](https://www.zephyrproject.org/) on
+AMD Adaptive SoC evaluation platforms.
 
-With this repo, users can quickly bring up Zephyr on user hardware **without manually editing DTS files or using full Vivado flows**.
+It enables users to build and run Zephyr applications on AMD Versal, Versal Net,
+Versal AI Edge (VEK385), Kintex, and MicroBlaze-V evaluation boards without
+manually editing device tree files or running full Vivado flows.
 
----
+## Repository Structure
 
-## 📂 Repository Structure
+```
+boards/
+  extensions/       Board definitions for AMD evaluation platforms
+  zephyr_board_dts/ Zephyr board DTS files for Lopper-based custom designs
+scripts/            Automation scripts for hardware testing
+test_configs/       Twister test configuration files per board
+```
 
-### 🔹 1. Boards (Ready-to-Use Configurations)
+## Supported Boards
 
-These are **complete Zephyr board definitions** — including device trees, overlays, and configuration files — based on **Common Evaluation Design (CED)** reference platforms.
+### Versal Net
 
-**Use this when:**  
-Users are working with a standard Xilinx/AMD evaluation board (like Versal or Zynq kits).
+| Board Extension | SoC / CPU | Description |
+|-----------------|-----------|-------------|
+| `versalnet_apu_se9` | Cortex-A78 | Versal Net APU SE9 (+ SMP variant) |
+| `versalnet_rpu_se9` | Cortex-R52 | Versal Net RPU SE9 |
+| `versalnet_rpu_se9_jumbo` | Cortex-R52 | Versal Net RPU SE9 Jumbo |
+| `versalnet_rpu_se7` | Cortex-R52 | Versal Net RPU SE7 (+ OSPI variant) |
+| `versalnet_rpu_se8` | Cortex-R52 | Versal Net RPU SE8 |
 
-**What it gives users:**
-- ✅ Fully validated Zephyr board configurations  
-- 🧭 Direct compatibility with Zephyr’s `BOARD_ROOT` mechanism  
-- 🚫 No Vivado or XSCT needed for standard bring-up
+### Versal AI Edge (VEK385)
 
-<details>
-<summary><strong>💡 Example Workflow</strong></summary>
+| Board Extension | SoC / CPU | Description |
+|-----------------|-----------|-------------|
+| `vek385_apu_ced` | Cortex-A78 | VEK385 APU CED (+ SMP variant) |
+| `vek385_rpu_ced` | Cortex-R52 | VEK385 RPU CED |
+| `vek385_rpu_jumbo` | Cortex-R52 | VEK385 RPU Jumbo |
+| `vek385_revb_apu_ced` | Cortex-A78 | VEK385 Rev B APU CED (+ SMP variant) |
+| `vek385_revb_rpu_ced` | Cortex-R52 | VEK385 Rev B RPU CED |
+
+### Versal (VCK190 / VMK180)
+
+| Board Extension | SoC / CPU | Description |
+|-----------------|-----------|-------------|
+| `vck190_apu_ced` | Cortex-A72 | VCK190 APU CED |
+| `vck190_rpu_ced` | Cortex-R5F | VCK190 RPU CED |
+| `vmk180_apu_ced` | Cortex-A72 | VMK180 APU CED |
+| `vmk180_rpu_ced` | Cortex-R5F | VMK180 RPU CED |
+
+### Kintex / MicroBlaze-V
+
+| Board Extension | SoC / CPU | Description |
+|-----------------|-----------|-------------|
+| `kcu105_mbv32_ced` | MicroBlaze-V | KCU105 MicroBlaze-V CED |
+| `kcu105_mbv32_jumbo` | MicroBlaze-V | KCU105 MicroBlaze-V Jumbo |
+| `kcu105_mbv32` | MicroBlaze-V | KCU105 MicroBlaze-V |
+| `kc705_mbv32` | MicroBlaze-V | KC705 MicroBlaze-V |
+| `sp701_mbv32` | MicroBlaze-V | SP701 MicroBlaze-V |
+| `scu35_mbv32_ced` | MicroBlaze-V | SCU35 MicroBlaze-V CED |
+| `scu200_mbv32_ced` | MicroBlaze-V | SCU200 MicroBlaze-V CED |
+
+### Zynq UltraScale+
+
+| Board Extension | SoC / CPU | Description |
+|-----------------|-----------|-------------|
+| `kv260_gpio_r5` | Cortex-R5F | KV260 GPIO R5 |
+
+## Getting Started
+
+### Prerequisites
+
+- Zephyr SDK and west tool installed
+  ([Zephyr Getting Started](https://docs.zephyrproject.org/latest/develop/getting_started/index.html))
+- AMD Zephyr fork: `git@github.com:AMD-AECG-SSW-PUBLIC/zephyr-amd.git`
+
+### Build an Application
 
 ```bash
 # Clone this repository
-git clone <repo-url> zephyr-boards
-cd zephyr-boards
+git clone <repo-url> zephyr-board-extensions
 
-# Point Zephyr to this repo
-export BOARD_ROOT=$(pwd)
+# Build using BOARD_ROOT to point Zephyr to the board definitions
+west build -p always \
+  -b <board-name> \
+  --board-root /path/to/zephyr-board-extensions/ \
+  <path-to-zephyr-app>
 
-# Build and flash a sample app
-west build -b versal2_apu_ced <path-to-zephyr-sample>
+# Flash via XSDB
 west flash --runner xsdb
 ```
 
-**Automated Testing with Twister:**
+Replace `<board-name>` with any supported board (e.g., `versalnet_rpu_se9`,
+`vek385_rpu_ced`, `kcu105_mbv32_ced`).
 
-This repository includes **test configuration files** and **automation scripts** for comprehensive hardware testing.
+## Hardware Testing with Twister
 
-Each board has a dedicated test configuration YAML file in `test_configs/` that defines different test levels (sanity, system, build_only, performance). Automation scripts are provided for board power cycling (`scripts/board_powercycle.sh`) and serial data capture (`scripts/serial_forward.sh`).
+Each board has a dedicated test configuration YAML in `test_configs/`. Automation
+scripts are provided for board power cycling and serial data capture.
 
-**Testing on Physical Hardware:**
+### Testing on Physical Hardware
 
 ```bash
-# Set the board root path
 export BOARD_ROOT=/path/to/zephyr-board-extensions/
+export HW_SERVER_URL=<hostname>:3121
 
-# Set the HW_SERVER_URL
-export HW_SERVER_URL=<your_hw_server_hostname>:3121
-
-# Run twister with board-specific test configuration
-# Replace <board-name> with your target board (e.g., vek385_rpu_ced, versalnet_apu_se9, kcu105_mbv32_ced, etc.)
-python3 scripts/twister \
+west twister \
   -p <board-name> \
   --board-root ${BOARD_ROOT} \
   --test-config ${BOARD_ROOT}/test_configs/<board-name>.yaml \
@@ -66,116 +115,76 @@ python3 scripts/twister \
   --west-runner xsdb \
   --device-serial-pty "${BOARD_ROOT}/scripts/serial_forward.sh" \
   --pre-script "${BOARD_ROOT}/scripts/board_powercycle.sh" \
-  --detailed-skipped-report \
   --ignore-platform-key \
   --force-platform \
-  -O <output-folder>
+  -O <output-dir>
 ```
 
-**Testing on QEMU:**
+### Testing on QEMU
 
-For testing without physical hardware, use QEMU with generic board configurations:
+QEMU-based testing is available for generic boards maintained in the upstream
+Zephyr repository (`mbv32`, `versal2_apu`, `versal2_rpu`, `versalnet_apu`,
+`versalnet_rpu`).
 
 ```bash
-# Set the board root path
-export BOARD_ROOT=/path/to/zephyr-board-extensions/
-
-# Run twister with QEMU-compatible test configuration
-# Example for versalnet_apu generic board
-python3 scripts/twister \
+west twister \
   -p <board-name> \
   --board-root ${BOARD_ROOT} \
   --test-config ${BOARD_ROOT}/test_configs/<board-name>.yaml \
   --level system \
-  --disable-warnings-as-errors \
-  --detailed-skipped-report \
   --ignore-platform-key \
   --force-platform \
-  -O <output-folder>
+  -O <output-dir>
 ```
 
-> **Note:** QEMU twister testing is applicable only for the generic boards available in the Zephyr repository (e.g., `mbv32`, `versal2_apu`, `versal2_rpu`, `versalnet_apu`, `versalnet_rpu`).
+## Zephyr Board DTS for Custom Designs
 
-**Available test configurations:** `kcu105_mbv32_ced`, `kcu105_mbv32_jumbo`, `scu35_mbv32_ced`, `sp701_mbv32`, `vek385_apu_ced`, `vek385_rpu_ced`, `versalnet_apu_se9`, `versalnet_rpu_se7`, `versalnet_rpu_se9`, `mbv32`, `versal2_apu`, `versal2_rpu`, `versalnet_apu`, `versalnet_rpu`
+When working with a custom Vivado hardware design that differs from the standard
+Common Evaluation Design (CED), use the Zephyr board DTS files in
+`boards/zephyr_board_dts/`. These files define board-specific peripherals such
+as EEPROM nodes for I2C, flash nodes for SPI, and PHY nodes for Ethernet.
 
-</details>
-
----
-
-### 🔹 2. Board Overlays (For Custom Designs)
-
-When users Vivado design is **different from the standard CED setup** — for example, it adds new peripherals or changes memory maps — users can use **board overlays**.
-
-**Use this when:**  
-User has a custom Vivado hardware design (e.g., modified IP blocks or connections).
-
-**What it gives users:**
-- 🧩 DTS fragments (overlays) that extend or add board-specific information — such as EEPROM nodes for I²C, flash nodes for SPI, and PHY nodes for Ethernet, etc.  
-- ⚡ Integration with the **Lopper** tool to automatically generate the correct Zephyr device tree  
-- 🔁 A consistent flow for custom hardware bring-up
-
-<details>
-<summary><strong>💡 Example Workflow</strong></summary>
+> **Note:** These are Zephyr board DTS files intended for use with the
+> [Lopper](https://github.com/devicetree-org/lopper) tool to generate Zephyr
+> board definitions from custom Vivado hardware designs. They are **not** Zephyr
+> build system `.overlay` files applied via `DTC_OVERLAY_FILE`.
 
 ```bash
-# 1. Export the system device tree from user Vivado design
-#    (system-top.dts file)
+# Export the system device tree from your Vivado design (system-top.dts)
 
-# 2. Check if a matching overlay exists in boards/overlays/<board>.dts
-#    If no matching overlay exists, create a custom overlay for your board
-#    with board-specific peripherals (EEPROM, flash, PHY, etc.) and use it in the next step
+# Run Lopper with the Zephyr board DTS file
+west lopper-command \
+  -s <path-to-system-top.dts> \
+  -b <board-dts-file.dts> \
+  -p <processor-name> \
+  -w <workspace-path>
 
-# 3. Run Lopper to apply the overlay
-west lopper-command   -s <path-to-system-top.dts>   -b <overlay-file.dts>   -p <processor-name>   -w <workspace-path>
-
-# 4. Build Zephyr using the generated DTS
+# Build Zephyr using the generated board
 west build -b <generated-board-name> <path-to-zephyr-app>
 ```
-</details>
 
----
+Available board DTS files: `kcu105`, `scu200`, `scu35`, `sp701`, `tenzing2_se7`,
+`tenzing2_se7_ospi`, `tenzing2_se9`, `vek385`.
 
-## 🚀 Why Use This Repository?
+## Terminology
 
-| Benefit | Description |
-|----------|--------------|
-| ⚡ **Faster Bring-Up** | Quickly run Zephyr without full Vivado/XSCT flows |
-| 🧠 **Flexible** | Works for both standard and custom hardware designs |
-| 🧩 **Consistent** | All configurations align with official Xilinx/AMD CED references |
-| 🧰 **Tool-Independent** | Uses Zephyr’s own mechanisms (`BOARD_ROOT`, `Lopper`) |
-
----
-
-## 🧠 Quick Reference
-
-| Term | Meaning |
-|------|----------|
-| **BOARD_ROOT** | Zephyr variable that tells where to look for custom board definitions |
-| **CED** | Common Evaluation Design — standard Xilinx hardware reference setup |
-| **Overlay (DTS fragment)** | A small file that modifies or extends an existing device tree |
+| Term | Description |
+|------|-------------|
+| **BOARD_ROOT** | Zephyr build variable specifying the location of external board definitions |
+| **CED** | Common Evaluation Design -- standard AMD reference hardware configuration |
+| **Zephyr Board DTS** | A board-level DTS file used with Lopper to generate Zephyr board definitions from custom Vivado designs |
 | **Lopper** | Tool that converts hardware descriptions into Zephyr-compatible device trees |
+| **Twister** | Zephyr test runner for automated build and execution of test suites |
 
----
+## Related Resources
 
-## 📘 Learn More
+- [Zephyr BOARD_ROOT Documentation](https://docs.zephyrproject.org/latest/hardware/porting/board_porting.html)
+- [Lopper Repository](https://github.com/devicetree-org/lopper)
+- [Zephyr Getting Started Guide](https://docs.zephyrproject.org/latest/develop/getting_started/index.html)
+- [AMD Adaptive SoC Documentation](https://docs.amd.com/v/u/en-US/adaptive-soc)
 
-📖 [Zephyr BOARD_ROOT Documentation](https://docs.zephyrproject.org/latest/build/board_root.html)  
-🧰 [Lopper GitHub Repository](https://github.com/devicetree-org/lopper)  
-🚀 [Zephyr Getting Started Guide](https://docs.zephyrproject.org/latest/getting_started/index.html)
+## License
 
----
+Copyright (c) 2024-2026 Advanced Micro Devices, Inc. All rights reserved.
 
-## 🧩 Summary
-
-| Scenario | Recommended Approach |
-|-----------|----------------------|
-| 🧱 Standard evaluation board | Use predefined board under `/boards/` |
-| 🧩 Custom Vivado design | Use overlay under `/boards/overlays/` with `lopper-command` |
-| ⚡ Quick prototyping | Use `BOARD_ROOT` + ready board definition |
-| 🔧 Custom IP additions | Apply DTS overlays to extend base hardware |
-
----
-
-<p align="center">
-  <sub>Maintained by AMD/Xilinx Zephyr Board Extensions Team • Simplifying Zephyr bring-up for AMD SoCs</sub>
-</p>
+SPDX-License-Identifier: Apache-2.0
