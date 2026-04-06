@@ -15,6 +15,7 @@
                 phandle = <0x13>;
                 #cpu-mask-cells = <0x1>;
                 #address-cells = <0x1>;
+                bootph-all;
                 #size-cells = <0x0>;
                 #ranges-address-cells = <0x1>;
                 #ranges-size-cells = <0x1>;
@@ -23,21 +24,21 @@
                         phandle = <0x14>;
                         reg = <0x0>;
                         clock-frequency = <0xbebc200>;
+                        riscv,isa = "rv32imc_zicsr_zifencei_zicbom";
                         compatible = "amd,mbv32", "riscv";
                         device_type = "cpu";
-                        riscv,isa = "rv32imc_zicsr_zifencei_zicbom";
 
                         cpu_intc: interrupt-controller {
-                                phandle = <0x17>;
+                                phandle = <0x15>;
+                                #interrupt-cells = <0x1>;
                                 compatible = "riscv,cpu-intc";
                                 interrupt-controller;
-                                #interrupt-cells = <0x1>;
                         };
                 };
         };
 
         clock: clocks {
-                phandle = <0x15>;
+                phandle = <0x16>;
                 #address-cells = <0x1>;
                 #size-cells = <0x0>;
 
@@ -72,7 +73,6 @@
 
         microblaze_riscv_0_local_memory_dlmb_bram_if_cntlr_memory: memory@0 {
                 phandle = <0x2>;
-                ranges = <0x0 0x0 0x2000>;
                 compatible = "mmio-sram";
                 #address-cells = <0x1>;
                 device_type = "memory";
@@ -90,11 +90,13 @@
         aliases {
                 serial0 = "/soc/serial@40600000";
                 i2c0 = "/soc/i2c@40800000";
+                ethernet0 = "/soc/ethernet@40e00000";
         };
 
         amba_pl: soc {
                 phandle = <0x10>;
                 #size-cells = <0x1>;
+                bootph-all;
                 #address-cells = <0x1>;
                 compatible = "simple-bus";
                 ranges;
@@ -110,6 +112,24 @@
                         #interrupt-cells = <0x2>;
                         interrupt-parent = <&cpu_intc>;
                         interrupts-extended = <&cpu_intc 11>;
+                };
+
+                axi_ethernetlite: ethernet@40e00000 {
+                        phandle = <0xb>;
+                        status = "okay";
+                        reg = <0x40e00000 0x10000>;
+                        compatible = "xlnx,xps-ethernetlite-3.00.a";
+
+                        axi_ethernetlite_mac: axi-ethernet-lite-mac {
+                                phandle = <0x3>;
+                                status = "okay";
+                                xlnx,tx-ping-pong;
+                                xlnx,rx-ping-pong;
+                                local-mac-address = [00 0A 23 00 00 00];
+                                interrupts = <0x1 0x0>;
+                                interrupt-parent = <&microblaze_riscv_0_axi_intc>;
+                                compatible = "xlnx,xps-ethernetlite-3.00.a-mac";
+                        };
                 };
 
                 axi_timer_0: timer@41c00000 {
