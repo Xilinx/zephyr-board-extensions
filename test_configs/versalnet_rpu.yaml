@@ -35,7 +35,7 @@ levels:
       - kernel.threads.apis
       - sample.drivers.dma
       - sample.drivers.dma.scatter_gather
-      - sample.drivers.mbox.xlnx_ipi
+      - sample.drivers.mbox
       - sd.xlnx_sdhc.mmc
       - sd.xlnx_sdhc.sdmmc
       - drivers.dma.chan_blen_transfer
