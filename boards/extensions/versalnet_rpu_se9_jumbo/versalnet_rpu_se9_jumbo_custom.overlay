@@ -1,0 +1,25 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * (C) Copyright 2026, Advanced Micro Devices, Inc.
+ *
+ */
+
+/*
+ * Custom overlay for Application specific test cases.
+ * These are kept separate from the main overlay as it will be overridden by
+ * regressions daily/weekly by running lopper with the latest SDT.
+ */
+
+/ {
+	/*
+	 * mbox-consumer node for MBOX testcases
+	 *
+	 * Creates a loopback mailbox node to enable IPI driver testing.
+	 * Note: IPI-1 is fixed on RPU0 (non-programmable).
+	 */
+	mbox-consumer {
+		compatible = "vnd,mbox-consumer";
+		mboxes = <&ipi_1_to_ipi_1 0>, <&ipi_1_to_ipi_1 1>;
+		mbox-names = "tx", "rx";
+	};
+};
