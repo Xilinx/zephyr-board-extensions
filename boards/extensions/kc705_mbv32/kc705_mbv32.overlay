@@ -1,15 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 /*
- * (C) Copyright 2025, Advanced Micro Devices, Inc.
+ * (C) Copyright 2026, Advanced Micro Devices, Inc.
  *
  * Venkatesh Odela <venkatesh.odela@amd.com>
  */
 
 / {
-	aliases {
-	};
-};
 
+};
 &axi_ethernetlite {
 
 	axi_ethernet_lite_mac: axi-ethernet-lite-mac {

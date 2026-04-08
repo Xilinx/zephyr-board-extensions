@@ -21,7 +21,6 @@ endif()
 
 set(XSDB_PDI_PATH ${BOARD_DIR}/support/tenzing2_se9.pdi)
 set(XSDB_BL31_PATH ${PROJECT_BINARY_DIR}/../tfa/versal_net/${BUILD_FOLDER}/bl31/bl31.elf)
-set(XSDB_DTB_PATH ${BOARD_DIR}/support/system.dtb)
-board_runner_args(xsdb "--pdi=${XSDB_PDI_PATH}" "--bl31=${XSDB_BL31_PATH}"
-		  "--system-dtb=${XSDB_DTB_PATH}")
+#set(XSDB_DTB_PATH ${BOARD_DIR}/support/system.dtb)
+board_runner_args(xsdb "--pdi=${XSDB_PDI_PATH}" "--bl31=${XSDB_BL31_PATH}")
 include(${ZEPHYR_BASE}/boards/common/xsdb.board.cmake)

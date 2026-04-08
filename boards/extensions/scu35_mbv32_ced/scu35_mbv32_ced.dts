@@ -13,44 +13,39 @@
         pruned-sdt = <0x1>;
 
         cpus_microblaze_riscv_0: cpus {
-                phandle = <0x13>;
                 #cpu-mask-cells = <0x1>;
                 #address-cells = <0x1>;
+                bootph-all;
                 #size-cells = <0x0>;
                 #ranges-address-cells = <0x1>;
                 #ranges-size-cells = <0x1>;
 
                 microblaze_riscv_0: cpu@0 {
-                        phandle = <0x14>;
                         reg = <0x0>;
                         clock-frequency = <0x5f5e100>;
+                        riscv,isa = "rv32imac_zicsr_zifencei";
                         compatible = "amd,mbv32", "riscv";
                         device_type = "cpu";
-                        riscv,isa = "rv32imac_zicsr_zifencei";
 
                         cpu_intc: interrupt-controller {
-                                phandle = <0x16>;
+                                #interrupt-cells = <0x1>;
                                 compatible = "riscv,cpu-intc";
                                 interrupt-controller;
-                                #interrupt-cells = <0x1>;
                         };
                 };
         };
 
         clock: clocks {
-                phandle = <0x15>;
                 #address-cells = <0x1>;
                 #size-cells = <0x0>;
 
                 clk_cpu_0: clk_cpu {
-                        phandle = <0x11>;
                         compatible = "fixed-clock";
                         clock-frequency = <0x5f5e100>;
                         #clock-cells = <0x0>;
                 };
 
                 clk_bus_0: clk_bus_0 {
-                        phandle = <0x12>;
                         compatible = "fixed-clock";
                         clock-frequency = <0x5f5e100>;
                         #clock-cells = <0x0>;
@@ -58,8 +53,6 @@
         };
 
         microblaze_riscv_0_local_memory_dlmb_bram_if_cntlr_memory: memory@0 {
-                phandle = <0x1>;
-                ranges = <0x0 0x0 0x20000>;
                 compatible = "mmio-sram";
                 #address-cells = <0x1>;
                 device_type = "memory";
@@ -85,14 +78,13 @@
         };
 
         amba_pl: soc {
-                phandle = <0x10>;
                 #size-cells = <0x1>;
+                bootph-all;
                 #address-cells = <0x1>;
                 compatible = "simple-bus";
                 ranges;
 
                 microblaze_riscv_0_axi_intc: interrupt-controller@41200000 {
-                        phandle = <0xe>;
                         interrupt-controller;
                         xlnx,is-fast = <0x1>;
                         xlnx,num-intr-inputs = <0x8>;
@@ -105,7 +97,6 @@
                 };
 
                 axi_gpio_0: gpio@40000000 {
-                        phandle = <0x3>;
                         xlnx,all-inputs = <0x1>;
                         xlnx,tri-default = <0xffffffff>;
                         xlnx,gpio2-width = <0x3>;
@@ -123,7 +114,6 @@
                         compatible = "xlnx,xps-gpio-1.00.a";
 
                         axi_gpio_0_1: gpio2 {
-                                phandle = <0x2>;
                                 #gpio-cells = <0x2>;
                                 gpio-controller;
                                 compatible = "xlnx,xps-gpio-1.00.a-gpio2";
@@ -131,7 +121,6 @@
                 };
 
                 axi_gpio_1: gpio@40010000 {
-                        phandle = <0x4>;
                         xlnx,all-inputs = <0x0>;
                         xlnx,tri-default = <0xffffffff>;
                         xlnx,gpio2-width = <0x3>;
@@ -149,7 +138,6 @@
                         compatible = "xlnx,xps-gpio-1.00.a";
 
                         axi_gpio_1_1: gpio2 {
-                                phandle = <0x17>;
                                 #gpio-cells = <0x2>;
                                 gpio-controller;
                                 compatible = "xlnx,xps-gpio-1.00.a-gpio2";
@@ -157,7 +145,6 @@
                 };
 
                 axi_gpio_2: gpio@40020000 {
-                        phandle = <0x5>;
                         xlnx,all-inputs = <0x0>;
                         xlnx,tri-default = <0xffffffff>;
                         xlnx,gpio2-width = <0x3>;
@@ -175,7 +162,6 @@
                         compatible = "xlnx,xps-gpio-1.00.a";
 
                         axi_gpio_2_1: gpio2 {
-                                phandle = <0x18>;
                                 #gpio-cells = <0x2>;
                                 gpio-controller;
                                 compatible = "xlnx,xps-gpio-1.00.a-gpio2";
@@ -183,7 +169,6 @@
                 };
 
                 axi_gpio_3: gpio@40030000 {
-                        phandle = <0x6>;
                         xlnx,all-inputs = <0x1>;
                         xlnx,tri-default = <0xffffffff>;
                         xlnx,gpio2-width = <0x20>;
@@ -202,7 +187,6 @@
                 };
 
                 axi_iic_0: i2c@40800000 {
-                        phandle = <0xa>;
                         #size-cells = <0x0>;
                         #address-cells = <0x1>;
                         reg = <0x40800000 0x10000>;
@@ -212,7 +196,6 @@
                 };
 
                 axi_iic_1: i2c@40810000 {
-                        phandle = <0xb>;
                         #size-cells = <0x0>;
                         #address-cells = <0x1>;
                         reg = <0x40810000 0x10000>;
@@ -222,7 +205,6 @@
                 };
 
                 axi_iic_2: i2c@40820000 {
-                        phandle = <0xc>;
                         #size-cells = <0x0>;
                         #address-cells = <0x1>;
                         reg = <0x40820000 0x10000>;
@@ -232,7 +214,6 @@
                 };
 
                 axi_iic_3: i2c@40830000 {
-                        phandle = <0xd>;
                         #size-cells = <0x0>;
                         #address-cells = <0x1>;
                         reg = <0x40830000 0x10000>;
@@ -242,7 +223,6 @@
                 };
 
                 axi_timer_0: timer@41c00000 {
-                        phandle = <0xf>;
                         clocks = <&clk_bus_0>;
                         reg = <0x41c00000 0x10000>;
                         xlnx,one-timer-only = <0x0>;
@@ -252,7 +232,6 @@
                 };
 
                 axi_uartlite_0: serial@40600000 {
-                        phandle = <0x7>;
                         current-speed = <0x1c200>;
                         clocks = <&clk_bus_0>;
                         reg = <0x40600000 0x10000>;
@@ -262,7 +241,6 @@
                 };
 
                 axi_uartlite_1: serial@40610000 {
-                        phandle = <0x8>;
                         current-speed = <0x1c200>;
                         clocks = <&clk_bus_0>;
                         reg = <0x40610000 0x10000>;
@@ -272,7 +250,6 @@
                 };
 
                 axi_uartlite_2: serial@40620000 {
-                        phandle = <0x9>;
                         current-speed = <0x1c200>;
                         clocks = <&clk_bus_0>;
                         reg = <0x40620000 0x10000>;

@@ -12,7 +12,6 @@
         pruned-sdt = <0x1>;
 
         cpus_microblaze_riscv_0: cpus {
-                phandle = <0x13>;
                 #cpu-mask-cells = <0x1>;
                 #address-cells = <0x1>;
                 bootph-all;
@@ -21,7 +20,6 @@
                 #ranges-size-cells = <0x1>;
 
                 microblaze_riscv_0: cpu@0 {
-                        phandle = <0x14>;
                         reg = <0x0>;
                         clock-frequency = <0xbebc200>;
                         riscv,isa = "rv32imc_zicsr_zifencei_zicbom";
@@ -29,7 +27,6 @@
                         device_type = "cpu";
 
                         cpu_intc: interrupt-controller {
-                                phandle = <0x15>;
                                 #interrupt-cells = <0x1>;
                                 compatible = "riscv,cpu-intc";
                                 interrupt-controller;
@@ -38,19 +35,16 @@
         };
 
         clock: clocks {
-                phandle = <0x16>;
                 #address-cells = <0x1>;
                 #size-cells = <0x0>;
 
                 clk_cpu_0: clk_cpu {
-                        phandle = <0x11>;
                         compatible = "fixed-clock";
                         clock-frequency = <0xbebc200>;
                         #clock-cells = <0x0>;
                 };
 
                 clk_bus_0: clk_bus_0 {
-                        phandle = <0x12>;
                         compatible = "fixed-clock";
                         clock-frequency = <0xbebc200>;
                         #clock-cells = <0x0>;
@@ -58,21 +52,18 @@
         };
 
         ddr3_sdram_memory: memory@80000000 {
-                phandle = <0x1>;
                 compatible = "xlnx,mig-7series-4.2";
                 device_type = "memory";
                 reg = <0x80000000 0x40000000>;
         };
 
         linear_flash_memory: memory@60000000 {
-                phandle = <0xf>;
                 compatible = "xlnx,axi-emc-3.0-memory";
                 device_type = "memory";
                 reg = <0x60000000 0x2000000>;
         };
 
         microblaze_riscv_0_local_memory_dlmb_bram_if_cntlr_memory: memory@0 {
-                phandle = <0x2>;
                 compatible = "mmio-sram";
                 #address-cells = <0x1>;
                 device_type = "memory";
@@ -94,7 +85,6 @@
         };
 
         amba_pl: soc {
-                phandle = <0x10>;
                 #size-cells = <0x1>;
                 bootph-all;
                 #address-cells = <0x1>;
@@ -102,7 +92,6 @@
                 ranges;
 
                 microblaze_riscv_0_axi_intc: interrupt-controller@41200000 {
-                        phandle = <0xc>;
                         interrupt-controller;
                         xlnx,is-fast = <0x1>;
                         xlnx,num-intr-inputs = <0x4>;
@@ -115,13 +104,11 @@
                 };
 
                 axi_ethernetlite: ethernet@40e00000 {
-                        phandle = <0xb>;
                         status = "okay";
                         reg = <0x40e00000 0x10000>;
                         compatible = "xlnx,xps-ethernetlite-3.00.a";
 
                         axi_ethernetlite_mac: axi-ethernet-lite-mac {
-                                phandle = <0x3>;
                                 status = "okay";
                                 xlnx,tx-ping-pong;
                                 xlnx,rx-ping-pong;
@@ -133,7 +120,6 @@
                 };
 
                 axi_timer_0: timer@41c00000 {
-                        phandle = <0xd>;
                         clocks = <&clk_bus_0>;
                         reg = <0x41c00000 0x10000>;
                         xlnx,one-timer-only = <0x0>;
@@ -143,7 +129,6 @@
                 };
 
                 calib_complete_gpio: gpio@40000000 {
-                        phandle = <0x4>;
                         xlnx,all-inputs = <0x1>;
                         xlnx,tri-default = <0xffffffff>;
                         xlnx,gpio2-width = <0x20>;
@@ -162,7 +147,6 @@
                 };
 
                 dip_switches_4bits: gpio@40010000 {
-                        phandle = <0x5>;
                         xlnx,all-inputs = <0x1>;
                         xlnx,tri-default = <0xffffffff>;
                         xlnx,gpio2-width = <0x20>;
@@ -181,7 +165,6 @@
                 };
 
                 iic_main: i2c@40800000 {
-                        phandle = <0xa>;
                         #size-cells = <0x0>;
                         #address-cells = <0x1>;
                         reg = <0x40800000 0x10000>;
@@ -191,7 +174,6 @@
                 };
 
                 led_8bits: gpio@40020000 {
-                        phandle = <0x6>;
                         xlnx,all-inputs = <0x0>;
                         xlnx,tri-default = <0xffffffff>;
                         xlnx,gpio2-width = <0x20>;
@@ -210,7 +192,6 @@
                 };
 
                 push_buttons_5bits: gpio@40030000 {
-                        phandle = <0x7>;
                         xlnx,all-inputs = <0x1>;
                         xlnx,tri-default = <0xffffffff>;
                         xlnx,gpio2-width = <0x20>;
@@ -229,7 +210,6 @@
                 };
 
                 reset_gpio: gpio@40040000 {
-                        phandle = <0x8>;
                         xlnx,all-inputs = <0x0>;
                         xlnx,tri-default = <0xffffffff>;
                         xlnx,gpio2-width = <0x20>;
@@ -248,7 +228,6 @@
                 };
 
                 rs232_uart: serial@40600000 {
-                        phandle = <0x9>;
                         current-speed = <0x1c200>;
                         clocks = <&clk_bus_0>;
                         reg = <0x40600000 0x10000>;
