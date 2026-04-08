@@ -1,0 +1,116 @@
+# Board Configuration for regenerate_board_dts.py
+#
+# Maps each board name to the processor name required by `west lopper-command -p`.
+# Only boards listed here will be processed (others are skipped with a warning).
+#
+# Fields per board:
+#   processor      : (REQUIRED) The processor name for lopper (e.g. psx_cortexr52_0)
+#   board_overlay  : (OPTIONAL) Overlay .dts filename (relative to boards/zephyr_board_dts/) to
+#                    pass via -b to lopper. If omitted, the script auto-detects from the
+#                    XSA name and board name. Set to "none" to explicitly skip overlay.
+#   chosen_serial_alias : (OPTIONAL) If set (e.g. serial1), rewrite chosen stdout-path and
+#                    zephyr,console / zephyr,shell-uart from serial0 to this alias in the
+#                    generated .dts only (hardware UART for the board).
+#   skip_regeneration   : (OPTIONAL) If true, this board is omitted from regen (hand-maintained DTS).
+#
+# To find valid processor names for a board, you can run sdtgen + lopper cpulist
+# against its XSA, or consult the SDT system-top.dts for CPU node names.
+
+boards:
+  # ---------- MicroBlaze V (mbv32) boards ----------
+  kc705_mbv32:
+    processor: "microblaze_riscv_0"
+    # board_overlay: none  (no overlay available for this board)
+
+  kcu105_mbv32:
+    processor: "microblaze_riscv_0"
+    board_overlay: "kcu105.dts"
+
+  kcu105_mbv32_ced:
+    processor: "microblaze_riscv_0"
+    board_overlay: "kcu105.dts"
+
+  kcu105_mbv32_jumbo:
+    processor: "microblaze_riscv_0"
+    board_overlay: "kcu105.dts"
+
+  scu200_mbv32_ced:
+    processor: "microblaze_riscv_0"
+    board_overlay: "scu200.dts"
+
+  scu35_mbv32_ced:
+    processor: "microblaze_riscv_0"
+    board_overlay: "scu35.dts"
+
+  sp701_mbv32:
+    processor: "microblaze_riscv_0"
+    board_overlay: "sp701.dts"
+
+  # ---------- Versal2 APU (cortexa78) boards ----------
+  vek385_apu_ced:
+    processor: "cortexa78_0"
+    board_overlay: "vek385.dts"
+    chosen_serial_alias: "serial1"
+
+  vek385_revb_apu_ced:
+    processor: "cortexa78_0"
+    board_overlay: "vek385.dts"
+
+  # ---------- Versal2 RPU (cortexr52) boards ----------
+  vek385_revb_rpu_ced:
+    processor: "cortexr52_0"
+    board_overlay: "vek385.dts"
+
+  vek385_rpu_ced:
+    processor: "cortexr52_0"
+    board_overlay: "vek385.dts"
+    chosen_serial_alias: "serial1"
+
+  vek385_rpu_jumbo:
+    processor: "cortexr52_0"
+    board_overlay: "vek385.dts"
+
+  # ---------- VersalNet APU (psx_cortexa78) boards ----------
+  versalnet_apu_se9:
+    processor: "psx_cortexa78_0"
+    board_overlay: "tenzing2_se9.dts"
+
+  # ---------- VersalNet RPU (psx_cortexr52) boards ----------
+  versalnet_rpu_se7:
+    processor: "psx_cortexr52_0"
+    board_overlay: "tenzing2_se7.dts"
+
+  versalnet_rpu_se8:
+    processor: "psx_cortexr52_0"
+    board_overlay: "tenzing2_se8.dts"
+
+  versalnet_rpu_se9:
+    processor: "psx_cortexr52_0"
+    board_overlay: "tenzing2_se9.dts"
+
+  versalnet_rpu_se9_jumbo:
+    processor: "psx_cortexr52_0"
+    board_overlay: "tenzing2_se9.dts"
+
+  # ---------- Versal APU (cortexa72) boards ----------
+  vck190_apu_ced:
+    processor: "psv_cortexa72_0"
+    # board_overlay:  (add overlay filename when available)
+
+  vmk180_apu_ced:
+    processor: "psv_cortexa72_0"
+    # board_overlay:  (add overlay filename when available)
+    
+  # ---------- Versal RPU (cortexr5) boards ----------
+  vck190_rpu_ced:
+    processor: "psv_cortexr5_0"
+    # board_overlay:  (add overlay filename when available)
+
+  vmk180_rpu_ced:
+    processor: "psv_cortexr5_0"
+    # board_overlay:  (add overlay filename when available)
+
+  # ---------- Zynq UltraScale+ RPU boards ----------
+  kv260_gpio_r5:
+    processor: "psu_cortexr5_0"
+    skip_regeneration: true
