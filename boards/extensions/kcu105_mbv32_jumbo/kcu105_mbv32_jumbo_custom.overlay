@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: Apache-2.0
+/*
+ * (C) Copyright 2026, Advanced Micro Devices, Inc.
+ *
+ */
+
+/*
+ * Custom overlay for Application specific test cases.
+ * These are kept separate from the main overlay as it will be overridden by
+ * regressions daily/weekly by running lopper with latest SDT.
+ */
+
+
+/*
+ * AXI GPIO pins are looped back for GPIO basic API loopback testing
+ * One GPIO pin is configured as output and looped back to another GPIO pin as input
+ */
+
+/ {
+    gpio_loop: loop {
+        compatible = "test-gpio-basic-api";
+
+	out-gpios = <&axi_gpio 0 0>; /* AXI-GPIO CHANNEL 0 PIN 0 */
+	in-gpios = <&axi_gpio 1 0>; /* AXI-GPIO CHANNEL 0 PIN 1 */
+    };
+};
