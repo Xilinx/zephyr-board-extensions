@@ -29,6 +29,7 @@ levels:
       - drivers.console.uart
       - kernel.common
       - kernel.timer.monotonic
+      - drivers.counter.basic_api
   - name: system
     description: >
       System level tests for vek385_rpu_ced - comprehensive driver and kernel tests (verified builds)

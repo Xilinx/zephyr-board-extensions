@@ -20,3 +20,4 @@ supported:
   - eeprom
   - rtc
   - can
+  - counter
