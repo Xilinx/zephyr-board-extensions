@@ -14,9 +14,12 @@ supported:
   - can
   - dma
   - counter
+  - net
+  - netif
+  - http
+  - socket
 testing:
   timeout_multiplier: 6
   ignore_tags:
-    - net
     - bluetooth
 vendor: amd
