@@ -13,6 +13,15 @@
 /* DMA aliases and test labels needed for ADMA test cases. */
 tst_dma0: &adma0 { };
 
+/* LSM6DSO IMU sensor on I2C0 for lsm6dso_i2c_on_i3c sample. */
+&i2c0 {
+	lsm6dso: lsm6dso@6b {
+		compatible = "st,lsm6dso";
+		reg = <0x6b>;
+		status = "okay";
+	};
+};
+
 / {
 	/*
 	 * mbox-consumer node for MBOX testcases
