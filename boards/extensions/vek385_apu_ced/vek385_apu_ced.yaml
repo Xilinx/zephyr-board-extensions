@@ -6,10 +6,13 @@ toolchain:
 testing:
   timeout_multiplier: 10
   ignore_tags:
-    - net
     - fpu
     - bluetooth
 vendor: amd
 supported:
   - sdhc
   - dma
+  - net
+  - netif
+  - http
+  - socket
