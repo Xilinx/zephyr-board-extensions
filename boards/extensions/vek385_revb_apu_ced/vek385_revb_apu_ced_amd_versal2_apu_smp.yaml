@@ -4,7 +4,7 @@ arch: arm
 toolchain:
   - zephyr
 testing:
-  timeout_multiplier: 6
+  timeout_multiplier: 12
   ignore_tags:
     - net
     - bluetooth
