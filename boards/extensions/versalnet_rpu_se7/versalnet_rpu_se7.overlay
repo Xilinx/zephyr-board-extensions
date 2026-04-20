@@ -17,5 +17,17 @@
                 has-dpd;
                 t-enter-dpd = <10000>;
                 t-exit-dpd = <35000>;
+
+		/* storage_partition + fixed-partitions: drivers.flash.common.default filter */
+		partitions {
+			compatible = "fixed-partitions";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			storage_partition: partition@0 {
+				label = "storage";
+				reg = <0x0 0x2000000>;
+			};
+		};
         };
 };
