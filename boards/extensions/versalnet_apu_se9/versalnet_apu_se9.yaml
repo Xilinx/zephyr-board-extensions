@@ -1,6 +1,7 @@
 identifier: versalnet_apu_se9
 name: AMD Development board for Versal NET APU
 arch: arm
+type: mcu
 toolchain:
   - zephyr
 testing:

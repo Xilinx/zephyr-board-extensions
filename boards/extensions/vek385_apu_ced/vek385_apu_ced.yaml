@@ -1,6 +1,7 @@
 identifier: vek385_apu_ced
 name: AMD Development board for Versal Gen2 VEK385
 arch: arm64
+type: mcu
 toolchain:
   - zephyr
 testing:
