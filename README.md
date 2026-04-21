@@ -77,22 +77,35 @@ test_configs/       Twister test configuration files per board
 
 ### Build an Application
 
+Use one `BOARD_ROOT` in your shell for builds, flashing, and Twister (see
+[Hardware Testing with Twister](#hardware-testing-with-twister)). Prefer a
+trailing `/` on the path. The Zephyr CMake build reads `BOARD_ROOT` from the
+environment. `west twister` uses the same value with `--board-root`.
+
 ```bash
 # Clone this repository
 git clone <repo-url> zephyr-board-extensions
 
-# Build using BOARD_ROOT to point Zephyr to the board definitions
+export BOARD_ROOT=/path/to/zephyr-board-extensions/
+
 west build -p always \
   -b <board-name> \
-  --board-root /path/to/zephyr-board-extensions/ \
   <path-to-zephyr-app>
 
-# Flash via XSDB
-west flash --runner xsdb
+# Flash via XSDB: ensure xsdb is available in your environment (e.g. on PATH)
+# before west flash. The build directory already holds the board configuration.
+export HW_SERVER_URL=<hostname>:3121
+west flash -d <build-dir> --runner xsdb
 ```
 
 Replace `<board-name>` with any supported board (e.g., `versalnet_rpu_se9`,
-`vek385_rpu_ced`, `kcu105_mbv32_ced`).
+`vek385_rpu_ced`, `kcu105_mbv32_ced`). Use the same `-d` you passed to
+`west build` (`build` by default). `HW_SERVER_URL` must point at the host
+running `hw_server` (for example the systest target after acquisition).
+
+You can still override `BOARD_ROOT` for a one-off build with
+`west build ... -- -DBOARD_ROOT=/other/path/` if needed; the environment
+variable is the usual, uniform approach.
 
 ## Hardware Testing with Twister
 
@@ -100,6 +113,11 @@ Each board has a dedicated test configuration YAML in `test_configs/`. Automatio
 scripts are provided for board power cycling and serial data capture.
 
 ### Testing on Physical Hardware
+
+Run from your Zephyr tree (with `zephyr-env.sh` sourced). Ensure **xsdb** is
+available in your environment (e.g. on `PATH`) before launching Twister with
+`--west-runner xsdb` or running `west flash`. Use the same `BOARD_ROOT` export
+as in [Build an Application](#build-an-application) (trailing `/` recommended).
 
 ```bash
 export BOARD_ROOT=/path/to/zephyr-board-extensions/
@@ -115,18 +133,27 @@ west twister \
   --west-runner xsdb \
   --device-serial-pty "${BOARD_ROOT}/scripts/serial_forward.sh" \
   --pre-script "${BOARD_ROOT}/scripts/board_powercycle.sh" \
+  --detailed-skipped-report \
   --ignore-platform-key \
   --force-platform \
+  --retry-failed 3 \
+  --retry-interval 60 \
   -O <output-dir>
 ```
+
+To retry only failures from a previous run, add `--only-failed` and reuse the
+same `-O <output-dir>` (still pass `--retry-failed` / `--retry-interval` if
+desired).
 
 ### Testing on QEMU
 
 QEMU-based testing is available for generic boards maintained in the upstream
 Zephyr repository (`mbv32`, `versal2_apu`, `versal2_rpu`, `versalnet_apu`,
-`versalnet_rpu`).
+`versalnet_rpu`). Set `BOARD_ROOT` the same way as for local builds.
 
 ```bash
+export BOARD_ROOT=/path/to/zephyr-board-extensions/
+
 west twister \
   -p <board-name> \
   --board-root ${BOARD_ROOT} \
@@ -134,8 +161,14 @@ west twister \
   --level system \
   --ignore-platform-key \
   --force-platform \
+  --retry-failed 3 \
+  --retry-interval 60 \
   -O <output-dir>
 ```
+
+Use a `<board-name>` that matches a QEMU-enabled platform in upstream Zephyr
+(for example `mbv32`, `versalnet_rpu`). Do not pass `--device-testing` or
+`--west-flash` for pure QEMU runs.
 
 ## Zephyr Board DTS for Custom Designs
 
@@ -170,7 +203,7 @@ Available board DTS files: `kcu105`, `scu200`, `scu35`, `sp701`, `tenzing2_se7`,
 
 | Term | Description |
 |------|-------------|
-| **BOARD_ROOT** | Zephyr build variable specifying the location of external board definitions |
+| **BOARD_ROOT** | Directory containing external board definitions; set in the shell (`export BOARD_ROOT=...`) so `west build` (via CMake) and `west twister --board-root` use the same path |
 | **CED** | Common Evaluation Design -- standard AMD reference hardware configuration |
 | **Zephyr Board DTS** | A board-level DTS file used with Lopper to generate Zephyr board definitions from custom Vivado designs |
 | **Lopper** | Tool that converts hardware descriptions into Zephyr-compatible device trees |
