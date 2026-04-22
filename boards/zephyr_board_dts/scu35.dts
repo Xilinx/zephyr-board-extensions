@@ -2,7 +2,6 @@
 /*
  * (C) Copyright 2025, Advanced Micro Devices, Inc.
  *
- * Appana Durga Kedareswara rao <appana.durga.kedareswara.rao@amd.com>
  */
 
 &axi_quad_spi_0 {
