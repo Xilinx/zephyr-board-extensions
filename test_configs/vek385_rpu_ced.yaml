@@ -1,3 +1,8 @@
+#
+# Copyright (c) 2026 Advanced Micro Devices, Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
 # Board: vek385_rpu_ced
 # Description: Test configuration for Versal Edge VEK385 RPU CED board
 #

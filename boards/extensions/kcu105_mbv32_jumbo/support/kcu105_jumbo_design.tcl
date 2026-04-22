@@ -1,3 +1,5 @@
+# Copyright (C) 2026, Advanced Micro Devices, Inc.
+# SPDX-License-Identifier: Apache-2.0
 
 ################################################################
 # This is a generated script based on design: microblaze_v_preset

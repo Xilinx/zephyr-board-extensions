@@ -1,3 +1,8 @@
+#
+# Copyright (c) 2026 Advanced Micro Devices, Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
 board:
   name: kcu105_mbv32_jumbo
   full_name: KCU105 mbv32 design with all IPs inside

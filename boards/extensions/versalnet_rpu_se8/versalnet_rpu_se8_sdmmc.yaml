@@ -1,3 +1,8 @@
+#
+# Copyright (c) 2026 Advanced Micro Devices, Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
 identifier: versalnet_rpu_se8/amd_versalnet_rpu/sdmmc
 name: AMD Development board for Versal NET RPU - SDMMC
 arch: arm

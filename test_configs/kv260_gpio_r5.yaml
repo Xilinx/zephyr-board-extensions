@@ -1,3 +1,8 @@
+#
+# Copyright (c) 2026 Advanced Micro Devices, Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
 # Board: kv260_gpio_r5
 # Description: Test configuration for KV260 GPIO R5 board
 #

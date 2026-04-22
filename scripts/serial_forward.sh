@@ -1,4 +1,6 @@
 #!/bin/bash
+# Copyright (C) 2026, Advanced Micro Devices, Inc.
+# SPDX-License-Identifier: Apache-2.0
 # Serial PTY script for Zephyr twister
 # Connects to hardware server via SSH and forwards serial console output
 #

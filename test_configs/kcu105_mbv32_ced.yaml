@@ -1,3 +1,8 @@
+#
+# Copyright (c) 2026 Advanced Micro Devices, Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
 # Board: kcu105_mbv32_ced
 # Description: Test configuration for KCU105 MicroBlaze V32 CED board
 #

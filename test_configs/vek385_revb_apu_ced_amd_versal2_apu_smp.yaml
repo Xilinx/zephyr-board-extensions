@@ -1,3 +1,8 @@
+#
+# Copyright (c) 2026 Advanced Micro Devices, Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
 # Board: vek385_revb_apu_ced/amd_versal2_apu/smp
 # Description: Test configuration for Versal Gen 2 VEK385 REVB board
 #

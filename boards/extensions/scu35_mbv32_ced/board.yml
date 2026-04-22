@@ -1,3 +1,8 @@
+#
+# Copyright (c) 2026 Advanced Micro Devices, Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
 board:
   name: scu35_mbv32_ced
   full_name: SCU35 MBV32 CED design

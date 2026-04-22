@@ -1,3 +1,8 @@
+#
+# Copyright (c) 2026 Advanced Micro Devices, Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
 # Board: versalnet_apu_se9
 # Description: Test configuration for VersalNET APU SE9 board
 #

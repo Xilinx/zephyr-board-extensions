@@ -1,3 +1,8 @@
+#
+# Copyright (c) 2026 Advanced Micro Devices, Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
 identifier: versalnet_rpu_se9
 name: AMD Development board for Versal NET RPU
 arch: arm

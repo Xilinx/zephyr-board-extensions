@@ -1,3 +1,8 @@
+#
+# Copyright (c) 2026 Advanced Micro Devices, Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
 board:
   name: kv260_gpio_r5
   full_name: KV260 GPIO loopback for R5

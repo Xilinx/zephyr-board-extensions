@@ -1,3 +1,8 @@
+#
+# Copyright (c) 2026 Advanced Micro Devices, Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
 board:
   name: vek385_rpu_jumbo
   full_name: VEK385 RPU Jumbo design

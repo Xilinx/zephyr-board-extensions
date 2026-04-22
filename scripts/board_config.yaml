@@ -1,3 +1,8 @@
+#
+# Copyright (c) 2026 Advanced Micro Devices, Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
 # Board Configuration for regenerate_board_dts.py
 #
 # Maps each board name to the processor name required by `west lopper-command -p`.

@@ -1,3 +1,8 @@
+#
+# Copyright (c) 2026 Advanced Micro Devices, Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
 identifier: vek385_apu_ced
 name: AMD Development board for Versal Gen2 VEK385
 arch: arm64

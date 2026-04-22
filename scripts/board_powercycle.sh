@@ -1,4 +1,6 @@
 #!/usr/bin/expect -f
+# Copyright (C) 2026, Advanced Micro Devices, Inc.
+# SPDX-License-Identifier: Apache-2.0
 # Power cycle script using expect
 # Waits for systest prompt between commands
 

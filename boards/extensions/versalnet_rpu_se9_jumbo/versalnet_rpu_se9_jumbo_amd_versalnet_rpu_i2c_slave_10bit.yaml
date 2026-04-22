@@ -1,3 +1,8 @@
+#
+# Copyright (c) 2026 Advanced Micro Devices, Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
 identifier: versalnet_rpu_se9_jumbo/amd_versalnet_rpu_i2c_slave_10bit
 name: AMD Development board for Versal NET RPU JUMBO I2C SLAVE 10bit
 arch: arm
