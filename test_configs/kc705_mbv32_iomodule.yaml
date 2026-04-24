@@ -1,0 +1,51 @@
+#
+# Copyright (c) 2026 Advanced Micro Devices, Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Board: kc705_mbv32_iomodule
+# Description: Test configuration for KC705 MicroBlaze V32 IOModule board
+#
+# Supported Drivers and Tests:
+# ----------------------------
+# - UART (IOModule UART): Console and communication driver
+#   Tests: drivers.console.uart
+#
+# Additional validated drivers:
+# ----------------------------
+# - Timer/Counter (IOModule PIT)
+#   Tests:
+#     - kernel.timer.monotonic
+#     - kernel.timer.timepoints
+#     - kernel.timer
+
+platforms:
+  override_default_platforms: true
+
+levels:
+  - name: sanity
+    description: >
+      Sanity tests for kc705_mbv32_iomodule - basic bring-up and UART/timer validation
+    adds:
+      - drivers.console.uart
+      - kernel.timer.monotonic
+
+  - name: system
+    description: >
+      System level timer tests for kc705_mbv32_iomodule
+    adds:
+      - kernel.timer.timepoints
+      - kernel.timer
+
+  - name: sanity_and_system
+    description: >
+      Combined sanity and system level tests for kc705_mbv32_iomodule
+    inherits:
+      - sanity
+      - system
+
+  - name: performance
+    description: >
+      Latency benchmarking tests for kc705_mbv32_iomodule
+    adds:
+      - benchmark.kernel.latency
