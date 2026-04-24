@@ -1,0 +1,11 @@
+#
+# Copyright (c) 2026 Advanced Micro Devices, Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+board:
+  name: kc705_mbv32_iomodule
+  full_name: KC705 MBV32 IOModule
+  vendor: amd
+  socs:
+  - name: mbv32
