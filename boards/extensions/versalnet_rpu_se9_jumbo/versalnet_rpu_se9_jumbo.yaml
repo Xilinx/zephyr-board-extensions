@@ -23,3 +23,5 @@ supported:
   - spi
   - flash
   - i2c
+  - i3c
+  - sensor

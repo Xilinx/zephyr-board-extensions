@@ -9,5 +9,3 @@ board:
   vendor: amd
   socs:
     - name: amd_versalnet_rpu
-      variants:
-      - name: i2c_slave_10bit

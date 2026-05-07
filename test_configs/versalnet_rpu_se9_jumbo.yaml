@@ -11,14 +11,8 @@
 # - UART (Cadence UART): Console and communication driver
 #   Tests: drivers.console.uart
 #
-# - I2C (Cadence I2C): Inter-Integrated Circuit bus driver
-#   Tests: drivers.i2c.target_api.single_role
-#
-# - Disk: Storage subsystem (build-only)
-#   Tests: drivers.disk.disk_performance.sdhc
-#
-# - Watchdog: System watchdog timer (build-only)
-#   Tests: drivers.watchdog
+# - I3C (Synopsys DesignWare I3C): LSM6DSO IMU sensor in I2C-on-I3C mode
+#   Tests: sample.sensor.lsm6dso.i2c_on_i3c_bus
 #
 # Additional validated features:
 # - Timer/Counter: Tests: kernel.timer.monotonic
@@ -50,7 +44,6 @@ levels:
       - kernel.context
       - kernel.memory_protection
       - kernel.threads.apis
-      - drivers.i2c.target_api.single_role
       - sample.drivers.dma
       - sample.drivers.mbox
   - name: sanity_and_system
@@ -69,6 +62,7 @@ levels:
     description: >
       Build-only tests for versalnet_rpu_se9_jumbo - compilation verification
     adds:
+      - sample.sensor.lsm6dso.i2c_on_i3c_bus
       - drivers.disk.disk_performance.sdhc
       - drivers.disk.usdhc
       - drivers.i2c.build

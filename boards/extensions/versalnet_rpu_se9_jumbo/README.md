@@ -1,7 +1,10 @@
 ## DESIGN
-- The design has I2C0 and I2C1 connected in loopback
+- The design has I3C0 enabled with the on-board LSM6DSO IMU as an I3C target
 
 ## Tests
-- Zephyr testcase i2c_target_api
+- Zephyr sample sensor.lsm6dso_i2c_on_i3c
 - Build cmd
-  - west build -p -b versalnet_rpu_se9_jumbo tests/drivers/i2c/i2c_target_api
+  - west build -p -b versalnet_rpu_se9_jumbo samples/sensor/lsm6dso_i2c_on_i3c
+
+## Hardware setup
+- Hardware setup is provided on xhd-tenzing2-36 for given sensor testing

@@ -1,10 +1,10 @@
 #
-# Copyright (c) 2025 Advanced Micro Devices, Inc.
+# Copyright (c) 2026 Advanced Micro Devices, Inc.
 #
 # SPDX-License-Identifier: Apache-2.0
 #
 
-set(XSDB_PDI_PATH ${BOARD_DIR}/support/tenzing2_se9_jumbo.pdi)
+set(XSDB_PDI_PATH ${BOARD_DIR}/support/versalnet_rpu_se9_jumbo.pdi)
 board_runner_args(xsdb "--pdi=${XSDB_PDI_PATH}")
 include(${ZEPHYR_BASE}/boards/common/xsdb.board.cmake)
 set(SUPPORTED_EMU_PLATFORMS qemu)
