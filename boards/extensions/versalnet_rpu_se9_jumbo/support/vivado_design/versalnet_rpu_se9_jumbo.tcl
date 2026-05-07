@@ -1,5 +1,159 @@
-# Copyright (C) 2026, Advanced Micro Devices, Inc.
-# SPDX-License-Identifier: Apache-2.0
+
+################################################################
+# This is a generated script based on design: design_1
+#
+# Though there are limitations about the generated script,
+# the main purpose of this utility is to make learning
+# IP Integrator Tcl commands easier.
+################################################################
+
+namespace eval _tcl {
+proc get_script_folder {} {
+   set script_path [file normalize [info script]]
+   set script_folder [file dirname $script_path]
+   return $script_folder
+}
+}
+variable script_folder
+set script_folder [_tcl::get_script_folder]
+
+################################################################
+# Check if script is running in correct Vivado version.
+################################################################
+set scripts_vivado_version 2026.1
+set current_vivado_version [version -short]
+
+if { [string first $scripts_vivado_version $current_vivado_version] == -1 } {
+   puts ""
+   if { [string compare $scripts_vivado_version $current_vivado_version] > 0 } {
+      catch {common::send_gid_msg -ssname BD::TCL -id 2042 -severity "ERROR" " This script was generated using Vivado <$scripts_vivado_version> and is being run in <$current_vivado_version> of Vivado. Sourcing the script failed since it was created with a future version of Vivado."}
+
+   } else {
+     catch {common::send_gid_msg -ssname BD::TCL -id 2041 -severity "ERROR" "This script was generated using Vivado <$scripts_vivado_version> and is being run in <$current_vivado_version> of Vivado. Please run the script in Vivado <$scripts_vivado_version> then open the design in Vivado <$current_vivado_version>. Upgrade the design by running \"Tools => Report => Report IP Status...\", then run write_bd_tcl to create an updated script."}
+
+   }
+
+   return 1
+}
+
+################################################################
+# START
+################################################################
+
+# To test this script, run the following commands from Vivado Tcl console:
+# source design_1_script.tcl
+
+# If there is no project opened, this script will create a
+# project, but make sure you do not have an existing project
+# <./myproj/project_1.xpr> in the current working folder.
+
+set list_projs [get_projects -quiet]
+if { $list_projs eq "" } {
+   create_project project_1 myproj -part xcvn3716-vsvb2197-2LHPV-e-L
+}
+
+
+# CHANGE DESIGN NAME HERE
+variable design_name
+set design_name design_1
+
+# If you do not already have an existing IP Integrator design open,
+# you can create a design using the following command:
+#    create_bd_design $design_name
+
+# Creating design if needed
+set errMsg ""
+set nRet 0
+
+set cur_design [current_bd_design -quiet]
+set list_cells [get_bd_cells -quiet]
+
+if { ${design_name} eq "" } {
+   # USE CASES:
+   #    1) Design_name not set
+
+   set errMsg "Please set the variable <design_name> to a non-empty value."
+   set nRet 1
+
+} elseif { ${cur_design} ne "" && ${list_cells} eq "" } {
+   # USE CASES:
+   #    2): Current design opened AND is empty AND names same.
+   #    3): Current design opened AND is empty AND names diff; design_name NOT in project.
+   #    4): Current design opened AND is empty AND names diff; design_name exists in project.
+
+   if { $cur_design ne $design_name } {
+      common::send_gid_msg -ssname BD::TCL -id 2001 -severity "INFO" "Changing value of <design_name> from <$design_name> to <$cur_design> since current design is empty."
+      set design_name [get_property NAME $cur_design]
+   }
+   common::send_gid_msg -ssname BD::TCL -id 2002 -severity "INFO" "Constructing design in IPI design <$cur_design>..."
+
+} elseif { ${cur_design} ne "" && $list_cells ne "" && $cur_design eq $design_name } {
+   # USE CASES:
+   #    5) Current design opened AND has components AND same names.
+
+   set errMsg "Design <$design_name> already exists in your project, please set the variable <design_name> to another value."
+   set nRet 1
+} elseif { [get_files -quiet ${design_name}.bd] ne "" } {
+   # USE CASES: 
+   #    6) Current opened design, has components, but diff names, design_name exists in project.
+   #    7) No opened design, design_name exists in project.
+
+   set errMsg "Design <$design_name> already exists in your project, please set the variable <design_name> to another value."
+   set nRet 2
+
+} else {
+   # USE CASES:
+   #    8) No opened design, design_name not in project.
+   #    9) Current opened design, has components, but diff names, design_name not in project.
+
+   common::send_gid_msg -ssname BD::TCL -id 2003 -severity "INFO" "Currently there is no design <$design_name> in project, so creating one..."
+
+   create_bd_design $design_name
+
+   common::send_gid_msg -ssname BD::TCL -id 2004 -severity "INFO" "Making design <$design_name> as current_bd_design."
+   current_bd_design $design_name
+
+}
+
+common::send_gid_msg -ssname BD::TCL -id 2005 -severity "INFO" "Currently the variable <design_name> is equal to \"$design_name\"."
+
+if { $nRet != 0 } {
+   catch {common::send_gid_msg -ssname BD::TCL -id 2006 -severity "ERROR" $errMsg}
+   return $nRet
+}
+
+set bCheckIPsPassed 1
+##################################################################
+# CHECK IPs
+##################################################################
+set bCheckIPs 1
+if { $bCheckIPs == 1 } {
+   set list_check_ips "\ 
+xilinx.com:ip:axi_noc2:1.1\
+xilinx.com:ip:psx_wizard:1.0\
+"
+
+   set list_ips_missing ""
+   common::send_gid_msg -ssname BD::TCL -id 2011 -severity "INFO" "Checking if the following IPs exist in the project's IP catalog: $list_check_ips ."
+
+   foreach ip_vlnv $list_check_ips {
+      set ip_obj [get_ipdefs -all $ip_vlnv]
+      if { $ip_obj eq "" } {
+         lappend list_ips_missing $ip_vlnv
+      }
+   }
+
+   if { $list_ips_missing ne "" } {
+      catch {common::send_gid_msg -ssname BD::TCL -id 2012 -severity "ERROR" "The following IPs are not found in the IP Catalog:\n  $list_ips_missing\n\nResolution: Please add the repository containing the IP(s) to the project." }
+      set bCheckIPsPassed 0
+   }
+
+}
+
+if { $bCheckIPsPassed != 1 } {
+  common::send_gid_msg -ssname BD::TCL -id 2023 -severity "WARNING" "Will not continue with creation of design due to the error(s) above."
+  return 3
+}
 
 ##################################################################
 # DESIGN PROCs
@@ -87,6 +241,7 @@ proc create_root_design { parentCell } {
     CONFIG.DDRMC5_CONFIG(DDRMC5_DQS_OSCI_EN) {ENABLE} \
     CONFIG.DDRMC5_CONFIG(DDRMC5_DRAM_SIZE) {16Gb} \
     CONFIG.DDRMC5_CONFIG(DDRMC5_DRAM_WIDTH) {x16} \
+    CONFIG.DDRMC5_CONFIG(DDRMC5_EXTENDED_DDRMC5E) {false} \
     CONFIG.DDRMC5_CONFIG(DDRMC5_F0_CL) {46} \
     CONFIG.DDRMC5_CONFIG(DDRMC5_F0_CWL) {0} \
     CONFIG.DDRMC5_CONFIG(DDRMC5_F0_DDR5_TCCD_L_WR) {0} \
@@ -196,111 +351,121 @@ proc create_root_design { parentCell } {
    CONFIG.DATA_WIDTH {128} \
    CONFIG.CONNECTIONS {MC_0 { read_bw {500} write_bw {500} read_avg_burst {4} write_avg_burst {4}} MC_1 { read_bw {500} write_bw {500} read_avg_burst {4} write_avg_burst {4}}} \
    CONFIG.DEST_IDS {} \
+   CONFIG.NOC_PARAMS {} \
    CONFIG.CATEGORY {ps_cci} \
- ] [get_bd_intf_pins /axi_noc2_0/S00_AXI]
+ ] [get_bd_intf_pins $axi_noc2_0/S00_AXI]
 
   set_property -dict [ list \
    CONFIG.DATA_WIDTH {128} \
    CONFIG.CONNECTIONS {MC_0 { read_bw {500} write_bw {500} read_avg_burst {4} write_avg_burst {4}} MC_1 { read_bw {500} write_bw {500} read_avg_burst {4} write_avg_burst {4}}} \
    CONFIG.DEST_IDS {} \
+   CONFIG.NOC_PARAMS {} \
    CONFIG.CATEGORY {ps_cci} \
- ] [get_bd_intf_pins /axi_noc2_0/S01_AXI]
+ ] [get_bd_intf_pins $axi_noc2_0/S01_AXI]
 
   set_property -dict [ list \
    CONFIG.DATA_WIDTH {128} \
    CONFIG.CONNECTIONS {MC_0 { read_bw {500} write_bw {500} read_avg_burst {4} write_avg_burst {4}} MC_1 { read_bw {500} write_bw {500} read_avg_burst {4} write_avg_burst {4}}} \
    CONFIG.DEST_IDS {} \
+   CONFIG.NOC_PARAMS {} \
    CONFIG.CATEGORY {ps_cci} \
- ] [get_bd_intf_pins /axi_noc2_0/S02_AXI]
+ ] [get_bd_intf_pins $axi_noc2_0/S02_AXI]
 
   set_property -dict [ list \
    CONFIG.DATA_WIDTH {128} \
    CONFIG.CONNECTIONS {MC_0 { read_bw {500} write_bw {500} read_avg_burst {4} write_avg_burst {4}} MC_1 { read_bw {500} write_bw {500} read_avg_burst {4} write_avg_burst {4}}} \
    CONFIG.DEST_IDS {} \
+   CONFIG.NOC_PARAMS {} \
    CONFIG.CATEGORY {ps_cci} \
- ] [get_bd_intf_pins /axi_noc2_0/S03_AXI]
+ ] [get_bd_intf_pins $axi_noc2_0/S03_AXI]
 
   set_property -dict [ list \
    CONFIG.DATA_WIDTH {128} \
    CONFIG.CONNECTIONS {MC_0 { read_bw {500} write_bw {500} read_avg_burst {4} write_avg_burst {4}} MC_1 { read_bw {500} write_bw {500} read_avg_burst {4} write_avg_burst {4}}} \
    CONFIG.DEST_IDS {} \
+   CONFIG.NOC_PARAMS {} \
    CONFIG.CATEGORY {ps_cci} \
- ] [get_bd_intf_pins /axi_noc2_0/S04_AXI]
+ ] [get_bd_intf_pins $axi_noc2_0/S04_AXI]
 
   set_property -dict [ list \
    CONFIG.DATA_WIDTH {128} \
    CONFIG.CONNECTIONS {MC_0 { read_bw {500} write_bw {500} read_avg_burst {4} write_avg_burst {4}} MC_1 { read_bw {500} write_bw {500} read_avg_burst {4} write_avg_burst {4}}} \
    CONFIG.DEST_IDS {} \
+   CONFIG.NOC_PARAMS {} \
    CONFIG.CATEGORY {ps_cci} \
- ] [get_bd_intf_pins /axi_noc2_0/S05_AXI]
+ ] [get_bd_intf_pins $axi_noc2_0/S05_AXI]
 
   set_property -dict [ list \
    CONFIG.DATA_WIDTH {128} \
    CONFIG.CONNECTIONS {MC_0 { read_bw {500} write_bw {500} read_avg_burst {4} write_avg_burst {4}} MC_1 { read_bw {500} write_bw {500} read_avg_burst {4} write_avg_burst {4}}} \
    CONFIG.DEST_IDS {} \
+   CONFIG.NOC_PARAMS {} \
    CONFIG.CATEGORY {ps_cci} \
- ] [get_bd_intf_pins /axi_noc2_0/S06_AXI]
+ ] [get_bd_intf_pins $axi_noc2_0/S06_AXI]
 
   set_property -dict [ list \
    CONFIG.DATA_WIDTH {128} \
    CONFIG.CONNECTIONS {MC_0 { read_bw {500} write_bw {500} read_avg_burst {4} write_avg_burst {4}} MC_1 { read_bw {500} write_bw {500} read_avg_burst {4} write_avg_burst {4}}} \
    CONFIG.DEST_IDS {} \
+   CONFIG.NOC_PARAMS {} \
    CONFIG.CATEGORY {ps_cci} \
- ] [get_bd_intf_pins /axi_noc2_0/S07_AXI]
+ ] [get_bd_intf_pins $axi_noc2_0/S07_AXI]
 
   set_property -dict [ list \
    CONFIG.DATA_WIDTH {128} \
    CONFIG.CONNECTIONS {MC_0 { read_bw {500} write_bw {500} read_avg_burst {4} write_avg_burst {4}} MC_1 { read_bw {500} write_bw {500} read_avg_burst {4} write_avg_burst {4}}} \
    CONFIG.DEST_IDS {} \
+   CONFIG.NOC_PARAMS {} \
    CONFIG.CATEGORY {ps_rpu} \
- ] [get_bd_intf_pins /axi_noc2_0/S08_AXI]
+ ] [get_bd_intf_pins $axi_noc2_0/S08_AXI]
 
   set_property -dict [ list \
    CONFIG.DATA_WIDTH {128} \
    CONFIG.CONNECTIONS {MC_0 { read_bw {500} write_bw {500} read_avg_burst {4} write_avg_burst {4}} MC_1 { read_bw {500} write_bw {500} read_avg_burst {4} write_avg_burst {4}}} \
    CONFIG.DEST_IDS {} \
+   CONFIG.NOC_PARAMS {} \
    CONFIG.CATEGORY {ps_pmc} \
- ] [get_bd_intf_pins /axi_noc2_0/S09_AXI]
+ ] [get_bd_intf_pins $axi_noc2_0/S09_AXI]
 
   set_property -dict [ list \
    CONFIG.ASSOCIATED_BUSIF {S00_AXI} \
- ] [get_bd_pins /axi_noc2_0/aclk0]
+ ] [get_bd_pins $axi_noc2_0/aclk0]
 
   set_property -dict [ list \
    CONFIG.ASSOCIATED_BUSIF {S01_AXI} \
- ] [get_bd_pins /axi_noc2_0/aclk1]
+ ] [get_bd_pins $axi_noc2_0/aclk1]
 
   set_property -dict [ list \
    CONFIG.ASSOCIATED_BUSIF {S02_AXI} \
- ] [get_bd_pins /axi_noc2_0/aclk2]
+ ] [get_bd_pins $axi_noc2_0/aclk2]
 
   set_property -dict [ list \
    CONFIG.ASSOCIATED_BUSIF {S03_AXI} \
- ] [get_bd_pins /axi_noc2_0/aclk3]
+ ] [get_bd_pins $axi_noc2_0/aclk3]
 
   set_property -dict [ list \
    CONFIG.ASSOCIATED_BUSIF {S04_AXI} \
- ] [get_bd_pins /axi_noc2_0/aclk4]
+ ] [get_bd_pins $axi_noc2_0/aclk4]
 
   set_property -dict [ list \
    CONFIG.ASSOCIATED_BUSIF {S05_AXI} \
- ] [get_bd_pins /axi_noc2_0/aclk5]
+ ] [get_bd_pins $axi_noc2_0/aclk5]
 
   set_property -dict [ list \
    CONFIG.ASSOCIATED_BUSIF {S06_AXI} \
- ] [get_bd_pins /axi_noc2_0/aclk6]
+ ] [get_bd_pins $axi_noc2_0/aclk6]
 
   set_property -dict [ list \
    CONFIG.ASSOCIATED_BUSIF {S07_AXI} \
- ] [get_bd_pins /axi_noc2_0/aclk7]
+ ] [get_bd_pins $axi_noc2_0/aclk7]
 
   set_property -dict [ list \
    CONFIG.ASSOCIATED_BUSIF {S08_AXI} \
- ] [get_bd_pins /axi_noc2_0/aclk8]
+ ] [get_bd_pins $axi_noc2_0/aclk8]
 
   set_property -dict [ list \
    CONFIG.ASSOCIATED_BUSIF {S09_AXI} \
- ] [get_bd_pins /axi_noc2_0/aclk9]
+ ] [get_bd_pins $axi_noc2_0/aclk9]
 
   # Create instance: psx_wizard_0, and set properties
   set psx_wizard_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:psx_wizard:1.0 psx_wizard_0 ]
@@ -323,7 +488,6 @@ proc create_root_design { parentCell } {
     CONFIG.PSX_PMCX_CONFIG(PMCX_WDT_INT_PERIPHERAL) {ENABLE 1 TIMEOUT 90} \
     CONFIG.PSX_PMCX_CONFIG(PSX_CAN0_PERIPHERAL) {ENABLE 1 IO PMCX_MIO_46:47 IO_TYPE MIO} \
     CONFIG.PSX_PMCX_CONFIG(PSX_CAN1_PERIPHERAL) {ENABLE 1 IO PMCX_MIO_44:45 IO_TYPE MIO} \
-    CONFIG.PSX_PMCX_CONFIG(PSX_CRL_I3C_I2C1_REF_CTRL_FREQMHZ) {160} \
     CONFIG.PSX_PMCX_CONFIG(PSX_CRL_USB1_BUS_REF_CTRL_FREQMHZ) {20} \
     CONFIG.PSX_PMCX_CONFIG(PSX_ENET0_MDIO) {ENABLE 1 IO PSX_MIO_24:25 IO_TYPE MIO} \
     CONFIG.PSX_PMCX_CONFIG(PSX_ENET0_PERIPHERAL) {ENABLE 1 IO PSX_MIO_0:11 IO_TYPE MIO MODE RGMII} \
@@ -342,8 +506,8 @@ proc create_root_design { parentCell } {
     CONFIG.PSX_PMCX_CONFIG(PSX_GEN_IPI5_ENABLE) {1} \
     CONFIG.PSX_PMCX_CONFIG(PSX_GEN_IPI5_MASTER) {R52_3} \
     CONFIG.PSX_PMCX_CONFIG(PSX_GPIO_EMIO_PERIPHERAL_ENABLE) {1} \
-    CONFIG.PSX_PMCX_CONFIG(PSX_I3C_I2C0_PERIPHERAL) {ENABLE 1 IO EMIO IO_TYPE EMIO TYPE I2C} \
-    CONFIG.PSX_PMCX_CONFIG(PSX_I3C_I2C1_PERIPHERAL) {ENABLE 1 IO EMIO IO_TYPE EMIO TYPE I2C} \
+    CONFIG.PSX_PMCX_CONFIG(PSX_I3C_I2C0_PERIPHERAL) {ENABLE 1 IO PMCX_MIO_42:43 IO_TYPE MIO TYPE I3C} \
+    CONFIG.PSX_PMCX_CONFIG(PSX_I3C_I2C1_PERIPHERAL) {ENABLE 0 IO PMCX_MIO_40:41 IO_TYPE MIO TYPE I3C} \
     CONFIG.PSX_PMCX_CONFIG(PSX_LPD_DMA_CHANNEL_ENABLE) {CH0 1 CH1 1 CH2 1 CH3 1 CH4 1 CH5 1 CH6 1 CH7 1} \
     CONFIG.PSX_PMCX_CONFIG(PSX_LPD_WWDT0_PERIPHERAL) {ENABLE 1 IO EMIO IO_TYPE EMIO} \
     CONFIG.PSX_PMCX_CONFIG(PSX_MIO14) {DRIVE_STRENGTH 8mA SLEW slow PULL pullup SCHMITT 1 AUX_IO 0 USAGE GPIO OUTPUT_DATA default DIRECTION out} \
@@ -370,16 +534,6 @@ proc create_root_design { parentCell } {
   ] $psx_wizard_0
 
 
-  # Create instance: util_vector_logic_0, and set properties
-  set util_vector_logic_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:util_vector_logic:2.0 util_vector_logic_0 ]
-  set_property CONFIG.C_SIZE {1} $util_vector_logic_0
-
-
-  # Create instance: util_vector_logic_1, and set properties
-  set util_vector_logic_1 [ create_bd_cell -type ip -vlnv xilinx.com:ip:util_vector_logic:2.0 util_vector_logic_1 ]
-  set_property CONFIG.C_SIZE {1} $util_vector_logic_1
-
-
   # Create interface connections
   connect_bd_intf_net -intf_net axi_noc2_0_C0_CH0_LPDDR5 [get_bd_intf_ports C0_CH0_LPDDR5_0] [get_bd_intf_pins axi_noc2_0/C0_CH0_LPDDR5]
   connect_bd_intf_net -intf_net axi_noc2_0_C0_CH1_LPDDR5 [get_bd_intf_ports C0_CH1_LPDDR5_0] [get_bd_intf_pins axi_noc2_0/C0_CH1_LPDDR5]
@@ -396,14 +550,6 @@ proc create_root_design { parentCell } {
   connect_bd_intf_net -intf_net sys_clk0_0_1 [get_bd_intf_ports sys_clk0_0] [get_bd_intf_pins axi_noc2_0/sys_clk0]
 
   # Create port connections
-  connect_bd_net -net psx_wizard_0_I2C0_scl_t  [get_bd_pins psx_wizard_0/I2C0_scl_t] \
-  [get_bd_pins util_vector_logic_0/Op1]
-  connect_bd_net -net psx_wizard_0_I2C0_sda_t  [get_bd_pins psx_wizard_0/I2C0_sda_t] \
-  [get_bd_pins util_vector_logic_1/Op1]
-  connect_bd_net -net psx_wizard_0_I2C1_scl_t  [get_bd_pins psx_wizard_0/I2C1_scl_t] \
-  [get_bd_pins util_vector_logic_0/Op2]
-  connect_bd_net -net psx_wizard_0_I2C1_sda_t  [get_bd_pins psx_wizard_0/I2C1_sda_t] \
-  [get_bd_pins util_vector_logic_1/Op2]
   connect_bd_net -net psx_wizard_0_fpd_axi_noc0_clk  [get_bd_pins psx_wizard_0/fpd_axi_noc0_clk] \
   [get_bd_pins axi_noc2_0/aclk0]
   connect_bd_net -net psx_wizard_0_fpd_axi_noc1_clk  [get_bd_pins psx_wizard_0/fpd_axi_noc1_clk] \
@@ -433,12 +579,6 @@ proc create_root_design { parentCell } {
   [get_bd_pins psx_wizard_0/lpd_dma_clk7]
   connect_bd_net -net psx_wizard_0_pmcx_axi_noc0_clk  [get_bd_pins psx_wizard_0/pmcx_axi_noc0_clk] \
   [get_bd_pins axi_noc2_0/aclk9]
-  connect_bd_net -net util_vector_logic_0_Res  [get_bd_pins util_vector_logic_0/Res] \
-  [get_bd_pins psx_wizard_0/I2C0_scl_i] \
-  [get_bd_pins psx_wizard_0/I2C1_scl_i]
-  connect_bd_net -net util_vector_logic_1_Res  [get_bd_pins util_vector_logic_1/Res] \
-  [get_bd_pins psx_wizard_0/I2C0_sda_i] \
-  [get_bd_pins psx_wizard_0/I2C1_sda_i]
 
   # Create address segments
   assign_bd_address -offset 0x00000000 -range 0x80000000 -target_address_space [get_bd_addr_spaces psx_wizard_0/psxl_0_pmc_ppu_0] [get_bd_addr_segs axi_noc2_0/DDR_MC_PORTS/DDR_CH0_LEGACY] -force
@@ -465,7 +605,7 @@ proc create_root_design { parentCell } {
   assign_bd_address -offset 0x00000000 -range 0x80000000 -target_address_space [get_bd_addr_spaces psx_wizard_0/psxl_0_psx_dpc_0] [get_bd_addr_segs axi_noc2_0/DDR_MC_PORTS/DDR_CH0_LEGACY] -force
   assign_bd_address -offset 0x00000000 -range 0x80000000 -target_address_space [get_bd_addr_spaces psx_wizard_0/psxl_0_psx_lpd_dma_0] [get_bd_addr_segs axi_noc2_0/DDR_MC_PORTS/DDR_CH0_LEGACY] -force
   assign_bd_address -offset 0x00000000 -range 0x80000000 -target_address_space [get_bd_addr_spaces psx_wizard_0/psxl_0_psx_pmc_0] [get_bd_addr_segs axi_noc2_0/DDR_MC_PORTS/DDR_CH0_LEGACY] -force
-  assign_bd_address -offset 0x00000000 -range 0x80000000 -with_name SEG_axi_noc2_0_DDR_CH0_LEGACY_7 -target_address_space [get_bd_addr_spaces psx_wizard_0/psxl_0_psx_pmcx_dma_0] [get_bd_addr_segs axi_noc2_0/DDR_MC_PORTS/DDR_CH0_LEGACY] -force
+  assign_bd_address -offset 0x00000000 -range 0x80000000 -with_name SEG_axi_noc2_0_DDR_CH0_LEGACY_5 -target_address_space [get_bd_addr_spaces psx_wizard_0/psxl_0_psx_pmcx_dma_0] [get_bd_addr_segs axi_noc2_0/DDR_MC_PORTS/DDR_CH0_LEGACY] -force
   assign_bd_address -offset 0x00000000 -range 0x80000000 -target_address_space [get_bd_addr_spaces psx_wizard_0/psxl_0_psx_pmcx_dma_1] [get_bd_addr_segs axi_noc2_0/DDR_MC_PORTS/DDR_CH0_LEGACY] -force
   assign_bd_address -offset 0x00000000 -range 0x80000000 -target_address_space [get_bd_addr_spaces psx_wizard_0/psxl_0_psx_psm_0] [get_bd_addr_segs axi_noc2_0/DDR_MC_PORTS/DDR_CH0_LEGACY] -force
 
@@ -473,7 +613,6 @@ proc create_root_design { parentCell } {
   # Restore current instance
   current_bd_instance $oldCurInst
 
-  validate_bd_design
   save_bd_design
 }
 # End of create_root_design()
@@ -485,4 +624,6 @@ proc create_root_design { parentCell } {
 
 create_root_design ""
 
+
+common::send_gid_msg -ssname BD::TCL -id 2053 -severity "WARNING" "This Tcl script was generated from a block design that has not been validated. It is possible that design <$design_name> may result in errors during validation."
 
