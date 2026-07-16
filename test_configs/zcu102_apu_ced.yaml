@@ -1,0 +1,56 @@
+#
+# Copyright (c) 2026 Advanced Micro Devices, Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Board: zcu102_apu_ced
+# Description: Test configuration for AMD Zynq UltraScale+ MPSoC ZCU102 APU CED board
+#
+# Supported Drivers and Tests:
+# ----------------------------
+# - Build System: Debug build validation
+#   Tests: buildsystem.debug.build
+#
+# - System Integration: Hello world and basic kernel tests
+#   Tests: sample.hello_world, kernel.common
+#
+# Additional validated features:
+# - Interrupt handling: Tests: arch.interrupt
+# - Memory protection: Tests: kernel.memory_protection
+# - Kernel subsystems (context switching, threads)
+# - Cache management: Tests: kernel.cache.api
+# - Performance benchmarking
+#
+# Superset of the zynqmp_apu QEMU test configuration (see zynqmp_apu.yaml),
+# extended with additional kernel coverage validated on real ZCU102 hardware.
+
+platforms:
+  override_default_platforms: true
+levels:
+  - name: sanity
+    description: >
+      Sanity tests for zcu102_apu_ced - basic functionality verification
+    adds:
+      - drivers.console.uart
+      - kernel.common
+      - kernel.cache.api
+  - name: system
+    description: >
+      System level tests for zcu102_apu_ced - comprehensive driver and kernel tests
+    adds:
+      - kernel.context
+      - arch.interrupt
+      - kernel.memory_protection
+      - kernel.threads.apis
+  - name: sanity_and_system
+    description: >
+      Combined sanity and system level tests - runs both basic and comprehensive tests
+    inherits:
+      - sanity
+      - system
+  - name: performance
+    description: >
+      Performance tests for zcu102_apu_ced - benchmarking and optimization
+    adds:
+      - benchmark.kernel.core
+      - benchmark.kernel.latency
