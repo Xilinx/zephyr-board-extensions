@@ -119,3 +119,11 @@ boards:
   kv260_gpio_r5:
     processor: "psu_cortexr5_0"
     skip_regeneration: true
+
+  zcu102_rpu_ced:
+    processor: "psu_cortexr5_0"
+    # board_overlay:  (add overlay filename when available)
+
+  zcu102_apu_ced:
+    processor: "psu_cortexa53_0"
+    # board_overlay:  (add overlay filename when available)

@@ -177,6 +177,8 @@ def zephyr_lopper_board_artifacts(zephyr_root: Path, processor: str):
         stem = amd / "versalnet_rpu" / "versalnet_rpu"
     elif "cortexr52" in p:
         stem = amd / "versal2_rpu" / "versal2_rpu"
+    elif "psu_cortexr5" in p:
+        stem = amd / "zynqmp_rpu" / "zynqmp_rpu"
     elif "cortexr5" in p:
         stem = amd / "versal_rpu" / "versal_rpu"
     elif "psx_cortexa78" in p:
@@ -185,6 +187,8 @@ def zephyr_lopper_board_artifacts(zephyr_root: Path, processor: str):
         stem = amd / "versal2_apu" / "versal2_apu"
     elif "cortexa72" in p:
         stem = amd / "versal_apu" / "versal_apu"
+    elif "cortexa53" in p:
+        stem = amd / "zynqmp_apu" / "zynqmp_apu"
     else:
         log.error("  Unknown processor '%s' for Lopper output path mapping", processor)
         return None, None
