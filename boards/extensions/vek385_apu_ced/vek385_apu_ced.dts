@@ -3,6 +3,7 @@
  *
  * Copyright (C) 2025-2026, Advanced Micro Devices, Inc.
  *
+ * Michal Simek <michal.simek@amd.com>
  */
 
 /dts-v1/;
@@ -92,6 +93,7 @@
                 serial1 = "/axi/serial@f1930000";
                 i2c0 = "/axi/i2c@f1940000";
                 i2c1 = "/axi/i2c@f1950000";
+                serial2 = "/amba_pl/serial@b2090000";
                 ethernet0 = "/axi/ethernet@f1a60000";
                 ufs0 = "/axi/ufs@f10b0000";
                 rtc = "/axi/rtc@f12a0000";
@@ -123,7 +125,6 @@
                         interrupts = <0x0 0x48 0x4 0xa0>;
                         clock-names = "clk_main", "clk_apb";
                         #dma-cells = <0x1>;
-                        xlnx,bus-width = <0x40>;
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 
@@ -133,7 +134,6 @@
                         interrupts = <0x0 0x49 0x4 0xa0>;
                         clock-names = "clk_main", "clk_apb";
                         #dma-cells = <0x1>;
-                        xlnx,bus-width = <0x40>;
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 
@@ -143,7 +143,6 @@
                         interrupts = <0x0 0x4a 0x4 0xa0>;
                         clock-names = "clk_main", "clk_apb";
                         #dma-cells = <0x1>;
-                        xlnx,bus-width = <0x40>;
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 
@@ -153,7 +152,6 @@
                         interrupts = <0x0 0x4b 0x4 0xa0>;
                         clock-names = "clk_main", "clk_apb";
                         #dma-cells = <0x1>;
-                        xlnx,bus-width = <0x40>;
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 
@@ -163,7 +161,6 @@
                         interrupts = <0x0 0x4c 0x4 0xa0>;
                         clock-names = "clk_main", "clk_apb";
                         #dma-cells = <0x1>;
-                        xlnx,bus-width = <0x40>;
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 
@@ -173,7 +170,6 @@
                         interrupts = <0x0 0x4d 0x4 0xa0>;
                         clock-names = "clk_main", "clk_apb";
                         #dma-cells = <0x1>;
-                        xlnx,bus-width = <0x40>;
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 
@@ -183,7 +179,6 @@
                         interrupts = <0x0 0x4e 0x4 0xa0>;
                         clock-names = "clk_main", "clk_apb";
                         #dma-cells = <0x1>;
-                        xlnx,bus-width = <0x40>;
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 
@@ -193,7 +188,6 @@
                         interrupts = <0x0 0x4f 0x4 0xa0>;
                         clock-names = "clk_main", "clk_apb";
                         #dma-cells = <0x1>;
-                        xlnx,bus-width = <0x40>;
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 
@@ -341,8 +335,8 @@
                         interrupt-parent = <&gic>;
                         interrupts = <0x0 0xea 0x4 0xa0>;
                         reg = <0x0 0xf10b0000 0x0 0x100 0x0 0xf1060000 0x0 0x2000 0x0 0xf1250000 0x0 0x10000 0x0 0xf1260000 0x0 0x10000>;
-                        clock-names = "core";
-                        clocks = <&ufshc_ref_clock>;
+                        clock-names = "core", "ref_clk";
+                        clocks = <&ufshc_ref_clock>, <&ufshc_ref_clock>;
 
                         ufsdisk0 {
                                 compatible = "zephyr,ufs-disk";
@@ -1326,7 +1320,7 @@
                 gic: interrupt-controller@e2000000 {
                         compatible = "arm,gic-v3", "arm,gic";
                         #interrupt-cells = <0x4>;
-                        reg = <0x0 0xe2000000 0x0 0x10000 0x0 0xe2060000 0x0 0x200000>;
+                        reg = <0x0 0xe2000000 0x0 0x10000 0x0 0xe2060000 0x0 0x100000>;
                         interrupt-controller;
                         status = "okay";
                 };
@@ -1572,6 +1566,183 @@
                 };
         };
 
+        amba_pl: amba_pl {
+                ranges;
+                compatible = "simple-bus";
+                #address-cells = <0x2>;
+                #size-cells = <0x2>;
+                firmware-name = "vek385_base_pld.pdi";
+
+                misc_clk_1: misc_clk_1 {
+                        compatible = "fixed-clock";
+                        clock-frequency = <0x5f5dd18>;
+                        #clock-cells = <0x0>;
+                };
+
+                misc_clk_0: misc_clk_0 {
+                        compatible = "fixed-clock";
+                        clock-frequency = <0x5f5dd19>;
+                        #clock-cells = <0x0>;
+                };
+
+                axi_gpio_0: gpio@b2010000 {
+                        compatible = "xlnx,xps-gpio-1.00.a";
+                        xlnx,all-outputs = <0x1>;
+                        #gpio-cells = <0x2>;
+                        xlnx,gpio-width = <0x4>;
+                        xlnx,dout-default = <0x0>;
+                        xlnx,is-dual = <0x0>;
+                        xlnx,tri-default-2 = <0xffffffff>;
+                        reg = <0x0 0xb2010000 0x0 0x10000>;
+                        xlnx,all-inputs-2 = <0x0>;
+                        xlnx,all-outputs-2 = <0x0>;
+                        gpio-controller;
+                        xlnx,dout-default-2 = <0x0>;
+                        xlnx,gpio2-width = <0x20>;
+                        xlnx,tri-default = <0xffffffff>;
+                        xlnx,all-inputs = <0x0>;
+                };
+
+                axi_gpio_1: gpio@b2020000 {
+                        compatible = "xlnx,xps-gpio-1.00.a";
+                        xlnx,all-outputs = <0x0>;
+                        #gpio-cells = <0x2>;
+                        xlnx,gpio-width = <0x2>;
+                        xlnx,dout-default = <0x0>;
+                        xlnx,is-dual = <0x0>;
+                        xlnx,tri-default-2 = <0xffffffff>;
+                        reg = <0x0 0xb2020000 0x0 0x10000>;
+                        xlnx,all-inputs-2 = <0x0>;
+                        xlnx,all-outputs-2 = <0x0>;
+                        gpio-controller;
+                        xlnx,dout-default-2 = <0x0>;
+                        xlnx,gpio2-width = <0x20>;
+                        xlnx,tri-default = <0xffffffff>;
+                        xlnx,all-inputs = <0x1>;
+                };
+
+                axi_gpio_2: gpio@b2030000 {
+                        compatible = "xlnx,xps-gpio-1.00.a";
+                        xlnx,all-outputs = <0x0>;
+                        #gpio-cells = <0x2>;
+                        xlnx,gpio-width = <0x4>;
+                        xlnx,dout-default = <0x0>;
+                        xlnx,is-dual = <0x0>;
+                        xlnx,tri-default-2 = <0xffffffff>;
+                        reg = <0x0 0xb2030000 0x0 0x10000>;
+                        xlnx,all-inputs-2 = <0x0>;
+                        xlnx,all-outputs-2 = <0x0>;
+                        gpio-controller;
+                        xlnx,dout-default-2 = <0x0>;
+                        xlnx,gpio2-width = <0x20>;
+                        xlnx,tri-default = <0xffffffff>;
+                        xlnx,all-inputs = <0x1>;
+                };
+
+                board_misc_gpios_board_misc_i2c1_alt_in: gpio@b2040000 {
+                        compatible = "xlnx,xps-gpio-1.00.a";
+                        xlnx,all-outputs = <0x0>;
+                        #gpio-cells = <0x2>;
+                        xlnx,gpio-width = <0x1>;
+                        xlnx,dout-default = <0x0>;
+                        xlnx,is-dual = <0x0>;
+                        xlnx,tri-default-2 = <0xffffffff>;
+                        reg = <0x0 0xb2040000 0x0 0x10000>;
+                        xlnx,all-inputs-2 = <0x0>;
+                        xlnx,all-outputs-2 = <0x0>;
+                        gpio-controller;
+                        xlnx,dout-default-2 = <0x0>;
+                        xlnx,gpio2-width = <0x20>;
+                        xlnx,tri-default = <0xffffffff>;
+                        xlnx,all-inputs = <0x1>;
+                };
+
+                board_misc_gpios_board_misc_pcie_ep: gpio@b2050000 {
+                        compatible = "xlnx,xps-gpio-1.00.a";
+                        xlnx,all-outputs = <0x0>;
+                        #gpio-cells = <0x2>;
+                        xlnx,gpio-width = <0x3>;
+                        xlnx,dout-default = <0x0>;
+                        xlnx,is-dual = <0x0>;
+                        xlnx,tri-default-2 = <0xffffffff>;
+                        reg = <0x0 0xb2050000 0x0 0x10000>;
+                        xlnx,all-inputs-2 = <0x0>;
+                        xlnx,all-outputs-2 = <0x0>;
+                        gpio-controller;
+                        xlnx,dout-default-2 = <0x0>;
+                        xlnx,gpio2-width = <0x20>;
+                        xlnx,tri-default = <0xffffffff>;
+                        xlnx,all-inputs = <0x0>;
+                };
+
+                board_misc_gpios_board_misc_pl_io_l16p: gpio@b2060000 {
+                        compatible = "xlnx,xps-gpio-1.00.a";
+                        xlnx,all-outputs = <0x0>;
+                        #gpio-cells = <0x2>;
+                        xlnx,gpio-width = <0x1>;
+                        xlnx,dout-default = <0x0>;
+                        xlnx,is-dual = <0x0>;
+                        xlnx,tri-default-2 = <0xffffffff>;
+                        reg = <0x0 0xb2060000 0x0 0x10000>;
+                        xlnx,all-inputs-2 = <0x0>;
+                        xlnx,all-outputs-2 = <0x0>;
+                        gpio-controller;
+                        xlnx,dout-default-2 = <0x0>;
+                        xlnx,gpio2-width = <0x20>;
+                        xlnx,tri-default = <0xffffffff>;
+                        xlnx,all-inputs = <0x1>;
+                };
+
+                board_misc_gpios_board_misc_sc_gpio_in: gpio@b2070000 {
+                        compatible = "xlnx,xps-gpio-1.00.a";
+                        xlnx,all-outputs = <0x0>;
+                        #gpio-cells = <0x2>;
+                        xlnx,gpio-width = <0x2>;
+                        xlnx,dout-default = <0x0>;
+                        xlnx,is-dual = <0x0>;
+                        xlnx,tri-default-2 = <0xffffffff>;
+                        reg = <0x0 0xb2070000 0x0 0x10000>;
+                        xlnx,all-inputs-2 = <0x0>;
+                        xlnx,all-outputs-2 = <0x0>;
+                        gpio-controller;
+                        xlnx,dout-default-2 = <0x0>;
+                        xlnx,gpio2-width = <0x20>;
+                        xlnx,tri-default = <0xffffffff>;
+                        xlnx,all-inputs = <0x1>;
+                };
+
+                board_misc_gpios_board_misc_sc_gpio_out: gpio@b2080000 {
+                        compatible = "xlnx,xps-gpio-1.00.a";
+                        xlnx,all-outputs = <0x1>;
+                        #gpio-cells = <0x2>;
+                        xlnx,gpio-width = <0x2>;
+                        xlnx,dout-default = <0x0>;
+                        xlnx,is-dual = <0x0>;
+                        xlnx,tri-default-2 = <0xffffffff>;
+                        reg = <0x0 0xb2080000 0x0 0x10000>;
+                        xlnx,all-inputs-2 = <0x0>;
+                        xlnx,all-outputs-2 = <0x0>;
+                        gpio-controller;
+                        xlnx,dout-default-2 = <0x0>;
+                        xlnx,gpio2-width = <0x20>;
+                        xlnx,tri-default = <0xffffffff>;
+                        xlnx,all-inputs = <0x0>;
+                };
+
+                pl_uart: serial@b2090000 {
+                        compatible = "xlnx,axi-uartlite-2.0", "xlnx,xps-uartlite-1.00.a";
+                        reg = <0x0 0xb2090000 0x0 0x10000>;
+                        current-speed = <0x1c200>;
+                        clocks = <&pl_uart_ref_clock>;
+                };
+
+                aie_core_ref_clk_0: aie_core_ref_clk_0 {
+                        compatible = "fixed-clock";
+                        clock-frequency = <0x4a817c80>;
+                        #clock-cells = <0x0>;
+                };
+        };
+
         NoC_C0_C1_ddr_memory: memory@00000000 {
                 compatible = "xlnx,axi-noc2-1.1";
                 xlnx,ip-name = "axi_noc2";
@@ -1605,7 +1776,6 @@
         };
 
         axi_bram_ctrl_0_memory: memory@b0000000 {
-                //ranges = <0x0 0x0 0xb0000000 0x0 0x2000>;
                 compatible = "xlnx,axi-bram-ctrl-4.1";
                 #address-cells = <0x2>;
                 xlnx,ip-name = "axi_bram_ctrl";
@@ -1698,7 +1868,7 @@
         pl_uart_ref_clock: pl_uart_ref_clock {
                 compatible = "fixed-clock";
                 #clock-cells = <0x0>;
-                clock-frequency = <0x0>;
+                clock-frequency = <0x5f5dd18>;
         };
 
         psci  {

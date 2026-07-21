@@ -4,6 +4,7 @@
  * (C) Copyright 2017-2022 Xilinx, Inc.
  * (C) Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
  *
+ * Michal Simek <michal.simek@xilinx.com>
  */
 
 /dts-v1/;
@@ -52,7 +53,6 @@
                         interrupts = <0x0 0x3c 0x4 0xa0>;
                         clock-names = "clk_main", "clk_apb";
                         #dma-cells = <0x1>;
-                        xlnx,bus-width = <0x40>;
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 
@@ -62,7 +62,6 @@
                         interrupts = <0x0 0x3d 0x4 0xa0>;
                         clock-names = "clk_main", "clk_apb";
                         #dma-cells = <0x1>;
-                        xlnx,bus-width = <0x40>;
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 
@@ -72,7 +71,6 @@
                         interrupts = <0x0 0x3e 0x4 0xa0>;
                         clock-names = "clk_main", "clk_apb";
                         #dma-cells = <0x1>;
-                        xlnx,bus-width = <0x40>;
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 
@@ -82,7 +80,6 @@
                         interrupts = <0x0 0x3f 0x4 0xa0>;
                         clock-names = "clk_main", "clk_apb";
                         #dma-cells = <0x1>;
-                        xlnx,bus-width = <0x40>;
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 
@@ -92,7 +89,6 @@
                         interrupts = <0x0 0x40 0x4 0xa0>;
                         clock-names = "clk_main", "clk_apb";
                         #dma-cells = <0x1>;
-                        xlnx,bus-width = <0x40>;
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 
@@ -102,7 +98,6 @@
                         interrupts = <0x0 0x41 0x4 0xa0>;
                         clock-names = "clk_main", "clk_apb";
                         #dma-cells = <0x1>;
-                        xlnx,bus-width = <0x40>;
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 
@@ -112,7 +107,6 @@
                         interrupts = <0x0 0x42 0x4 0xa0>;
                         clock-names = "clk_main", "clk_apb";
                         #dma-cells = <0x1>;
-                        xlnx,bus-width = <0x40>;
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 
@@ -122,7 +116,6 @@
                         interrupts = <0x0 0x43 0x4 0xa0>;
                         clock-names = "clk_main", "clk_apb";
                         #dma-cells = <0x1>;
-                        xlnx,bus-width = <0x40>;
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 

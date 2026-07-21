@@ -3,6 +3,7 @@
  *
  * Copyright (C) 2025-2026, Advanced Micro Devices, Inc.
  *
+ * Michal Simek <michal.simek@amd.com>
  */
 
 /dts-v1/;
@@ -66,7 +67,6 @@
                         interrupts = <0x0 0x48 0x4 0xa0>;
                         clock-names = "clk_main", "clk_apb";
                         #dma-cells = <0x1>;
-                        xlnx,bus-width = <0x40>;
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 
@@ -76,7 +76,6 @@
                         interrupts = <0x0 0x49 0x4 0xa0>;
                         clock-names = "clk_main", "clk_apb";
                         #dma-cells = <0x1>;
-                        xlnx,bus-width = <0x40>;
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 
@@ -86,7 +85,6 @@
                         interrupts = <0x0 0x4a 0x4 0xa0>;
                         clock-names = "clk_main", "clk_apb";
                         #dma-cells = <0x1>;
-                        xlnx,bus-width = <0x40>;
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 
@@ -96,7 +94,6 @@
                         interrupts = <0x0 0x4b 0x4 0xa0>;
                         clock-names = "clk_main", "clk_apb";
                         #dma-cells = <0x1>;
-                        xlnx,bus-width = <0x40>;
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 
@@ -106,7 +103,6 @@
                         interrupts = <0x0 0x4c 0x4 0xa0>;
                         clock-names = "clk_main", "clk_apb";
                         #dma-cells = <0x1>;
-                        xlnx,bus-width = <0x40>;
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 
@@ -116,7 +112,6 @@
                         interrupts = <0x0 0x4d 0x4 0xa0>;
                         clock-names = "clk_main", "clk_apb";
                         #dma-cells = <0x1>;
-                        xlnx,bus-width = <0x40>;
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 
@@ -126,7 +121,6 @@
                         interrupts = <0x0 0x4e 0x4 0xa0>;
                         clock-names = "clk_main", "clk_apb";
                         #dma-cells = <0x1>;
-                        xlnx,bus-width = <0x40>;
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 
@@ -136,7 +130,6 @@
                         interrupts = <0x0 0x4f 0x4 0xa0>;
                         clock-names = "clk_main", "clk_apb";
                         #dma-cells = <0x1>;
-                        xlnx,bus-width = <0x40>;
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 
@@ -284,8 +277,8 @@
                         interrupt-parent = <&gic_r52>;
                         interrupts = <0x0 0xea 0x4 0xa0>;
                         reg = <0x0 0xf10b0000 0x0 0x100 0x0 0xf1060000 0x0 0x2000 0x0 0xf1250000 0x0 0x10000 0x0 0xf1260000 0x0 0x10000>;
-                        clock-names = "core";
-                        clocks = <&ufshc_ref_clock>;
+                        clock-names = "core", "ref_clk";
+                        clocks = <&ufshc_ref_clock>, <&ufshc_ref_clock>;
 
                         ufsdisk0 {
                                 compatible = "zephyr,ufs-disk";

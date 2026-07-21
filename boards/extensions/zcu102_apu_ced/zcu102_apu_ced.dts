@@ -14,10 +14,10 @@
 
 /dts-v1/;
 / {
-        compatible = "xlnx,zynqmp-zcu102-rev1.0", "xlnx,zynqmp-zcu102", "xlnx,zynqmp";
+        compatible = "xlnx,zcu102-microblaze";
         #address-cells = <0x2>;
         #size-cells = <0x2>;
-        model = "ZynqMP ZCU102 Rev1.0";
+        model = "Xilinx ZynqMP";
         board = "zcu102";
         device_id = "xczu9eg";
         slrcount = <0x1>;
@@ -26,12 +26,10 @@
         pruned-sdt = <0x1>;
 
         cpus_a53: cpus {
-                phandle = <0xc7>;
                 #address-cells = <0x1>;
                 #size-cells = <0x0>;
 
                 psu_cortexa53_0: cpu@0 {
-                        phandle = <0x90>;
                         compatible = "arm,cortex-a53";
                         device_type = "cpu";
                         enable-method = "psci";
@@ -39,7 +37,6 @@
                 };
 
                 psu_cortexa53_1: cpu@1 {
-                        phandle = <0x91>;
                         compatible = "arm,cortex-a53";
                         device_type = "cpu";
                         enable-method = "psci";
@@ -47,7 +44,6 @@
                 };
 
                 psu_cortexa53_2: cpu@2 {
-                        phandle = <0x92>;
                         compatible = "arm,cortex-a53";
                         device_type = "cpu";
                         enable-method = "psci";
@@ -55,7 +51,6 @@
                 };
 
                 psu_cortexa53_3: cpu@3 {
-                        phandle = <0x93>;
                         compatible = "arm,cortex-a53";
                         device_type = "cpu";
                         enable-method = "psci";
@@ -70,16 +65,15 @@
         };
 
         amba: axi {
-                phandle = <0x1>;
                 compatible = "simple-bus";
                 bootph-all;
                 #address-cells = <0x2>;
                 #size-cells = <0x2>;
                 ranges;
                 interrupt-parent = <&gic>;
+                /* Proxy Interrupt Controller */
 
                 fpd_dma_chan1: dma-controller@fd500000 {
-                        phandle = <0x3f>;
                         compatible = "xlnx,zynqmp-dma-1.0";
                         reg = <0x0 0xfd500000 0x0 0x1000>;
                         interrupts = <0x0 0x7c 0x4 0xa0>;
@@ -89,7 +83,6 @@
                 };
 
                 fpd_dma_chan2: dma-controller@fd510000 {
-                        phandle = <0x40>;
                         compatible = "xlnx,zynqmp-dma-1.0";
                         reg = <0x0 0xfd510000 0x0 0x1000>;
                         interrupts = <0x0 0x7d 0x4 0xa0>;
@@ -99,7 +92,6 @@
                 };
 
                 fpd_dma_chan3: dma-controller@fd520000 {
-                        phandle = <0x41>;
                         compatible = "xlnx,zynqmp-dma-1.0";
                         reg = <0x0 0xfd520000 0x0 0x1000>;
                         interrupts = <0x0 0x7e 0x4 0xa0>;
@@ -109,7 +101,6 @@
                 };
 
                 fpd_dma_chan4: dma-controller@fd530000 {
-                        phandle = <0x42>;
                         compatible = "xlnx,zynqmp-dma-1.0";
                         reg = <0x0 0xfd530000 0x0 0x1000>;
                         interrupts = <0x0 0x7f 0x4 0xa0>;
@@ -119,7 +110,6 @@
                 };
 
                 fpd_dma_chan5: dma-controller@fd540000 {
-                        phandle = <0x43>;
                         compatible = "xlnx,zynqmp-dma-1.0";
                         reg = <0x0 0xfd540000 0x0 0x1000>;
                         interrupts = <0x0 0x80 0x4 0xa0>;
@@ -129,7 +119,6 @@
                 };
 
                 fpd_dma_chan6: dma-controller@fd550000 {
-                        phandle = <0x44>;
                         compatible = "xlnx,zynqmp-dma-1.0";
                         reg = <0x0 0xfd550000 0x0 0x1000>;
                         interrupts = <0x0 0x81 0x4 0xa0>;
@@ -139,7 +128,6 @@
                 };
 
                 fpd_dma_chan7: dma-controller@fd560000 {
-                        phandle = <0x45>;
                         compatible = "xlnx,zynqmp-dma-1.0";
                         reg = <0x0 0xfd560000 0x0 0x1000>;
                         interrupts = <0x0 0x82 0x4 0xa0>;
@@ -149,7 +137,6 @@
                 };
 
                 fpd_dma_chan8: dma-controller@fd570000 {
-                        phandle = <0x46>;
                         compatible = "xlnx,zynqmp-dma-1.0";
                         reg = <0x0 0xfd570000 0x0 0x1000>;
                         interrupts = <0x0 0x83 0x4 0xa0>;
@@ -159,7 +146,6 @@
                 };
 
                 lpd_dma_chan1: dma-controller@ffa80000 {
-                        phandle = <0xf>;
                         compatible = "xlnx,zynqmp-dma-1.0";
                         reg = <0x0 0xffa80000 0x0 0x1000>;
                         interrupts = <0x0 0x4d 0x4 0xa0>;
@@ -169,7 +155,6 @@
                 };
 
                 lpd_dma_chan2: dma-controller@ffa90000 {
-                        phandle = <0x10>;
                         compatible = "xlnx,zynqmp-dma-1.0";
                         reg = <0x0 0xffa90000 0x0 0x1000>;
                         interrupts = <0x0 0x4e 0x4 0xa0>;
@@ -179,7 +164,6 @@
                 };
 
                 lpd_dma_chan3: dma-controller@ffaa0000 {
-                        phandle = <0x11>;
                         compatible = "xlnx,zynqmp-dma-1.0";
                         reg = <0x0 0xffaa0000 0x0 0x1000>;
                         interrupts = <0x0 0x4f 0x4 0xa0>;
@@ -189,7 +173,6 @@
                 };
 
                 lpd_dma_chan4: dma-controller@ffab0000 {
-                        phandle = <0x12>;
                         compatible = "xlnx,zynqmp-dma-1.0";
                         reg = <0x0 0xffab0000 0x0 0x1000>;
                         interrupts = <0x0 0x50 0x4 0xa0>;
@@ -199,7 +182,6 @@
                 };
 
                 lpd_dma_chan5: dma-controller@ffac0000 {
-                        phandle = <0x13>;
                         compatible = "xlnx,zynqmp-dma-1.0";
                         reg = <0x0 0xffac0000 0x0 0x1000>;
                         interrupts = <0x0 0x51 0x4 0xa0>;
@@ -209,7 +191,6 @@
                 };
 
                 lpd_dma_chan6: dma-controller@ffad0000 {
-                        phandle = <0x14>;
                         compatible = "xlnx,zynqmp-dma-1.0";
                         reg = <0x0 0xffad0000 0x0 0x1000>;
                         interrupts = <0x0 0x52 0x4 0xa0>;
@@ -219,7 +200,6 @@
                 };
 
                 lpd_dma_chan7: dma-controller@ffae0000 {
-                        phandle = <0x15>;
                         compatible = "xlnx,zynqmp-dma-1.0";
                         reg = <0x0 0xffae0000 0x0 0x1000>;
                         interrupts = <0x0 0x53 0x4 0xa0>;
@@ -229,7 +209,6 @@
                 };
 
                 lpd_dma_chan8: dma-controller@ffaf0000 {
-                        phandle = <0x16>;
                         compatible = "xlnx,zynqmp-dma-1.0";
                         reg = <0x0 0xffaf0000 0x0 0x1000>;
                         interrupts = <0x0 0x54 0x4 0xa0>;
@@ -239,7 +218,6 @@
                 };
 
                 i2c0: i2c@ff020000 {
-                        phandle = <0x49>;
                         compatible = "cdns,i2c";
                         status = "okay";
                         interrupt-parent = <&gic>;
@@ -253,7 +231,6 @@
                 };
 
                 i2c1: i2c@ff030000 {
-                        phandle = <0x4a>;
                         compatible = "cdns,i2c";
                         status = "okay";
                         interrupt-parent = <&gic>;
@@ -267,7 +244,6 @@
                 };
 
                 rtc: rtc@ffa60000 {
-                        phandle = <0x67>;
                         compatible = "xlnx,zynqmp-rtc";
                         status = "okay";
                         reg = <0x0 0xffa60000 0x0 0x100>;
@@ -278,7 +254,6 @@
                 };
 
                 uart0: serial@ff000000 {
-                        phandle = <0x72>;
                         compatible = "xlnx,xuartps";
                         interrupt-parent = <&gic>;
                         interrupts = <0x0 0x15 0x4 0xa0>;
@@ -288,7 +263,6 @@
                 };
 
                 uart1: serial@ff010000 {
-                        phandle = <0x73>;
                         compatible = "xlnx,xuartps";
                         interrupt-parent = <&gic>;
                         interrupts = <0x0 0x16 0x4 0xa0>;
@@ -298,42 +272,35 @@
                 };
 
                 psu_r5_tcm_ram_global: psu_r5_tcm_ram@ffe00000 {
-                        phandle = <0x64>;
                         compatible = "xlnx,psu-r5-tcm-ram-1.0", "mmio-sram";
                         reg = <0x0 0xffe00000 0x0 0x40000>;
                 };
 
                 psu_r5_1_btcm_global: psu_r5_1_btcm_global@ffeb0000 {
-                        phandle = <0x63>;
                         compatible = "xlnx,psu-r5-1-btcm-global-1.0", "mmio-sram";
                         reg = <0x0 0xffeb0000 0x0 0x10000>;
                 };
 
                 psu_r5_1_atcm_global: psu_r5_1_atcm_global@ffe90000 {
-                        phandle = <0x62>;
                         compatible = "xlnx,psu-r5-1-atcm-global-1.0", "mmio-sram";
                         reg = <0x0 0xffe90000 0x0 0x10000>;
                 };
 
                 psu_r5_0_btcm_global: psu_r5_0_btcm_global@ffe20000 {
-                        phandle = <0x61>;
                         compatible = "xlnx,psu-r5-0-btcm-global-1.0", "mmio-sram";
                         reg = <0x0 0xffe20000 0x0 0x10000>;
                 };
 
                 psu_r5_0_atcm_global: psu_r5_0_atcm_global@ffe00000 {
-                        phandle = <0x60>;
                         compatible = "xlnx,psu-r5-0-atcm-global-1.0", "mmio-sram";
                         reg = <0x0 0xffe00000 0x0 0x10000>;
                 };
 
                 psu_qspi_linear_0: psu_qspi_linear@c0000000 {
-                        phandle = <0x167>;
                         reg = <0x0 0xc0000000 0x0 0x20000000>;
                 };
 
                 gic: interrupt-controller@f9010000 {
-                        phandle = <0xe>;
                         compatible = "arm,gic-400", "arm,gic-v2", "arm,gic";
                         #interrupt-cells = <0x4>;
                         reg = <0x0 0xf9010000 0x0 0x10000 0x0 0xf9020000 0x0 0x20000 0x0 0xf9040000 0x0 0x20000 0x0 0xf9060000 0x0 0x20000>;
@@ -463,13 +430,11 @@
         };
 
         psu_ocm_ram_0_memory: memory@FFFC0000 {
-                phandle = <0x7>;
                 compatible = "xlnx,psu-ocm-ram-0-1.0", "mmio-sram";
                 reg = <0x0 0xfffc0000 0x0 0x40000>;
         };
 
         psu_ddr_0_memory: memory@0 {
-                phandle = <0xb>;
                 compatible = "xlnx,psu-ddr-1.0";
                 xlnx,ip-name = "psu_ddr";
                 device_type = "memory";
@@ -478,7 +443,6 @@
         };
 
         psu_ddr_1_memory: memory@800000000 {
-                phandle = <0xc>;
                 compatible = "xlnx,psu-ddr-1.0";
                 xlnx,ip-name = "psu_ddr";
                 device_type = "memory";
@@ -487,7 +451,6 @@
         };
 
         psu_qspi_linear_0_memory: memory@c0000000 {
-                phandle = <0x5f>;
                 compatible = "xlnx,psu-qspi-linear-1.0-memory";
                 xlnx,ip-name = "psu_qspi_linear";
                 device_type = "memory";
@@ -506,9 +469,8 @@
         aliases {
                 serial0 = "/axi/serial@ff000000";
                 serial1 = "/axi/serial@ff010000";
-                i2c0 = "/axi/i2c@ff020000";
-                i2c1 = "/axi/i2c@ff030000";
-                rtc0 = "/axi/rtc@ffa60000";
+                i2c0 = "/axi/i2c@ff030000";
+                i2c1 = "/axi/i2c@ff020000";
                 rtc = "/axi/rtc@ffa60000";
         };
 
