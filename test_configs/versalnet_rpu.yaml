@@ -41,8 +41,8 @@ levels:
       - sample.drivers.dma
       - sample.drivers.dma.scatter_gather
       - sample.drivers.mbox
-      - sd.xlnx_sdhc.mmc
-      - sd.xlnx_sdhc.sdmmc
+      - sd.sdmmc
+      - sd.mmc
       - drivers.dma.chan_blen_transfer
       - drivers.dma.chan_blen_transfer.low_footprint
       - drivers.dma.scatter_gather
