@@ -313,7 +313,7 @@ def generate_sdt(sdtgen_path, xsa_path, output_sdt_dir, dry_run=False):
 # ---------------------------------------------------------------------------
 def run_lopper_command(zephyr_ws, processor, sdt_path, board_overlay_input=None, dry_run=False):
     """
-    Run:  west lopper-command -p <processor> -s <sdt_path> [-b <overlay>] -w <zephyr_root>
+    Run:  west lopper-command -p <processor> -s <sdt_path> [-o <overlay>] -w <zephyr_root>
 
     *zephyr_ws* must be the Zephyr manifest project directory (contains west.yml). Current
     Zephyr west extensions write DTS/overlay (and related soc/ files) into that tree—not into
@@ -342,7 +342,7 @@ def run_lopper_command(zephyr_ws, processor, sdt_path, board_overlay_input=None,
 
     cmd = f"west lopper-command -p {processor} -s {sdt_path} -w {zephyr_root}"
     if board_overlay_input:
-        cmd += f" -b {board_overlay_input}"
+        cmd += f" -o {board_overlay_input}"
 
     env_extra = {"LOPPER_DTC_FLAGS": "-b 0 -@"}
 
@@ -562,7 +562,7 @@ def process_boards(args):
             results["skipped"].append((board_name, "no .xsa file"))
             continue
 
-        # --- Resolve board overlay for -b flag ---
+        # --- Resolve board overlay for -o flag ---
         # Priority: 1) board_overlay in config  2) auto-detect from overlays dir
         overlay_cfg = bcfg.get("board_overlay")
         overlay_input = None

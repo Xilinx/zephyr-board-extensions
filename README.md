@@ -188,9 +188,17 @@ as EEPROM nodes for I2C, flash nodes for SPI, and PHY nodes for Ethernet.
 # Run Lopper with the Zephyr board DTS file
 west lopper-command \
   -s <path-to-system-top.dts> \
-  -b <board-dts-file.dts> \
+  -o <board-dts-file.dts> \
   -p <processor-name> \
   -w <workspace-path>
+
+# Optional: publish into a custom board folder (default board is restored)
+west lopper-command \
+  -s <path-to-system-top.dts> \
+  -o <board-dts-file.dts> \
+  -p <processor-name> \
+  -w <workspace-path> \
+  -b <custom-board-name>
 
 # Build Zephyr using the generated board
 west build -b <generated-board-name> <path-to-zephyr-app>

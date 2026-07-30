@@ -11,7 +11,7 @@
 # Fields per board:
 #   processor      : (REQUIRED) The processor name for lopper (e.g. psx_cortexr52_0)
 #   board_overlay  : (OPTIONAL) Overlay .dts filename (relative to boards/zephyr_board_dts/) to
-#                    pass via -b to lopper. If omitted, the script auto-detects from the
+#                    pass via -o to lopper. If omitted, the script auto-detects from the
 #                    XSA name and board name. Set to "none" to explicitly skip overlay.
 #   chosen_serial_alias : (OPTIONAL) If set (e.g. serial1), rewrite chosen stdout-path and
 #                    zephyr,console / zephyr,shell-uart from serial0 to this alias in the
