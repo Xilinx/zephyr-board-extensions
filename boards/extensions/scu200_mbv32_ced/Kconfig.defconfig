@@ -22,4 +22,13 @@ config RISCV_ISA_EXT_ZICSR
 
 config RISCV_ISA_EXT_ZIFENCEI
 	default y
+
+config RISCV_ISA_EXT_F
+	default y
+
+config RISCV_ISA_EXT_D
+	default y
+
+config RISCV_ISA_EXT_ZBC
+	default y
 endif

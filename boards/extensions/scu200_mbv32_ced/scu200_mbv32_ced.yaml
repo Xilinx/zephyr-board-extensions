@@ -16,6 +16,7 @@ ram: 2097152
 supported:
   - gpio
   - eeprom
+  - net
 testing:
   timeout_multiplier: 10
   ignore_tags:
