@@ -1,0 +1,28 @@
+# Copyright (C) 2026, Advanced Micro Devices, Inc.
+# SPDX-License-Identifier: Apache-2.0
+#
+# Generic twister --hardware-map template. Render with envsubst and pass via
+# process substitution so board-name stays a single substitution point, e.g.:
+#
+#   export BOARD_ROOT=/path/to/zephyr-board-extensions/
+#   export HW_SERVER_URL=<hostname>:3121
+#   export BOARD_NAME=<board-name>
+#
+#   west twister ... --hardware-map <(envsubst < ${BOARD_ROOT}/scripts/hw_map.yaml.tmpl)
+#
+# pre_script_timeout defaults to 180s below. To override it, edit this file
+# directly (or point --hardware-map at your own copy of it).
+#
+# id/product are not used for device matching here (serial_pty is used
+# instead of a raw serial device), so they are left as static labels.
+# serial_forward.sh self-configures from TWISTER_PLATFORM (set by twister)
+# and board_powercycle.sh is board-agnostic, so neither needs BOARD_NAME.
+- connected: true
+  id: generic
+  product: generic
+  platform: ${BOARD_NAME}
+  runner: xsdb
+  serial_pty: "${BOARD_ROOT}scripts/serial_forward.sh"
+  pre_script: "${BOARD_ROOT}scripts/board_powercycle.sh"
+  script_param:
+    pre_script_timeout: 180

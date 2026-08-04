@@ -122,17 +122,16 @@ as in [Build an Application](#build-an-application) (trailing `/` recommended).
 ```bash
 export BOARD_ROOT=/path/to/zephyr-board-extensions/
 export HW_SERVER_URL=<hostname>:3121
+export BOARD_NAME=<board-name>
 
 west twister \
-  -p <board-name> \
+  -p ${BOARD_NAME} \
   --board-root ${BOARD_ROOT} \
-  --test-config ${BOARD_ROOT}/test_configs/<board-name>.yaml \
+  --test-config ${BOARD_ROOT}/test_configs/${BOARD_NAME}.yaml \
   --level sanity \
   --device-testing \
   --west-flash \
-  --west-runner xsdb \
-  --device-serial-pty "${BOARD_ROOT}/scripts/serial_forward.sh" \
-  --pre-script "${BOARD_ROOT}/scripts/board_powercycle.sh" \
+  --hardware-map <(envsubst < ${BOARD_ROOT}/scripts/hw_map.yaml.tmpl) \
   --detailed-skipped-report \
   --ignore-platform-key \
   --force-platform \
@@ -140,6 +139,17 @@ west twister \
   --retry-interval 60 \
   -O <output-dir>
 ```
+
+`--hardware-map` replaces `--west-runner`/`--device-serial-pty`/`--pre-script`:
+`scripts/hw_map.yaml.tmpl` is a generic template rendered on the fly with
+`envsubst` and passed via process substitution, so `BOARD_NAME` stays the only
+thing you substitute per board (`id`/`product` in the map are static labels,
+not used for device matching -- `serial_pty` handles that). The pre-script
+timeout defaults to 180s via `pre_script_timeout` in the map, which is not
+otherwise overridable when passing `--pre-script` directly (it is hardcoded
+to 60s in that path). To override the default, edit `pre_script_timeout` in
+`scripts/hw_map.yaml.tmpl` directly (or point `--hardware-map` at your own
+copy of it).
 
 To retry only failures from a previous run, add `--only-failed` and reuse the
 same `-O <output-dir>` (still pass `--retry-failed` / `--retry-interval` if

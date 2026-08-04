@@ -4,7 +4,7 @@
 # Power cycle script using expect
 # Waits for systest prompt between commands
 
-set timeout 60
+set timeout 120
 
 # Get environment variables
 set hw_server $env(HW_SERVER_URL)
