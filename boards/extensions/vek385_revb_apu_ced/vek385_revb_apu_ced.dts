@@ -8,7 +8,7 @@
 
 /dts-v1/;
 / {
-        compatible = "xlnx,vek385_1-microblaze";
+        compatible = "xlnx,vek385_1";
         model = "AMD Versal Gen 2";
         #address-cells = <0x2>;
         #size-cells = <0x2>;
@@ -97,7 +97,7 @@
                 serial2 = "/amba_pl/serial@b2000000";
                 ethernet0 = "/axi/ethernet@f1a60000";
                 ufs0 = "/axi/ufs@f10b0000";
-                rtc = "/axi/rtc@f12a0000";
+                rtc = "/axi/rtc@f12a0000/rtc-counter";
         };
 
         timer: timer {
@@ -112,8 +112,6 @@
                 #size-cells = <0x2>;
                 ranges;
                 interrupt-parent = <&gic>;
-                // check imux entries
-                /* Proxy Interrupt Controller */
 
                 mmi_gpu_slcr@ed720000 {
                         reg = <0x0 0xed720000 0x0 0x20000>;
@@ -365,7 +363,13 @@
                         interrupt-parent = <&gic>;
                         interrupts = <0x0 0xc8 0x4 0xa0 0x0 0xc9 0x4 0xa0>;
                         interrupt-names = "alarm", "sec";
-                        clock-frequency = <0x7fff>;
+                        clock-frequency = <0x8000>;
+
+                        rtc-counter {
+                                compatible = "zephyr,rtc-counter";
+                                status = "okay";
+                                alarms-count = <0x1>;
+                        };
                 };
 
                 serial0: serial@f1920000 {

@@ -9,7 +9,7 @@
 
 /dts-v1/;
 / {
-        compatible = "xlnx,vmk180-microblaze";
+        compatible = "xlnx,vmk180";
         #address-cells = <0x2>;
         #size-cells = <0x2>;
         model = "Xilinx Versal";
@@ -38,7 +38,6 @@
                 ranges;
                 interrupt-parent = <&gic_r5>;
                 bootph-all;
-                /* Proxy Interrupt Controller */
 
                 can1: can@ff070000 {
                         compatible = "xlnx,canfd-2.0";
@@ -256,7 +255,13 @@
                         interrupt-names = "alarm", "sec";
                         interrupts = <0x0 0x8e 0x4 0xa0 0x0 0x8f 0x4 0xa0>;
                         interrupt-parent = <&gic_r5>;
-                        clock-frequency = <0x7fff>;
+                        clock-frequency = <0x8000>;
+
+                        rtc-counter {
+                                compatible = "zephyr,rtc-counter";
+                                status = "okay";
+                                alarms-count = <0x1>;
+                        };
                 };
 
                 sdhci1: mmc@f1050000 {
@@ -451,7 +456,7 @@
                 i2c1 = "/axi/i2c@ff030000";
                 ethernet0 = "/axi/ethernet@ff0c0000";
                 watchdog0 = "/axi/watchdog@ff120000";
-                rtc = "/axi/rtc@f12a0000";
+                rtc = "/axi/rtc@f12a0000/rtc-counter";
         };
 
         can1_ref_clock: can1_ref_clock {

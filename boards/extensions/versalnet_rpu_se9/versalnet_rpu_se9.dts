@@ -38,7 +38,7 @@
                 mmc0 = "/axi/mmc@f1040000";
                 i2c0 = "/axi/i2c@f1940000";
                 i2c1 = "/axi/i2c@f1950000";
-                rtc = "/axi/rtc@f12a0000";
+                rtc = "/axi/rtc@f12a0000/rtc-counter";
                 ethernet0 = "/axi/ethernet@f19e0000";
                 watchdog0 = "/axi/watchdog@ecc10000";
         };
@@ -55,7 +55,6 @@
                 #size-cells = <0x2>;
                 ranges;
                 interrupt-parent = <&gic_r52>;
-                /* Proxy Interrupt Controller */
 
                 adma0: dma-controller@ebd00000 {
                         compatible = "xlnx,zynqmp-dma-1.0";
@@ -347,7 +346,13 @@
                         interrupt-parent = <&gic_r52>;
                         interrupts = <0x0 0xc8 0x4 0xa0 0x0 0xc9 0x4 0xa0>;
                         interrupt-names = "alarm", "sec";
-                        clock-frequency = <0x7fff>;
+                        clock-frequency = <0x8000>;
+
+                        rtc-counter {
+                                compatible = "zephyr,rtc-counter";
+                                status = "okay";
+                                alarms-count = <0x1>;
+                        };
                 };
 
                 sdhci0: mmc@f1040000 {
