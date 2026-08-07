@@ -4,6 +4,7 @@
  * Copyright (C) 2022, Xilinx, Inc.
  * Copyright (C) 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
  *
+ * Michal Simek <michal.simek@amd.com>
  */
 
 /dts-v1/;
@@ -20,12 +21,10 @@
         pruned-sdt = <0x1>;
 
         cpus_r52_0: cpus {
-                phandle = <0xb5>;
                 #address-cells = <0x1>;
                 #size-cells = <0x0>;
 
                 psx_cortexr52_0: cpu@0 {
-                        phandle = <0xb6>;
                         compatible = "arm,cortex-r52";
                         device_type = "cpu";
                         reg = <0x0>;
@@ -37,116 +36,121 @@
                 serial0 = "/axi/serial@f1920000";
                 mmc0 = "/axi/mmc@f1040000";
                 mmc1 = "/axi/mmc@f1050000";
-                rtc = "/axi/rtc@f12a0000";
+                rtc = "/axi/rtc@f12a0000/rtc-counter";
+                ethernet0 = "/axi/ethernet@f19e0000";
                 watchdog0 = "/axi/watchdog@ecc10000";
         };
 
         timer: timer {
-                phandle = <0xd1>;
                 compatible = "arm,armv8-timer";
                 interrupts = <0x1 0xd 0x4 0xa4 0x1 0xe 0x4 0xa4 0x1 0xb 0x4 0xa4 0x1 0xa 0x4 0xa4>;
         };
 
         amba: axi {
-                phandle = <0x2>;
                 compatible = "simple-bus";
                 bootph-all;
                 #address-cells = <0x2>;
                 #size-cells = <0x2>;
                 ranges;
                 interrupt-parent = <&gic_r52>;
-                /* Proxy Interrupt Controller */
 
                 adma0: dma-controller@ebd00000 {
-                        phandle = <0x2d>;
                         compatible = "xlnx,zynqmp-dma-1.0";
                         reg = <0x0 0xebd00000 0x0 0x1000>;
                         interrupts = <0x0 0x48 0x4 0xa0>;
                         clock-names = "clk_main", "clk_apb";
                         #dma-cells = <0x1>;
-                        xlnx,bus-width = <0x40>;
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 
                 adma1: dma-controller@ebd10000 {
-                        phandle = <0x2e>;
                         compatible = "xlnx,zynqmp-dma-1.0";
                         reg = <0x0 0xebd10000 0x0 0x1000>;
                         interrupts = <0x0 0x49 0x4 0xa0>;
                         clock-names = "clk_main", "clk_apb";
                         #dma-cells = <0x1>;
-                        xlnx,bus-width = <0x40>;
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 
                 adma2: dma-controller@ebd20000 {
-                        phandle = <0x2f>;
                         compatible = "xlnx,zynqmp-dma-1.0";
                         reg = <0x0 0xebd20000 0x0 0x1000>;
                         interrupts = <0x0 0x4a 0x4 0xa0>;
                         clock-names = "clk_main", "clk_apb";
                         #dma-cells = <0x1>;
-                        xlnx,bus-width = <0x40>;
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 
                 adma3: dma-controller@ebd30000 {
-                        phandle = <0x30>;
                         compatible = "xlnx,zynqmp-dma-1.0";
                         reg = <0x0 0xebd30000 0x0 0x1000>;
                         interrupts = <0x0 0x4b 0x4 0xa0>;
                         clock-names = "clk_main", "clk_apb";
                         #dma-cells = <0x1>;
-                        xlnx,bus-width = <0x40>;
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 
                 adma4: dma-controller@ebd40000 {
-                        phandle = <0x31>;
                         compatible = "xlnx,zynqmp-dma-1.0";
                         reg = <0x0 0xebd40000 0x0 0x1000>;
                         interrupts = <0x0 0x4c 0x4 0xa0>;
                         clock-names = "clk_main", "clk_apb";
                         #dma-cells = <0x1>;
-                        xlnx,bus-width = <0x40>;
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 
                 adma5: dma-controller@ebd50000 {
-                        phandle = <0x32>;
                         compatible = "xlnx,zynqmp-dma-1.0";
                         reg = <0x0 0xebd50000 0x0 0x1000>;
                         interrupts = <0x0 0x4d 0x4 0xa0>;
                         clock-names = "clk_main", "clk_apb";
                         #dma-cells = <0x1>;
-                        xlnx,bus-width = <0x40>;
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 
                 adma6: dma-controller@ebd60000 {
-                        phandle = <0x33>;
                         compatible = "xlnx,zynqmp-dma-1.0";
                         reg = <0x0 0xebd60000 0x0 0x1000>;
                         interrupts = <0x0 0x4e 0x4 0xa0>;
                         clock-names = "clk_main", "clk_apb";
                         #dma-cells = <0x1>;
-                        xlnx,bus-width = <0x40>;
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 
                 adma7: dma-controller@ebd70000 {
-                        phandle = <0x34>;
                         compatible = "xlnx,zynqmp-dma-1.0";
                         reg = <0x0 0xebd70000 0x0 0x1000>;
                         interrupts = <0x0 0x4f 0x4 0xa0>;
                         clock-names = "clk_main", "clk_apb";
                         #dma-cells = <0x1>;
-                        xlnx,bus-width = <0x40>;
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 
+                gem0: ethernet@f19e0000 {
+                        compatible = "xlnx,gem-controller";
+                        status = "okay";
+                        reg = <0x0 0xf19e0000 0x0 0x1000>;
+
+                        gem0_mac: ethernet_mac {
+                                compatible = "xlnx,gem";
+                                status = "okay";
+                                clock-frequency = <0x773545d>;
+                                interrupts = <0x0 0x27 0x4 0xa0 0x0 0x27 0x4 0xa0>;
+                                amba-ahb-burst-length = <0x10>;
+                                hw-rx-buffer-size = <0x3>;
+                                hw-rx-buffer-offset = <0x0>;
+                                hw-tx-buffer-size-full;
+                                rx-buffer-descriptors = <0x20>;
+                                tx-buffer-descriptors = <0x20>;
+                                rx-buffer-size = <0x600>;
+                                tx-buffer-size = <0x600>;
+                                discard-rx-fcs;
+                                unicast-hash;
+                                local-mac-address = [00 0A 35 00 01 02];
+                        };
+                };
+
                 ipi1: mailbox@eb340000 {
-                        phandle = <0x99>;
                         compatible = "xlnx,mbox-versal-ipi-mailbox";
                         interrupt-parent = <&gic_r52>;
                         interrupts = <0x0 0x3a 0x4 0xa0>;
@@ -157,7 +161,6 @@
                         reg-names = "ctrl", "msg";
 
                         ipi_1_to_ipi_0: child@eb330000 {
-                                phandle = <0xea>;
                                 compatible = "xlnx,mbox-versal-ipi-dest-mailbox";
                                 #mbox-cells = <0x1>;
                                 xlnx,ipi-id = <0x2>;
@@ -166,7 +169,6 @@
                         };
 
                         ipi_1_to_ipi_1: child@eb340000 {
-                                phandle = <0xeb>;
                                 compatible = "xlnx,mbox-versal-ipi-dest-mailbox";
                                 #mbox-cells = <0x1>;
                                 xlnx,ipi-id = <0x3>;
@@ -175,7 +177,6 @@
                         };
 
                         ipi_1_to_ipi_2: child@eb350000 {
-                                phandle = <0xec>;
                                 compatible = "xlnx,mbox-versal-ipi-dest-mailbox";
                                 #mbox-cells = <0x1>;
                                 xlnx,ipi-id = <0x4>;
@@ -184,7 +185,6 @@
                         };
 
                         ipi_1_to_ipi_3: child@eb360000 {
-                                phandle = <0xed>;
                                 compatible = "xlnx,mbox-versal-ipi-dest-mailbox";
                                 #mbox-cells = <0x1>;
                                 xlnx,ipi-id = <0x5>;
@@ -193,7 +193,6 @@
                         };
 
                         ipi_1_to_ipi_4: child@eb370000 {
-                                phandle = <0xee>;
                                 compatible = "xlnx,mbox-versal-ipi-dest-mailbox";
                                 #mbox-cells = <0x1>;
                                 xlnx,ipi-id = <0x6>;
@@ -202,7 +201,6 @@
                         };
 
                         ipi_1_to_ipi_5: child@eb380000 {
-                                phandle = <0xef>;
                                 compatible = "xlnx,mbox-versal-ipi-dest-mailbox";
                                 #mbox-cells = <0x1>;
                                 xlnx,ipi-id = <0x7>;
@@ -211,7 +209,6 @@
                         };
 
                         ipi_1_to_ipi_pmc: child@eb320000 {
-                                phandle = <0xf0>;
                                 compatible = "xlnx,mbox-versal-ipi-dest-mailbox";
                                 #mbox-cells = <0x1>;
                                 xlnx,ipi-id = <0x1>;
@@ -220,7 +217,6 @@
                         };
 
                         ipi_1_to_ipi_pmc_nobuf: child@eb390000 {
-                                phandle = <0xf1>;
                                 compatible = "xlnx,mbox-versal-ipi-dest-mailbox";
                                 #mbox-cells = <0x1>;
                                 xlnx,ipi-id = <0x8>;
@@ -229,7 +225,6 @@
                         };
 
                         ipi_1_to_ipi_psm: child@eb310000 {
-                                phandle = <0xf2>;
                                 compatible = "xlnx,mbox-versal-ipi-dest-mailbox";
                                 #mbox-cells = <0x1>;
                                 xlnx,ipi-id = <0x0>;
@@ -239,18 +234,22 @@
                 };
 
                 rtc: rtc@f12a0000 {
-                        phandle = <0x5c>;
                         compatible = "xlnx,zynqmp-rtc";
                         status = "okay";
                         reg = <0x0 0xf12a0000 0x0 0x100>;
                         interrupt-parent = <&gic_r52>;
                         interrupts = <0x0 0xc8 0x4 0xa0 0x0 0xc9 0x4 0xa0>;
                         interrupt-names = "alarm", "sec";
-                        clock-frequency = <0x7fff>;
+                        clock-frequency = <0x8000>;
+
+                        rtc-counter {
+                                compatible = "zephyr,rtc-counter";
+                                status = "okay";
+                                alarms-count = <0x1>;
+                        };
                 };
 
                 sdhci0: mmc@f1040000 {
-                        phandle = <0x4d>;
                         compatible = "xlnx,versal-8.9a";
                         reg = <0x0 0xf1040000 0x0 0x10000>;
                         interrupts = <0x0 0xb8 0x4 0xa0>;
@@ -264,7 +263,6 @@
                 };
 
                 sdhci1: mmc@f1050000 {
-                        phandle = <0x4e>;
                         compatible = "xlnx,versal-8.9a";
                         reg = <0x0 0xf1050000 0x0 0x10000>;
                         interrupts = <0x0 0xba 0x4 0xa0>;
@@ -278,7 +276,6 @@
                 };
 
                 serial0: serial@f1920000 {
-                        phandle = <0x62>;
                         compatible = "arm,sbsa-uart";
                         status = "okay";
                         reg = <0x0 0xf1920000 0x0 0x1000>;
@@ -288,7 +285,6 @@
                 };
 
                 spi1: spi@f1970000 {
-                        phandle = <0x63>;
                         compatible = "cdns,spi";
                         status = "okay";
                         interrupt-parent = <&gic_r52>;
@@ -303,43 +299,161 @@
                         clocks = <&spi1_ref_clock>;
                 };
 
+                ttc0: timer@f1dc0000 {
+                        compatible = "xlnx,ttc";
+                        status = "disabled";
+                        timer-width = <0x20>;
+                        reg = <0x0 0xf1dc0000 0x0 0x1000>;
+                        clock-frequency = <0x8f0cba9>;
+                        #address-cells = <0x1>;
+                        #size-cells = <0x0>;
+
+                        ttc0_timer0: counter@0 {
+                                compatible = "xlnx,ttc-counter";
+                                reg = <0x0>;
+                                interrupts = <0x0 0x2b 0x4 0xa0>;
+                                status = "disabled";
+                        };
+
+                        ttc0_timer1: counter@1 {
+                                compatible = "xlnx,ttc-counter";
+                                reg = <0x1>;
+                                interrupts = <0x0 0x2c 0x4 0xa0>;
+                                status = "disabled";
+                        };
+
+                        ttc0_timer2: counter@2 {
+                                compatible = "xlnx,ttc-counter";
+                                reg = <0x2>;
+                                interrupts = <0x0 0x2d 0x4 0xa0>;
+                                status = "disabled";
+                        };
+                };
+
+                ttc1: timer@f1dd0000 {
+                        compatible = "xlnx,ttc";
+                        status = "disabled";
+                        timer-width = <0x20>;
+                        reg = <0x0 0xf1dd0000 0x0 0x1000>;
+                        clock-frequency = <0x8f0cba9>;
+                        #address-cells = <0x1>;
+                        #size-cells = <0x0>;
+
+                        ttc1_timer0: counter@0 {
+                                compatible = "xlnx,ttc-counter";
+                                reg = <0x0>;
+                                interrupts = <0x0 0x2e 0x4 0xa0>;
+                                status = "disabled";
+                        };
+
+                        ttc1_timer1: counter@1 {
+                                compatible = "xlnx,ttc-counter";
+                                reg = <0x1>;
+                                interrupts = <0x0 0x2f 0x4 0xa0>;
+                                status = "disabled";
+                        };
+
+                        ttc1_timer2: counter@2 {
+                                compatible = "xlnx,ttc-counter";
+                                reg = <0x2>;
+                                interrupts = <0x0 0x30 0x4 0xa0>;
+                                status = "disabled";
+                        };
+                };
+
+                ttc2: timer@f1de0000 {
+                        compatible = "xlnx,ttc";
+                        status = "disabled";
+                        timer-width = <0x20>;
+                        reg = <0x0 0xf1de0000 0x0 0x1000>;
+                        clock-frequency = <0x8f0cba9>;
+                        #address-cells = <0x1>;
+                        #size-cells = <0x0>;
+
+                        ttc2_timer0: counter@0 {
+                                compatible = "xlnx,ttc-counter";
+                                reg = <0x0>;
+                                interrupts = <0x0 0x31 0x4 0xa0>;
+                                status = "disabled";
+                        };
+
+                        ttc2_timer1: counter@1 {
+                                compatible = "xlnx,ttc-counter";
+                                reg = <0x1>;
+                                interrupts = <0x0 0x32 0x4 0xa0>;
+                                status = "disabled";
+                        };
+
+                        ttc2_timer2: counter@2 {
+                                compatible = "xlnx,ttc-counter";
+                                reg = <0x2>;
+                                interrupts = <0x0 0x33 0x4 0xa0>;
+                                status = "disabled";
+                        };
+                };
+
+                ttc3: timer@f1df0000 {
+                        compatible = "xlnx,ttc";
+                        status = "disabled";
+                        timer-width = <0x20>;
+                        reg = <0x0 0xf1df0000 0x0 0x1000>;
+                        clock-frequency = <0x8f0cba9>;
+                        #address-cells = <0x1>;
+                        #size-cells = <0x0>;
+
+                        ttc3_timer0: counter@0 {
+                                compatible = "xlnx,ttc-counter";
+                                reg = <0x0>;
+                                interrupts = <0x0 0x34 0x4 0xa0>;
+                                status = "disabled";
+                        };
+
+                        ttc3_timer1: counter@1 {
+                                compatible = "xlnx,ttc-counter";
+                                reg = <0x1>;
+                                interrupts = <0x0 0x35 0x4 0xa0>;
+                                status = "disabled";
+                        };
+
+                        ttc3_timer2: counter@2 {
+                                compatible = "xlnx,ttc-counter";
+                                reg = <0x2>;
+                                interrupts = <0x0 0x36 0x4 0xa0>;
+                                status = "disabled";
+                        };
+                };
+
                 wwdt0: watchdog@ecc10000 {
-                        phandle = <0x41>;
                         compatible = "xlnx,versal-wwdt-1.0", "xlnx,versal-wwdt";
                         reg = <0x0 0xecc10000 0x0 0x10000>;
                         clocks = <&wwdt0_ref_clock>;
                 };
 
                 wwdt1: watchdog@ecd10000 {
-                        phandle = <0x43>;
                         compatible = "xlnx,versal-wwdt-1.0", "xlnx,versal-wwdt";
                         reg = <0x0 0xecd10000 0x0 0x10000>;
                         clocks = <&wwdt1_ref_clock>;
                 };
 
                 wwdt2: watchdog@ece10000 {
-                        phandle = <0x45>;
                         compatible = "xlnx,versal-wwdt-1.0", "xlnx,versal-wwdt";
                         reg = <0x0 0xece10000 0x0 0x10000>;
                         clocks = <&wwdt2_ref_clock>;
                 };
 
                 wwdt3: watchdog@ecf10000 {
-                        phandle = <0x47>;
                         compatible = "xlnx,versal-wwdt-1.0", "xlnx,versal-wwdt";
                         reg = <0x0 0xecf10000 0x0 0x10000>;
                         clocks = <&wwdt3_ref_clock>;
                 };
 
                 lpd_wwdt0: watchdog@ea420000 {
-                        phandle = <0x12>;
                         compatible = "xlnx,versal-wwdt-1.0", "xlnx,versal-wwdt";
                         reg = <0x0 0xea420000 0x0 0x10000>;
                         clocks = <&lpd_wwdt0_ref_clock>;
                 };
 
                 gic_r52: interrupt-controller@e2000000  {
-                        phandle = <0x9b>;
                         status = "okay";
                         reg = <0x0 0xe2000000 0x0 0x10000 0x0 0xe2100000 0x0 0x80000>;
                         interrupt-controller;
@@ -348,32 +462,29 @@
                 };
         };
 
-        axi_noc2_0_ddr_memory: memory@00000000 {
-                phandle = <0x4>;
+        chosen {
+                stdout-path = "serial0:115200n8";
+                zephyr,console = "serial0";
+                zephyr,shell-uart = "serial0";
+                zephyr,sram = "/memory@100000";
+        };
+
+        axi_noc2_0_ddr_memory: memory@100000 {
                 compatible = "xlnx,axi-noc2-1.0";
                 device_type = "memory";
                 reg = <0x0 0x100000 0x0 0x7ff00000>;
         };
 
-        psx_wizard_0_psxl_0_psx_ocm_ram_0_memory: memory@BBF00000 {
-                phandle = <0x7>;
+        psx_wizard_0_psxl_0_psx_ocm_ram_0_memory: memory@bbf00000 {
                 compatible = "xlnx,psx-ocm-ram-11.0", "mmio-sram";
                 device_type = "memory";
                 reg = <0x0 0xbbf00000 0x0 0x80000>;
         };
 
-        psx_wizard_0_psxl_0_psx_ocm_ram_1_memory: memory@BBF80000 {
-                phandle = <0x9a>;
+        psx_wizard_0_psxl_0_psx_ocm_ram_1_memory: memory@bbf80000 {
                 compatible = "xlnx,psx-ocm-ram-11.0", "mmio-sram";
                 device_type = "memory";
                 reg = <0x0 0xbbf80000 0x0 0x80000>;
-        };
-
-        chosen {
-                stdout-path = "serial0:115200n8";
-                zephyr,console = "serial0";
-                zephyr,shell-uart = "serial0";
-                zephyr,sram = "/memory@00000000";
         };
 
         adma_ref_clk: adma_ref_clk {
