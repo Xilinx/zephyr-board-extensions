@@ -422,25 +422,12 @@
                 };
         };
 
-        noc_ddr4_ddr_memory: memory@00000000 {
-                compatible = "xlnx,axi-noc-1.1";
-                xlnx,ip-name = "axi_noc";
-                device_type = "memory";
-                reg = <0x0 0x40000 0x0 0x7ffc0000>;
-                memory_type = "memory";
-        };
-
-        CIPS_0_pspmc_0_psv_ocm_ram_0_memory: memory@FFFC0000 {
-                compatible = "xlnx,psv-ocm-ram-0-1.0", "mmio-sram";
-                reg = <0x0 0xfffc0000 0x0 0x40000>;
-        };
-
         chosen {
                 stdout-path = "serial0:115200n8";
                 zephyr,console = "serial0";
                 zephyr,shell-uart = "serial0";
                 zephyr,canbus = "/axi/can@ff070000";
-                zephyr,sram = "/memory@00000000";
+                zephyr,sram = "/memory@40000";
         };
 
         aliases {
@@ -450,6 +437,19 @@
                 i2c1 = "/axi/i2c@ff030000";
                 ethernet0 = "/axi/ethernet@ff0c0000";
                 rtc = "/axi/rtc@f12a0000/rtc-counter";
+        };
+
+        noc_ddr4_ddr_memory: memory@40000 {
+                compatible = "xlnx,axi-noc-1.1";
+                xlnx,ip-name = "axi_noc";
+                device_type = "memory";
+                reg = <0x0 0x40000 0x0 0x7ffc0000>;
+                memory_type = "memory";
+        };
+
+        CIPS_0_pspmc_0_psv_ocm_ram_0_memory: memory@fffc0000 {
+                compatible = "xlnx,psv-ocm-ram-0-1.0", "mmio-sram";
+                reg = <0x0 0xfffc0000 0x0 0x40000>;
         };
 
         can1_ref_clock: can1_ref_clock {

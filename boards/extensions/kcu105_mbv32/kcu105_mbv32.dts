@@ -71,6 +71,9 @@
                 spi0 = "/soc/axi_quad_spi@44a00000";
                 i2c0 = "/soc/i2c@40800000";
                 watchdog0 = "/soc/watchdog@41a00000";
+                eeprom-0 = "/soc/i2c@40800000/i2c-mux@75/i2c@3/eeprom@54";
+                i2c-channel-0 = "/soc/i2c@40800000/i2c-mux@75/i2c@1";
+                i2c-channel-1 = "/soc/i2c@40800000/i2c-mux@75/i2c@3";
         };
 
         amba_pl: soc {
@@ -143,6 +146,37 @@
                         interrupt-parent = <&microblaze_riscv_0_axi_intc>;
                         compatible = "xlnx,xps-iic-2.1";
                         interrupts = <0x2 0x2>;
+                        status = "okay";
+
+                        i2c-mux@75 {
+                                compatible = "nxp,pca9544", "ti,tca9544a";
+                                reg = <0x75>;
+                                #address-cells = <0x1>;
+                                #size-cells = <0x0>;
+
+                                i2c@1 {
+                                        compatible = "ti,tca9544a-channel";
+                                        #address-cells = <0x1>;
+                                        #size-cells = <0x0>;
+                                        reg = <0x1>;
+                                };
+
+                                i2c@3 {
+                                        compatible = "ti,tca9544a-channel";
+                                        #address-cells = <0x1>;
+                                        #size-cells = <0x0>;
+                                        reg = <0x3>;
+
+                                        eeprom@54 {
+                                                compatible = "atmel,24c08", "atmel,at24";
+                                                reg = <0x54>;
+                                                size = <0x400>;
+                                                pagesize = <0x10>;
+                                                address-width = <0x8>;
+                                                timeout = <0x5>;
+                                        };
+                                };
+                        };
                 };
 
                 axi_quad_spi_0: axi_quad_spi@44a00000 {
@@ -156,6 +190,34 @@
                         compatible = "xlnx,xps-spi-2.00.a";
                         reg = <0x44a00000 0x10000>;
                         fifo-size = <0x100>;
+                        status = "okay";
+
+                        flash@0 {
+                                compatible = "jedec,spi-nor";
+                                reg = <0x0>;
+                                spi-max-frequency = <0x7a1200>;
+                                jedec-id = [20 BB 19];
+                                size = <0x8000000>;
+                                has-dpd;
+                                t-enter-dpd = <0x2710>;
+                                t-exit-dpd = <0x88b8>;
+
+                                partitions {
+                                        compatible = "fixed-partitions";
+                                        #address-cells = <0x1>;
+                                        #size-cells = <0x1>;
+
+                                        partition@0 {
+                                                label = "boot";
+                                                reg = <0x0 0x100000>;
+                                        };
+
+                                        partition@100000 {
+                                                label = "storage";
+                                                reg = <0x100000 0x7f00000>;
+                                        };
+                                };
+                        };
                 };
 
                 axi_timebase_wdt_0: watchdog@41a00000 {

@@ -263,7 +263,7 @@
 
                 ospi: spi@f1010000 {
                         compatible = "xlnx,versal-ospi-1.0";
-                        status = "okay";
+                        status = "disabled";
                         reg = <0x0 0xf1010000 0x0 0x10000 0x0 0xc0000000 0x0 0x20000000>;
                         interrupt-parent = <&gic_r52>;
                         interrupts = <0x0 0xb6 0x4 0xa0>;
@@ -271,6 +271,7 @@
                         cdns,fifo-width = <0x4>;
                         #address-cells = <0x1>;
                         #size-cells = <0x0>;
+                        clock-frequency = <0xbebba31>;
                 };
 
                 rtc: rtc@f12a0000 {
@@ -324,6 +325,152 @@
                         rx-fifo-depth = <0x80>;
                         fifo-width = <0x8>;
                         clocks = <&spi1_ref_clock>;
+
+                        flash@2 {
+                                compatible = "jedec,spi-nor";
+                                reg = <0x2>;
+                                spi-max-frequency = <0x7a1200>;
+                                jedec-id = [C2 25 36];
+                                size = <0x2000000>;
+                                has-dpd;
+                                t-enter-dpd = <0x2710>;
+                                t-exit-dpd = <0x88b8>;
+
+                                partitions {
+                                        compatible = "fixed-partitions";
+                                        #address-cells = <0x1>;
+                                        #size-cells = <0x1>;
+
+                                        partition@0 {
+                                                label = "storage";
+                                                reg = <0x0 0x2000000>;
+                                        };
+                                };
+                        };
+                };
+
+                ttc0: timer@f1dc0000 {
+                        compatible = "xlnx,ttc";
+                        status = "disabled";
+                        timer-width = <0x20>;
+                        reg = <0x0 0xf1dc0000 0x0 0x1000>;
+                        clock-frequency = <0x8f0cba9>;
+                        #address-cells = <0x1>;
+                        #size-cells = <0x0>;
+
+                        ttc0_timer0: counter@0 {
+                                compatible = "xlnx,ttc-counter";
+                                reg = <0x0>;
+                                interrupts = <0x0 0x2b 0x4 0xa0>;
+                                status = "disabled";
+                        };
+
+                        ttc0_timer1: counter@1 {
+                                compatible = "xlnx,ttc-counter";
+                                reg = <0x1>;
+                                interrupts = <0x0 0x2c 0x4 0xa0>;
+                                status = "disabled";
+                        };
+
+                        ttc0_timer2: counter@2 {
+                                compatible = "xlnx,ttc-counter";
+                                reg = <0x2>;
+                                interrupts = <0x0 0x2d 0x4 0xa0>;
+                                status = "disabled";
+                        };
+                };
+
+                ttc1: timer@f1dd0000 {
+                        compatible = "xlnx,ttc";
+                        status = "disabled";
+                        timer-width = <0x20>;
+                        reg = <0x0 0xf1dd0000 0x0 0x1000>;
+                        clock-frequency = <0x8f0cba9>;
+                        #address-cells = <0x1>;
+                        #size-cells = <0x0>;
+
+                        ttc1_timer0: counter@0 {
+                                compatible = "xlnx,ttc-counter";
+                                reg = <0x0>;
+                                interrupts = <0x0 0x2e 0x4 0xa0>;
+                                status = "disabled";
+                        };
+
+                        ttc1_timer1: counter@1 {
+                                compatible = "xlnx,ttc-counter";
+                                reg = <0x1>;
+                                interrupts = <0x0 0x2f 0x4 0xa0>;
+                                status = "disabled";
+                        };
+
+                        ttc1_timer2: counter@2 {
+                                compatible = "xlnx,ttc-counter";
+                                reg = <0x2>;
+                                interrupts = <0x0 0x30 0x4 0xa0>;
+                                status = "disabled";
+                        };
+                };
+
+                ttc2: timer@f1de0000 {
+                        compatible = "xlnx,ttc";
+                        status = "disabled";
+                        timer-width = <0x20>;
+                        reg = <0x0 0xf1de0000 0x0 0x1000>;
+                        clock-frequency = <0x8f0cba9>;
+                        #address-cells = <0x1>;
+                        #size-cells = <0x0>;
+
+                        ttc2_timer0: counter@0 {
+                                compatible = "xlnx,ttc-counter";
+                                reg = <0x0>;
+                                interrupts = <0x0 0x31 0x4 0xa0>;
+                                status = "disabled";
+                        };
+
+                        ttc2_timer1: counter@1 {
+                                compatible = "xlnx,ttc-counter";
+                                reg = <0x1>;
+                                interrupts = <0x0 0x32 0x4 0xa0>;
+                                status = "disabled";
+                        };
+
+                        ttc2_timer2: counter@2 {
+                                compatible = "xlnx,ttc-counter";
+                                reg = <0x2>;
+                                interrupts = <0x0 0x33 0x4 0xa0>;
+                                status = "disabled";
+                        };
+                };
+
+                ttc3: timer@f1df0000 {
+                        compatible = "xlnx,ttc";
+                        status = "disabled";
+                        timer-width = <0x20>;
+                        reg = <0x0 0xf1df0000 0x0 0x1000>;
+                        clock-frequency = <0x8f0cba9>;
+                        #address-cells = <0x1>;
+                        #size-cells = <0x0>;
+
+                        ttc3_timer0: counter@0 {
+                                compatible = "xlnx,ttc-counter";
+                                reg = <0x0>;
+                                interrupts = <0x0 0x34 0x4 0xa0>;
+                                status = "disabled";
+                        };
+
+                        ttc3_timer1: counter@1 {
+                                compatible = "xlnx,ttc-counter";
+                                reg = <0x1>;
+                                interrupts = <0x0 0x35 0x4 0xa0>;
+                                status = "disabled";
+                        };
+
+                        ttc3_timer2: counter@2 {
+                                compatible = "xlnx,ttc-counter";
+                                reg = <0x2>;
+                                interrupts = <0x0 0x36 0x4 0xa0>;
+                                status = "disabled";
+                        };
                 };
 
                 wwdt0: watchdog@ecc10000 {
@@ -363,151 +510,31 @@
                         #interrupt-cells = <0x4>;
                         compatible = "arm,gic-v3", "arm,gic";
                 };
-
-                ttc0_timer0: counter0@f1dc0000 {
-                        compatible = "xlnx,ttc-counter";
-                        clock-frequency = <0x8f0cba9>;
-                        reg = <0x0 0xf1dc0000 0x0 0x1000>;
-                        interrupt-parent = <&gic_r52>;
-                        timer-id = <0x0>;
-                        interrupts = <0x0 0x2b 0x4 0xa0>;
-                        timer-width = <0x20>;
-                };
-
-                ttc0_timer1: counter1@f1dc0000 {
-                        compatible = "xlnx,ttc-counter";
-                        clock-frequency = <0x8f0cba9>;
-                        reg = <0x0 0xf1dc0000 0x0 0x1000>;
-                        interrupt-parent = <&gic_r52>;
-                        timer-id = <0x1>;
-                        interrupts = <0x0 0x2c 0x4 0xa0>;
-                        timer-width = <0x20>;
-                };
-
-                ttc0_timer2: counter2@f1dc0000 {
-                        compatible = "xlnx,ttc-counter";
-                        clock-frequency = <0x8f0cba9>;
-                        reg = <0x0 0xf1dc0000 0x0 0x1000>;
-                        interrupt-parent = <&gic_r52>;
-                        timer-id = <0x2>;
-                        interrupts = <0x0 0x2d 0x4 0xa0>;
-                        timer-width = <0x20>;
-                };
-
-                ttc1_timer0: counter0@f1dd0000 {
-                        compatible = "xlnx,ttc-counter";
-                        clock-frequency = <0x8f0cba9>;
-                        reg = <0x0 0xf1dd0000 0x0 0x1000>;
-                        interrupt-parent = <&gic_r52>;
-                        timer-id = <0x0>;
-                        interrupts = <0x0 0x2e 0x4 0xa0>;
-                        timer-width = <0x20>;
-                };
-
-                ttc1_timer1: counter1@f1dd0000 {
-                        compatible = "xlnx,ttc-counter";
-                        clock-frequency = <0x8f0cba9>;
-                        reg = <0x0 0xf1dd0000 0x0 0x1000>;
-                        interrupt-parent = <&gic_r52>;
-                        timer-id = <0x1>;
-                        interrupts = <0x0 0x2f 0x4 0xa0>;
-                        timer-width = <0x20>;
-                };
-
-                ttc1_timer2: counter2@f1dd0000 {
-                        compatible = "xlnx,ttc-counter";
-                        clock-frequency = <0x8f0cba9>;
-                        reg = <0x0 0xf1dd0000 0x0 0x1000>;
-                        interrupt-parent = <&gic_r52>;
-                        timer-id = <0x2>;
-                        interrupts = <0x0 0x30 0x4 0xa0>;
-                        timer-width = <0x20>;
-                };
-
-                ttc2_timer0: counter0@f1de0000 {
-                        compatible = "xlnx,ttc-counter";
-                        clock-frequency = <0x8f0cba9>;
-                        reg = <0x0 0xf1de0000 0x0 0x1000>;
-                        interrupt-parent = <&gic_r52>;
-                        timer-id = <0x0>;
-                        interrupts = <0x0 0x31 0x4 0xa0>;
-                        timer-width = <0x20>;
-                };
-
-                ttc2_timer1: counter1@f1de0000 {
-                        compatible = "xlnx,ttc-counter";
-                        clock-frequency = <0x8f0cba9>;
-                        reg = <0x0 0xf1de0000 0x0 0x1000>;
-                        interrupt-parent = <&gic_r52>;
-                        timer-id = <0x1>;
-                        interrupts = <0x0 0x32 0x4 0xa0>;
-                        timer-width = <0x20>;
-                };
-
-                ttc2_timer2: counter2@f1de0000 {
-                        compatible = "xlnx,ttc-counter";
-                        clock-frequency = <0x8f0cba9>;
-                        reg = <0x0 0xf1de0000 0x0 0x1000>;
-                        interrupt-parent = <&gic_r52>;
-                        timer-id = <0x2>;
-                        interrupts = <0x0 0x33 0x4 0xa0>;
-                        timer-width = <0x20>;
-                };
-
-                ttc3_timer0: counter0@f1df0000 {
-                        compatible = "xlnx,ttc-counter";
-                        clock-frequency = <0x8f0cba9>;
-                        reg = <0x0 0xf1df0000 0x0 0x1000>;
-                        interrupt-parent = <&gic_r52>;
-                        timer-id = <0x0>;
-                        interrupts = <0x0 0x34 0x4 0xa0>;
-                        timer-width = <0x20>;
-                };
-
-                ttc3_timer1: counter1@f1df0000 {
-                        compatible = "xlnx,ttc-counter";
-                        clock-frequency = <0x8f0cba9>;
-                        reg = <0x0 0xf1df0000 0x0 0x1000>;
-                        interrupt-parent = <&gic_r52>;
-                        timer-id = <0x1>;
-                        interrupts = <0x0 0x35 0x4 0xa0>;
-                        timer-width = <0x20>;
-                };
-
-                ttc3_timer2: counter2@f1df0000 {
-                        compatible = "xlnx,ttc-counter";
-                        clock-frequency = <0x8f0cba9>;
-                        reg = <0x0 0xf1df0000 0x0 0x1000>;
-                        interrupt-parent = <&gic_r52>;
-                        timer-id = <0x2>;
-                        interrupts = <0x0 0x36 0x4 0xa0>;
-                        timer-width = <0x20>;
-                };
-        };
-
-        axi_noc2_0_ddr_memory: memory@00000000 {
-                compatible = "xlnx,axi-noc2-1.0";
-                device_type = "memory";
-                reg = <0x0 0x100000 0x0 0x7ff00000>;
-        };
-
-        psx_wizard_0_psxl_0_psx_ocm_ram_0_memory: memory@BBF00000 {
-                compatible = "xlnx,psx-ocm-ram-11.0", "mmio-sram";
-                device_type = "memory";
-                reg = <0x0 0xbbf00000 0x0 0x80000>;
-        };
-
-        psx_wizard_0_psxl_0_psx_ocm_ram_1_memory: memory@BBF80000 {
-                compatible = "xlnx,psx-ocm-ram-11.0", "mmio-sram";
-                device_type = "memory";
-                reg = <0x0 0xbbf80000 0x0 0x80000>;
         };
 
         chosen {
                 stdout-path = "serial0:115200n8";
                 zephyr,console = "serial0";
                 zephyr,shell-uart = "serial0";
-                zephyr,sram = "/memory@00000000";
+                zephyr,sram = "/memory@100000";
+        };
+
+        axi_noc2_0_ddr_memory: memory@100000 {
+                compatible = "xlnx,axi-noc2-1.0";
+                device_type = "memory";
+                reg = <0x0 0x100000 0x0 0x7ff00000>;
+        };
+
+        psx_wizard_0_psxl_0_psx_ocm_ram_0_memory: memory@bbf00000 {
+                compatible = "xlnx,psx-ocm-ram-11.0", "mmio-sram";
+                device_type = "memory";
+                reg = <0x0 0xbbf00000 0x0 0x80000>;
+        };
+
+        psx_wizard_0_psxl_0_psx_ocm_ram_1_memory: memory@bbf80000 {
+                compatible = "xlnx,psx-ocm-ram-11.0", "mmio-sram";
+                device_type = "memory";
+                reg = <0x0 0xbbf80000 0x0 0x80000>;
         };
 
         adma_ref_clk: adma_ref_clk {

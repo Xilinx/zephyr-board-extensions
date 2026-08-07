@@ -77,6 +77,7 @@
                 serial1 = "/soc/serial@40610000";
                 serial2 = "/soc/serial@40620000";
                 i2c0 = "/soc/i2c@40800000";
+                eeprom-0 = "/soc/i2c@40800000/eeprom@50";
         };
 
         amba_pl: soc {
@@ -160,6 +161,16 @@
                         interrupt-parent = <&microblaze_riscv_0_axi_intc>;
                         compatible = "xlnx,xps-iic-2.1";
                         interrupts = <0x1 0x2>;
+
+                        eeprom@50 {
+                                compatible = "atmel,at24";
+                                status = "okay";
+                                reg = <0x50>;
+                                size = <0x2000>;
+                                pagesize = <0x20>;
+                                address-width = <0x10>;
+                                timeout = <0x5>;
+                        };
                 };
 
                 axi_timer_0: timer@41c00000 {
