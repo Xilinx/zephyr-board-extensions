@@ -116,6 +116,21 @@
                                 interrupts = <0x1 0x0>;
                                 interrupt-parent = <&microblaze_riscv_0_axi_intc>;
                                 compatible = "xlnx,xps-ethernetlite-3.00.a-mac";
+                                phy-handle = <&ddr3_sdram_memory>;
+                        };
+
+                        mdio {
+                                #address-cells = <0x1>;
+                                #size-cells = <0x0>;
+                                compatible = "xlnx,xps-ethernetlite-3.00.a-mdio";
+                                status = "okay";
+
+                                phy@7 {
+                                        compatible = "ethernet-phy";
+                                        reg = <0x7>;
+                                        default-speeds = "10BASE Half-Duplex", "10BASE Full-Duplex", "100BASE Half-Duplex", "100BASE Full-Duplex";
+                                        status = "okay";
+                                };
                         };
                 };
 
