@@ -25,6 +25,7 @@ Usage:
         --config board_config.yaml \\
         [--boards board1,board2,...] \\
         [--work-dir /tmp/board_regen] \\
+        [--lopper-path /path/to/lopper] \\
         [--dry-run]
 """
 
@@ -311,13 +312,20 @@ def generate_sdt(sdtgen_path, xsa_path, output_sdt_dir, dry_run=False):
 # ---------------------------------------------------------------------------
 # Step 2 – west lopper-command
 # ---------------------------------------------------------------------------
-def run_lopper_command(zephyr_ws, processor, sdt_path, board_overlay_input=None, dry_run=False):
+def run_lopper_command(zephyr_ws, processor, sdt_path, board_overlay_input=None, dry_run=False,
+                        lopper_path=None):
     """
     Run:  west lopper-command -p <processor> -s <sdt_path> [-o <overlay>] -w <zephyr_root>
+                               [--lopper-path <lopper_path>]
 
     *zephyr_ws* must be the Zephyr manifest project directory (contains west.yml). Current
     Zephyr west extensions write DTS/overlay (and related soc/ files) into that tree—not into
     a separate output directory.
+
+    *lopper_path* is forwarded as `west lopper-command`'s `--lopper-path` (a lopper binary
+    executable, or a lopper source directory to pip-install into the current venv). If not
+    given, `west lopper-command` falls back to its own resolution (LOPPER_PATH env var,
+    `lopper` already in PATH, or `west update lopper` + `west lopper-install`).
 
     Returns (dts_path | None, overlay_path | None) copied from deterministic paths under
     boards/amd/ (see zephyr_lopper_board_artifacts).
@@ -343,6 +351,8 @@ def run_lopper_command(zephyr_ws, processor, sdt_path, board_overlay_input=None,
     cmd = f"west lopper-command -p {processor} -s {sdt_path} -w {zephyr_root}"
     if board_overlay_input:
         cmd += f" -o {board_overlay_input}"
+    if lopper_path:
+        cmd += f" --lopper-path {lopper_path}"
 
     env_extra = {"LOPPER_DTC_FLAGS": "-b 0 -@"}
 
@@ -522,6 +532,7 @@ def process_boards(args):
     log.info("Boards          : %s", ", ".join(boards_to_process))
     log.info("Work dir        : %s", args.work_dir)
     log.info("Dry run         : %s", args.dry_run)
+    log.info("Lopper path     : %s", args.lopper_path or "(default resolution)")
     log.info("")
 
     work_dir = Path(args.work_dir)
@@ -607,6 +618,7 @@ def process_boards(args):
             sdt_dts,
             board_overlay_input=overlay_input,
             dry_run=args.dry_run,
+            lopper_path=args.lopper_path,
         )
 
         if gen_dts is None:
@@ -739,6 +751,14 @@ Example:
         "--work-dir",
         default=None,
         help="Temporary working directory for intermediate artifacts (default: /tmp/board_regen_<pid>)",
+    )
+    parser.add_argument(
+        "--lopper-path",
+        default=os.environ.get("LOPPER_PATH"),
+        help="Path to an external lopper binary executable, or a lopper source directory "
+             "(pip-installed into the current venv). Forwarded as `west lopper-command`'s "
+             "--lopper-path for every board processed. Defaults to the LOPPER_PATH environment "
+             "variable if set; otherwise west lopper-command falls back to its own resolution.",
     )
     parser.add_argument(
         "--dry-run",
