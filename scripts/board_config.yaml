@@ -17,6 +17,20 @@
 #                    zephyr,console / zephyr,shell-uart from serial0 to this alias in the
 #                    generated .dts only (hardware UART for the board).
 #   skip_regeneration   : (OPTIONAL) If true, this board is omitted from regen (hand-maintained DTS).
+#   variants       : (OPTIONAL) List of additional Zephyr board variants to regenerate alongside
+#                    the base board. Each entry reuses the board's XSA/SDT (no extra sdtgen run)
+#                    but gets its own lopper invocation and output files named
+#                    <board_name>_<name>.dts / .overlay. Fields per variant:
+#                      name                : (REQUIRED) output-file suffix, e.g. "mmc" or
+#                                            "amd_versalnet_rpu_ospi".
+#                      board_overlay       : (OPTIONAL) filename under boards/zephyr_board_dts/,
+#                                            or "none" to pass no -o to lopper. Defaults to
+#                                            "none" if omitted (variants do NOT auto-detect an
+#                                            overlay, to avoid accidentally reusing the base
+#                                            board's overlay).
+#                      chosen_serial_alias : (OPTIONAL) overrides the board-level value for this
+#                                            variant only.
+#                      skip_regeneration   : (OPTIONAL) skip just this variant.
 #
 # To find valid processor names for a board, you can run sdtgen + lopper cpulist
 # against its XSA, or consult the SDT system-top.dts for CPU node names.
@@ -84,9 +98,20 @@ boards:
   versalnet_rpu_se7:
     processor: "psx_cortexr52_0"
     board_overlay: "tenzing2_se7.dts"
+    variants:
+      # versalnet_rpu_se7/amd_versalnet_rpu/ospi -> versalnet_rpu_se7_amd_versalnet_rpu_ospi.dts
+      - name: "amd_versalnet_rpu_ospi"
+        board_overlay: "tenzing2_se7_ospi.dts"
 
   versalnet_rpu_se8:
     processor: "psx_cortexr52_0"
+    variants:
+      # versalnet_rpu_se8/amd_versalnet_rpu/mmc -> versalnet_rpu_se8_mmc.dts
+      - name: "mmc"
+        board_overlay: "none"
+      # versalnet_rpu_se8/amd_versalnet_rpu/sdmmc -> versalnet_rpu_se8_sdmmc.dts
+      - name: "sdmmc"
+        board_overlay: "none"
 
   versalnet_rpu_se9:
     processor: "psx_cortexr52_0"

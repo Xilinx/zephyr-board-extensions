@@ -14,7 +14,11 @@ boards in the zephyr-board-extensions repo by:
      relevant artifacts into the extensions repo.
   3. Overwriting the originals in the board extension repo when generation succeeds, stripping
      ``phandle = <...>;`` lines from the copied ``.dts`` / ``.overlay`` text.
-  4. Restoring the Zephyr repository working tree (git restore + git clean on Lopper-touched
+  4. Regenerating any configured board *variants* (see ``variants:`` in board_config.yaml) the
+     same way, reusing the board's already-generated SDT — each variant gets its own lopper
+     invocation (its own ``-o`` overlay, or none) and its own
+     ``<board_name>_<variant_name>.dts`` / ``.overlay`` output files.
+  5. Restoring the Zephyr repository working tree (git restore + git clean on Lopper-touched
      paths) so the manifest checkout is left clean.  Use --no-restore-zephyr to skip this step.
 
 Usage:
@@ -160,6 +164,41 @@ def load_config(config_path):
     with open(config_path, "r") as fh:
         data = yaml.safe_load(fh)
     return data or {}
+
+
+def resolve_overlay_input(overlay_cfg, board_name, xsa, overlay_dir, log_prefix=""):
+    """
+    Resolve a ``board_overlay`` config value to a Path (or None), for either a board or one of
+    its variants.
+
+    - ``overlay_cfg == "none"`` (case-insensitive): overlay explicitly disabled.
+    - ``overlay_cfg`` set to a filename: resolved relative to *overlay_dir*.
+    - ``overlay_cfg`` unset (None): auto-detect from the XSA/board name via find_board_overlay.
+    """
+    if overlay_cfg and str(overlay_cfg).lower() == "none":
+        log.info("  %sBoard overlay: explicitly disabled in config", log_prefix)
+        return None
+
+    if overlay_cfg:
+        if not overlay_dir:
+            log.warning("  %sboard_overlay set in config but no overlay dir available", log_prefix)
+            return None
+        candidate = overlay_dir / overlay_cfg
+        if candidate.is_file():
+            log.info("  %sBoard overlay (from config): %s", log_prefix, candidate)
+            return candidate
+        log.warning("  %sBoard overlay '%s' from config not found at %s", log_prefix, overlay_cfg, candidate)
+        return None
+
+    # Auto-detect
+    if overlay_dir:
+        found = find_board_overlay(board_name, xsa, overlay_dir)
+        if found:
+            log.info("  %sBoard overlay (auto-detected): %s", log_prefix, found)
+        else:
+            log.info("  %sNo matching board overlay found in %s", log_prefix, overlay_dir)
+        return found
+    return None
 
 
 def zephyr_lopper_board_artifacts(zephyr_root: Path, processor: str):
@@ -575,30 +614,9 @@ def process_boards(args):
 
         # --- Resolve board overlay for -o flag ---
         # Priority: 1) board_overlay in config  2) auto-detect from overlays dir
-        overlay_cfg = bcfg.get("board_overlay")
-        overlay_input = None
-
-        if overlay_cfg and overlay_cfg.lower() == "none":
-            log.info("  Board overlay: explicitly disabled in config")
-        elif overlay_cfg:
-            # Config specifies a filename — resolve relative to overlay_dir
-            if overlay_dir:
-                candidate = overlay_dir / overlay_cfg
-                if candidate.is_file():
-                    overlay_input = candidate
-                    log.info("  Board overlay (from config): %s", overlay_input)
-                else:
-                    log.warning("  Board overlay '%s' from config not found at %s", overlay_cfg, candidate)
-            else:
-                log.warning("  board_overlay set in config but no overlay dir available")
-        else:
-            # Auto-detect
-            if overlay_dir:
-                overlay_input = find_board_overlay(board_name, xsa, overlay_dir)
-                if overlay_input:
-                    log.info("  Board overlay (auto-detected): %s", overlay_input)
-                else:
-                    log.info("  No matching board overlay found in %s", overlay_dir)
+        overlay_input = resolve_overlay_input(
+            bcfg.get("board_overlay"), board_name, xsa, overlay_dir,
+        )
 
         board_work = work_dir / board_name
         board_work.mkdir(parents=True, exist_ok=True)
@@ -652,6 +670,60 @@ def process_boards(args):
             board_cfg=bcfg,
         )
         results["success"].append((board_name, overwritten))
+
+        # --- Step 4: Variants ---
+        # A board may ship additional Zephyr board variants (e.g. se7/ospi, se8/mmc+sdmmc).
+        # Each variant reuses the SAME sdt_dts generated above (Step 1) — no extra sdtgen run —
+        # but gets its own lopper invocation (own -o overlay, or none) and its own output files
+        # named <board_name>_<variant_name>.dts / .overlay.
+        for variant in bcfg.get("variants", []) or []:
+            variant_name = variant.get("name")
+            if not variant_name:
+                log.warning("  Variant entry missing 'name' for '%s' — SKIPPING", board_name)
+                continue
+
+            variant_label = f"{board_name} ({variant_name})"
+            if variant.get("skip_regeneration"):
+                log.warning("  [%s] skip_regeneration in config — SKIPPING", variant_label)
+                results["skipped"].append((variant_label, "skip_regeneration in config"))
+                continue
+
+            log.info("-" * 60)
+            log.info("Processing variant: %s", variant_label)
+
+            # Variants default to NO overlay (-o) unless explicitly configured — auto-detect is
+            # intentionally not used here to avoid accidentally picking up the base board's
+            # overlay for a variant that shouldn't have one.
+            variant_overlay_input = resolve_overlay_input(
+                variant.get("board_overlay", "none"), board_name, xsa, overlay_dir,
+                log_prefix=f"[{variant_name}] ",
+            )
+
+            v_gen_dts, v_gen_overlay = run_lopper_command(
+                zephyr_ws,
+                processor,
+                sdt_dts,
+                board_overlay_input=variant_overlay_input,
+                dry_run=args.dry_run,
+                lopper_path=args.lopper_path,
+            )
+
+            if v_gen_dts is None:
+                log.error("  lopper-command did not produce board.dts for '%s' — SKIPPING", variant_label)
+                results["failed"].append((variant_label, "lopper-command failed / no board.dts"))
+                continue
+
+            target_name = f"{board_name}_{variant_name}"
+            variant_cfg = {**bcfg, **{k: v for k, v in variant.items() if k != "name"}}
+            v_overwritten = overwrite_board_files(
+                board_dir,
+                target_name,
+                v_gen_dts,
+                v_gen_overlay,
+                dry_run=args.dry_run,
+                board_cfg=variant_cfg,
+            )
+            results["success"].append((variant_label, v_overwritten))
 
         if not args.no_restore_zephyr:
             restore_zephyr_tree(zephyr_ws, processor, dry_run=args.dry_run)
