@@ -87,7 +87,6 @@ boards:
 
   versalnet_rpu_se8:
     processor: "psx_cortexr52_0"
-    board_overlay: "tenzing2_se8.dts"
 
   versalnet_rpu_se9:
     processor: "psx_cortexr52_0"
