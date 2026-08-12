@@ -15,7 +15,6 @@ supported:
   - ufs
   - sdhc
   - watchdog
-  - rtc
   - can
   - dma
   - counter

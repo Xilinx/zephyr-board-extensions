@@ -17,6 +17,9 @@
 # - CANFD: Controller Area Network Flexible Data Rate
 #   Tests: sample.drivers.can.counter.xilinx_canfd, drivers.can.api, drivers.can.api.rtr
 #
+# - RTC: Real-Time Clock
+#   Tests: drivers.rtc.rtc_api.rtc_counter, sample.drivers.rtc
+#
 # Additional validated features:
 # - Timer/Counter: Tests: kernel.timer.monotonic
 # - Interrupt handling: Tests: arch.interrupt, arch.shared_interrupt
@@ -57,6 +60,8 @@ levels:
       - sample.drivers.can.counter.xilinx_canfd
       - drivers.can.api
       - drivers.can.api.rtr
+      - drivers.rtc.rtc_api.rtc_counter
+      - sample.drivers.rtc
   - name: sanity_and_system
     description: >
       Combined sanity and system level tests - runs both basic and comprehensive tests

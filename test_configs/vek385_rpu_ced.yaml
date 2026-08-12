@@ -14,9 +14,6 @@
 # - UFS (Universal Flash Storage): Storage subsystem driver
 #   Tests: ufs.ufs_api
 #
-# - RTC: Real-Time Clock
-#   Tests: drivers.rtc.rtc_api, drivers.rtc.rtc_api_helpers, drivers.rtc.rtc_utils
-#
 # Additional validated features:
 # - Timer/Counter: Tests: kernel.timer.monotonic
 # - Interrupt handling: Tests: arch.interrupt, arch.shared_interrupt
@@ -50,9 +47,6 @@ levels:
       - kernel.threads.apis
       - sample.drivers.mbox
       - ufs.ufs_api
-      - drivers.rtc.rtc_api
-      - drivers.rtc.rtc_api_helpers
-      - drivers.rtc.rtc_utils
       - sample.drivers.dma
       - sample.drivers.dma.scatter_gather
       - drivers.dma.chan_blen_transfer
