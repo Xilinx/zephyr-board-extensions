@@ -1,0 +1,79 @@
+/*
+ * Copyright (c) 2026 Advanced Micro Devices, Inc.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Xen DomU variant for AMD ZynqMP APU (ZCU102 and compatible platforms).
+ *
+ * Defines the minimal platform for running Zephyr as a Xen DomU guest:
+ *   - Single vCPU (arm,cortex-a53, reg=0)
+ *   - Xen-assigned memory (16 MiB @ 0x40000000)
+ *   - Virtual GIC-v2 at Xen-assigned addresses
+ *   - PSCI via HVC (Xen mediates)
+ *   - HVC console (always available, no passthrough needed)
+ *   - Xen hypervisor node
+ *
+ * All physical peripherals (UART, TTC, etc.) are disabled by default.
+ * Tests enable passthrough devices via board-specific overlays:
+ *   <test>/boards/zynqmp_apu_zynqmp_apu_xen_domu.overlay
+ *
+ * Memory, GIC, and hypervisor addresses are Xen-assigned and may vary.
+ * Use LIBXL_DEBUG_DUMP_DTB to verify on dom0:
+ *   LIBXL_DEBUG_DUMP_DTB=domu.dtb xl create zephyr_xenvm.cfg
+ *   dtc -I dtb -O dts domu.dtb
+ */
+
+/dts-v1/;
+#include <mem.h>
+#include <arm64/xilinx/zynqmp_a53.dtsi>
+#include <zephyr/dt-bindings/interrupt-controller/arm-gic.h>
+
+/ {
+	compatible = "xlnx,zynqmp";
+	model = "AMD ZynqMP APU Xen DomU (ZCU102)";
+
+	chosen {
+		zephyr,sram = &domu_ram;
+		zephyr,console = &xen_hvc;
+		zephyr,shell-uart = &xen_hvc;
+	};
+
+	xen_hvc: hvc {
+		compatible = "xen,hvc-uart";
+		status = "okay";
+	};
+
+	psci {
+		method = "hvc";
+	};
+
+	domu_ram: memory@40000000 {
+		device_type = "mmio-sram";
+		reg = <0x0 0x40000000 0x0 DT_SIZE_M(16)>;
+	};
+
+	hypervisor: hypervisor@38000000 {
+		compatible = "xen,xen";
+		reg = <0x0 0x38000000 0x0 0x1000000>;
+		interrupts = <GIC_PPI 15 IRQ_TYPE_EDGE IRQ_DEFAULT_PRIORITY>;
+		interrupt-parent = <&gic>;
+	};
+};
+
+&cpu0 {
+	compatible = "arm,cortex-a53";
+	reg = <0>;
+};
+
+&gic {
+	compatible = "arm,gic-v2", "arm,gic";
+	reg = <0x0 0x3001000 0x0 0x1000
+	       0x0 0x3002000 0x0 0x2000>;
+};
+
+&uart0 { status = "disabled"; };
+&uart1 { status = "disabled"; };
+&ttc0 { status = "disabled"; };
+&ttc1 { status = "disabled"; };
+&ttc2 { status = "disabled"; };
+&ttc3 { status = "disabled"; };
