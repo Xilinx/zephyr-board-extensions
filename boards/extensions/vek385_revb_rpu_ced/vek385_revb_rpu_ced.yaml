@@ -18,6 +18,7 @@ supported:
   - mbox
   - dma
   - can
+  - rtc
 testing:
   timeout_multiplier: 10
   ignore_tags:

@@ -25,7 +25,7 @@
 #        : drivers.watchdog.wdt_error_cases.xilinx_wwdt
 #
 # - RTC: Real-Time Clock
-#   Tests: drivers.rtc.rtc_api, drivers.rtc.rtc_api_helpers, drivers.rtc.rtc_utils
+#   Tests: drivers.rtc.rtc_api.rtc_counter, sample.drivers.rtc
 #
 # - CANFD: Controller Area Network Flexible Data Rate
 #   Tests: sample.drivers.can.counter.xilinx_canfd, drivers.can.api, drivers.can.api.rtr
@@ -69,9 +69,8 @@ levels:
       - drivers.watchdog.wdt_error_cases.xilinx_wwdt
       - drivers.dma.chan_blen_transfer
       - drivers.dma.chan_blen_transfer.low_footprint
-      - drivers.rtc.rtc_api
-      - drivers.rtc.rtc_api_helpers
-      - drivers.rtc.rtc_utils
+      - drivers.rtc.rtc_api.rtc_counter
+      - sample.drivers.rtc
       - drivers.dma.scatter_gather
       - sample.drivers.can.counter.xilinx_canfd
       - drivers.can.api
