@@ -9,3 +9,4 @@ board:
   - name: zynqmp_apu
     variants:
     - name: smp
+    - name: xen_domu
