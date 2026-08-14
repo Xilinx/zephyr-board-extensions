@@ -400,231 +400,28 @@
                         current-speed = <0x1c200>;
                 };
 
-                ipi0: ipi@ff300000 {
-                        status = "okay";
-                        compatible = "xlnx,zynqmp-ipi-mailbox";
-                        interrupt-parent = <&gic>;
-                        interrupts = <0x0 0x23 0x4 0xa0>;
-                        reg = <0x0 0xff300000 0x0 0x20>;
-                        #address-cells = <0x2>;
-                        #size-cells = <0x2>;
-                        local-ipi-id = <0x0>;
-                        reg-names = "host_ipi_reg";
-
-                        ipi_0_to_ipi_0: child@ff300000 {
-                                reg = <0x0 0xff990480 0x0 0x20 0x0 0xff9904a0 0x0 0x20 0x0 0xff990480 0x0 0x20 0x0 0xff9904a0 0x0 0x20>;
-                                reg-names = "local_request_region", "local_response_region", "remote_request_region", "remote_response_region";
-                                remote-ipi-id = <0x0>;
-                        };
-
-                        ipi_0_to_ipi_1: child@ff310000 {
-                                reg = <0x0 0xff990400 0x0 0x20 0x0 0xff990420 0x0 0x20 0x0 0xff990080 0x0 0x20 0x0 0xff9900a0 0x0 0x20>;
-                                reg-names = "local_request_region", "local_response_region", "remote_request_region", "remote_response_region";
-                                remote-ipi-id = <0x1>;
-                        };
-
-                        ipi_0_to_ipi_2: child@ff320000 {
-                                reg = <0x0 0xff990440 0x0 0x20 0x0 0xff990460 0x0 0x20 0x0 0xff990280 0x0 0x20 0x0 0xff9902a0 0x0 0x20>;
-                                reg-names = "local_request_region", "local_response_region", "remote_request_region", "remote_response_region";
-                                remote-ipi-id = <0x2>;
-                        };
-
-                        ipi_0_to_ipi_3: child@ff330000 {
-                                reg = <0x0 0xff9905c0 0x0 0x20 0x0 0xff9905e0 0x0 0x20 0x0 0xff990e80 0x0 0x20 0x0 0xff990ea0 0x0 0x20>;
-                                reg-names = "local_request_region", "local_response_region", "remote_request_region", "remote_response_region";
-                                remote-ipi-id = <0x3>;
-                        };
-
-                        ipi_0_to_ipi_4: child@ff331000 {
-                                reg = <0x0 0xff9905c0 0x0 0x20 0x0 0xff9905e0 0x0 0x20 0x0 0xff990e80 0x0 0x20 0x0 0xff990ea0 0x0 0x20>;
-                                reg-names = "local_request_region", "local_response_region", "remote_request_region", "remote_response_region";
-                                remote-ipi-id = <0x4>;
-                        };
-
-                        ipi_0_to_ipi_5: child@ff332000 {
-                                reg = <0x0 0xff9905c0 0x0 0x20 0x0 0xff9905e0 0x0 0x20 0x0 0xff990e80 0x0 0x20 0x0 0xff990ea0 0x0 0x20>;
-                                reg-names = "local_request_region", "local_response_region", "remote_request_region", "remote_response_region";
-                                remote-ipi-id = <0x5>;
-                        };
-
-                        ipi_0_to_ipi_6: child@ff333000 {
-                                reg = <0x0 0xff9905c0 0x0 0x20 0x0 0xff9905e0 0x0 0x20 0x0 0xff990e80 0x0 0x20 0x0 0xff990ea0 0x0 0x20>;
-                                reg-names = "local_request_region", "local_response_region", "remote_request_region", "remote_response_region";
-                                remote-ipi-id = <0x6>;
-                        };
-
-                        ipi_0_to_ipi_7: child@ff340000 {
-                                reg = <0x0 0xff9904c0 0x0 0x20 0x0 0xff9904e0 0x0 0x20 0x0 0xff990680 0x0 0x20 0x0 0xff9906a0 0x0 0x20>;
-                                reg-names = "local_request_region", "local_response_region", "remote_request_region", "remote_response_region";
-                                remote-ipi-id = <0x7>;
-                        };
-
-                        ipi_0_to_ipi_8: child@ff350000 {
-                                reg = <0x0 0xff990500 0x0 0x20 0x0 0xff990520 0x0 0x20 0x0 0xff990880 0x0 0x20 0x0 0xff9908a0 0x0 0x20>;
-                                reg-names = "local_request_region", "local_response_region", "remote_request_region", "remote_response_region";
-                                remote-ipi-id = <0x8>;
-                        };
-                };
-
-                ipi7: ipi@ff340000 {
-                        status = "okay";
-                        compatible = "xlnx,zynqmp-ipi-mailbox";
-                        interrupt-parent = <&gic>;
-                        interrupts = <0x0 0x1d 0x4 0xa0>;
-                        reg = <0x0 0xff340000 0x0 0x20>;
-                        #address-cells = <0x2>;
-                        #size-cells = <0x2>;
-                        local-ipi-id = <0x7>;
-                        reg-names = "host_ipi_reg";
-
-                        ipi_7_to_ipi_0: child@ff300000 {
-                                reg = <0x0 0xff990680 0x0 0x20 0x0 0xff9906a0 0x0 0x20 0x0 0xff9904c0 0x0 0x20 0x0 0xff9904e0 0x0 0x20>;
-                                reg-names = "local_request_region", "local_response_region", "remote_request_region", "remote_response_region";
-                                remote-ipi-id = <0x0>;
-                        };
-
-                        ipi_7_to_ipi_1: child@ff310000 {
-                                reg = <0x0 0xff990600 0x0 0x20 0x0 0xff990620 0x0 0x20 0x0 0xff9900c0 0x0 0x20 0x0 0xff9900e0 0x0 0x20>;
-                                reg-names = "local_request_region", "local_response_region", "remote_request_region", "remote_response_region";
-                                remote-ipi-id = <0x1>;
-                        };
-
-                        ipi_7_to_ipi_2: child@ff320000 {
-                                reg = <0x0 0xff990640 0x0 0x20 0x0 0xff990660 0x0 0x20 0x0 0xff9902c0 0x0 0x20 0x0 0xff9902e0 0x0 0x20>;
-                                reg-names = "local_request_region", "local_response_region", "remote_request_region", "remote_response_region";
-                                remote-ipi-id = <0x2>;
-                        };
-
-                        ipi_7_to_ipi_3: child@ff330000 {
-                                reg = <0x0 0xff9907c0 0x0 0x20 0x0 0xff9907e0 0x0 0x20 0x0 0xff990ec0 0x0 0x20 0x0 0xff990ee0 0x0 0x20>;
-                                reg-names = "local_request_region", "local_response_region", "remote_request_region", "remote_response_region";
-                                remote-ipi-id = <0x3>;
-                        };
-
-                        ipi_7_to_ipi_4: child@ff331000 {
-                                reg = <0x0 0xff9907c0 0x0 0x20 0x0 0xff9907e0 0x0 0x20 0x0 0xff990ec0 0x0 0x20 0x0 0xff990ee0 0x0 0x20>;
-                                reg-names = "local_request_region", "local_response_region", "remote_request_region", "remote_response_region";
-                                remote-ipi-id = <0x4>;
-                        };
-
-                        ipi_7_to_ipi_5: child@ff332000 {
-                                reg = <0x0 0xff9907c0 0x0 0x20 0x0 0xff9907e0 0x0 0x20 0x0 0xff990ec0 0x0 0x20 0x0 0xff990ee0 0x0 0x20>;
-                                reg-names = "local_request_region", "local_response_region", "remote_request_region", "remote_response_region";
-                                remote-ipi-id = <0x5>;
-                        };
-
-                        ipi_7_to_ipi_6: child@ff333000 {
-                                reg = <0x0 0xff9907c0 0x0 0x20 0x0 0xff9907e0 0x0 0x20 0x0 0xff990ec0 0x0 0x20 0x0 0xff990ee0 0x0 0x20>;
-                                reg-names = "local_request_region", "local_response_region", "remote_request_region", "remote_response_region";
-                                remote-ipi-id = <0x6>;
-                        };
-
-                        ipi_7_to_ipi_7: child@ff340000 {
-                                reg = <0x0 0xff9906c0 0x0 0x20 0x0 0xff9906e0 0x0 0x20 0x0 0xff9906c0 0x0 0x20 0x0 0xff9906e0 0x0 0x20>;
-                                reg-names = "local_request_region", "local_response_region", "remote_request_region", "remote_response_region";
-                                remote-ipi-id = <0x7>;
-                        };
-
-                        ipi_7_to_ipi_8: child@ff350000 {
-                                reg = <0x0 0xff990700 0x0 0x20 0x0 0xff990720 0x0 0x20 0x0 0xff9908c0 0x0 0x20 0x0 0xff9908e0 0x0 0x20>;
-                                reg-names = "local_request_region", "local_response_region", "remote_request_region", "remote_response_region";
-                                remote-ipi-id = <0x8>;
-                        };
-                };
-
-                ipi8: ipi@ff350000 {
-                        status = "okay";
-                        compatible = "xlnx,zynqmp-ipi-mailbox";
-                        interrupt-parent = <&gic>;
-                        interrupts = <0x0 0x1e 0x4 0xa0>;
-                        reg = <0x0 0xff350000 0x0 0x20>;
-                        #address-cells = <0x2>;
-                        #size-cells = <0x2>;
-                        local-ipi-id = <0x8>;
-                        reg-names = "host_ipi_reg";
-
-                        ipi_8_to_ipi_0: child@ff300000 {
-                                reg = <0x0 0xff990880 0x0 0x20 0x0 0xff9908a0 0x0 0x20 0x0 0xff990500 0x0 0x20 0x0 0xff990520 0x0 0x20>;
-                                reg-names = "local_request_region", "local_response_region", "remote_request_region", "remote_response_region";
-                                remote-ipi-id = <0x0>;
-                        };
-
-                        ipi_8_to_ipi_1: child@ff310000 {
-                                reg = <0x0 0xff990800 0x0 0x20 0x0 0xff990820 0x0 0x20 0x0 0xff990100 0x0 0x20 0x0 0xff990120 0x0 0x20>;
-                                reg-names = "local_request_region", "local_response_region", "remote_request_region", "remote_response_region";
-                                remote-ipi-id = <0x1>;
-                        };
-
-                        ipi_8_to_ipi_2: child@ff320000 {
-                                reg = <0x0 0xff990840 0x0 0x20 0x0 0xff990860 0x0 0x20 0x0 0xff990300 0x0 0x20 0x0 0xff990320 0x0 0x20>;
-                                reg-names = "local_request_region", "local_response_region", "remote_request_region", "remote_response_region";
-                                remote-ipi-id = <0x2>;
-                        };
-
-                        ipi_8_to_ipi_3: child@ff330000 {
-                                reg = <0x0 0xff9909c0 0x0 0x20 0x0 0xff9909e0 0x0 0x20 0x0 0xff990f00 0x0 0x20 0x0 0xff990f20 0x0 0x20>;
-                                reg-names = "local_request_region", "local_response_region", "remote_request_region", "remote_response_region";
-                                remote-ipi-id = <0x3>;
-                        };
-
-                        ipi_8_to_ipi_4: child@ff331000 {
-                                reg = <0x0 0xff9909c0 0x0 0x20 0x0 0xff9909e0 0x0 0x20 0x0 0xff990f00 0x0 0x20 0x0 0xff990f20 0x0 0x20>;
-                                reg-names = "local_request_region", "local_response_region", "remote_request_region", "remote_response_region";
-                                remote-ipi-id = <0x4>;
-                        };
-
-                        ipi_8_to_ipi_5: child@ff332000 {
-                                reg = <0x0 0xff9909c0 0x0 0x20 0x0 0xff9909e0 0x0 0x20 0x0 0xff990f00 0x0 0x20 0x0 0xff990f20 0x0 0x20>;
-                                reg-names = "local_request_region", "local_response_region", "remote_request_region", "remote_response_region";
-                                remote-ipi-id = <0x5>;
-                        };
-
-                        ipi_8_to_ipi_6: child@ff333000 {
-                                reg = <0x0 0xff9909c0 0x0 0x20 0x0 0xff9909e0 0x0 0x20 0x0 0xff990f00 0x0 0x20 0x0 0xff990f20 0x0 0x20>;
-                                reg-names = "local_request_region", "local_response_region", "remote_request_region", "remote_response_region";
-                                remote-ipi-id = <0x6>;
-                        };
-
-                        ipi_8_to_ipi_7: child@ff340000 {
-                                reg = <0x0 0xff9908c0 0x0 0x20 0x0 0xff9908e0 0x0 0x20 0x0 0xff990700 0x0 0x20 0x0 0xff990720 0x0 0x20>;
-                                reg-names = "local_request_region", "local_response_region", "remote_request_region", "remote_response_region";
-                                remote-ipi-id = <0x7>;
-                        };
-
-                        ipi_8_to_ipi_8: child@ff350000 {
-                                reg = <0x0 0xff990900 0x0 0x20 0x0 0xff990920 0x0 0x20 0x0 0xff990900 0x0 0x20 0x0 0xff990920 0x0 0x20>;
-                                reg-names = "local_request_region", "local_response_region", "remote_request_region", "remote_response_region";
-                                remote-ipi-id = <0x8>;
-                        };
-                };
-
                 psu_r5_tcm_ram_global: psu_r5_tcm_ram@ffe00000 {
                         compatible = "xlnx,psu-r5-tcm-ram-1.0", "mmio-sram";
-                        status = "okay";
                         reg = <0x0 0xffe00000 0x0 0x40000>;
                 };
 
                 psu_r5_1_btcm_global: psu_r5_1_btcm_global@ffeb0000 {
                         compatible = "xlnx,psu-r5-1-btcm-global-1.0", "mmio-sram";
-                        status = "okay";
                         reg = <0x0 0xffeb0000 0x0 0x10000>;
                 };
 
                 psu_r5_1_atcm_global: psu_r5_1_atcm_global@ffe90000 {
                         compatible = "xlnx,psu-r5-1-atcm-global-1.0", "mmio-sram";
-                        status = "okay";
                         reg = <0x0 0xffe90000 0x0 0x10000>;
                 };
 
                 psu_r5_0_btcm_global: psu_r5_0_btcm_global@ffe20000 {
                         compatible = "xlnx,psu-r5-0-btcm-global-1.0", "mmio-sram";
-                        status = "okay";
                         reg = <0x0 0xffe20000 0x0 0x10000>;
                 };
 
                 psu_r5_0_atcm_global: psu_r5_0_atcm_global@ffe00000 {
                         compatible = "xlnx,psu-r5-0-atcm-global-1.0", "mmio-sram";
-                        status = "okay";
                         reg = <0x0 0xffe00000 0x0 0x10000>;
                 };
 

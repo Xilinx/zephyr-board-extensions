@@ -532,15 +532,7 @@
                 };
         };
 
-        chosen {
-                stdout-path = "serial0:115200n8";
-                zephyr,console = "serial0";
-                zephyr,shell-uart = "serial0";
-                zephyr,canbus = "/axi/can@f1980000";
-                zephyr,sram = "/memory@100000";
-        };
-
-        axi_noc2_0_ddr_memory: memory@100000 {
+        axi_noc2_0_ddr_memory: memory@00000000 {
                 compatible = "xlnx,axi-noc2-1.1";
                 xlnx,ip-name = "axi_noc2";
                 device_type = "memory";
@@ -548,16 +540,24 @@
                 memory_type = "memory";
         };
 
-        psx_wizard_0_psxl_0_psx_ocm_ram_0_memory: memory@bbf00000 {
+        psx_wizard_0_psxl_0_psx_ocm_ram_0_memory: memory@BBF00000 {
                 compatible = "xlnx,psx-ocm-ram-11.0", "mmio-sram";
                 device_type = "memory";
                 reg = <0x0 0xbbf00000 0x0 0x80000>;
         };
 
-        psx_wizard_0_psxl_0_psx_ocm_ram_1_memory: memory@bbf80000 {
+        psx_wizard_0_psxl_0_psx_ocm_ram_1_memory: memory@BBF80000 {
                 compatible = "xlnx,psx-ocm-ram-11.0", "mmio-sram";
                 device_type = "memory";
                 reg = <0x0 0xbbf80000 0x0 0x80000>;
+        };
+
+        chosen {
+                stdout-path = "serial0:115200n8";
+                zephyr,console = "serial0";
+                zephyr,shell-uart = "serial0";
+                zephyr,canbus = "/axi/can@f1980000";
+                zephyr,sram = "/memory@00000000";
         };
 
         adma_ref_clk: adma_ref_clk {
