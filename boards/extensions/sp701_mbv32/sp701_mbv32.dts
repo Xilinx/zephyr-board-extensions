@@ -2,6 +2,7 @@
 / {
         board = "sp701";
         compatible = "xlnx,sp701-riscv", "qemu,mbv", "amd,mbv";
+        vivado-version = "2025.1";
         device_id = "7s100";
         #address-cells = <0x1>;
         variant = "spartan7";
@@ -207,15 +208,15 @@
                                 local-mac-address = [00 0A 23 00 00 00];
                                 xlnx,rxcsum = <0x0>;
                                 xlnx,txcsum = <0x0>;
-                                phy-handle = <&microblaze_0_local_memory_dlmb_bram_if_cntlr_memory>;
+                                phy-handle = <&axi_ethernetphy1>;
                         };
 
-                        mdio {
+                        axi_ethernet_mdio: mdio {
                                 #address-cells = <0x1>;
                                 #size-cells = <0x0>;
                                 compatible = "xlnx,axi-ethernet-1.00.a-mdio";
 
-                                phy@1 {
+                                axi_ethernetphy1: phy@1 {
                                         device_type = "ethernet-phy";
                                         compatible = "ti,dp83867";
                                         ti,rx-internal-delay = <0x3>;
