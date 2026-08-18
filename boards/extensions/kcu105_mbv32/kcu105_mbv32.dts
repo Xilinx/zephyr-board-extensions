@@ -2,6 +2,7 @@
 / {
         board = "kcu105";
         compatible = "xlnx,kcu105-riscv", "qemu,mbv", "amd,mbv";
+        vivado-version = "2025.1";
         device_id = "xcku040";
         #address-cells = <0x1>;
         variant = "kintexu";
@@ -148,26 +149,26 @@
                         interrupts = <0x2 0x2>;
                         status = "okay";
 
-                        i2c-mux@75 {
+                        i2c_mux0: i2c-mux@75 {
                                 compatible = "nxp,pca9544", "ti,tca9544a";
                                 reg = <0x75>;
                                 #address-cells = <0x1>;
                                 #size-cells = <0x0>;
 
-                                i2c@1 {
+                                ch1: i2c@1 {
                                         compatible = "ti,tca9544a-channel";
                                         #address-cells = <0x1>;
                                         #size-cells = <0x0>;
                                         reg = <0x1>;
                                 };
 
-                                i2c@3 {
+                                ch3: i2c@3 {
                                         compatible = "ti,tca9544a-channel";
                                         #address-cells = <0x1>;
                                         #size-cells = <0x0>;
                                         reg = <0x3>;
 
-                                        eeprom@54 {
+                                        eeprom0: eeprom@54 {
                                                 compatible = "atmel,24c08", "atmel,at24";
                                                 reg = <0x54>;
                                                 size = <0x400>;
@@ -207,12 +208,12 @@
                                         #address-cells = <0x1>;
                                         #size-cells = <0x1>;
 
-                                        partition@0 {
+                                        boot_partition: partition@0 {
                                                 label = "boot";
                                                 reg = <0x0 0x100000>;
                                         };
 
-                                        partition@100000 {
+                                        storage_partition: partition@100000 {
                                                 label = "storage";
                                                 reg = <0x100000 0x7f00000>;
                                         };

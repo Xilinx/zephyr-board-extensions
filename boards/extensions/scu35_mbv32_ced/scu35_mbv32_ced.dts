@@ -2,6 +2,7 @@
 / {
         board = "scu35";
         compatible = "xlnx,scu35-riscv", "qemu,mbv", "amd,mbv";
+        vivado-version = "2025.2.0";
         device_id = "xcsu35p";
         #address-cells = <0x1>;
         variant = "spartanuplus";

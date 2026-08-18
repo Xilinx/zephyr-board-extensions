@@ -2,6 +2,7 @@
 / {
         board = "scu200";
         compatible = "xlnx,scu200-riscv", "qemu,mbv", "amd,mbv";
+        vivado-version = "2026.2.0";
         device_id = "xcsu200p";
         #address-cells = <0x1>;
         variant = "spartanuplus", "spartanuplusaes1";
@@ -162,7 +163,7 @@
                         compatible = "xlnx,xps-iic-2.1";
                         interrupts = <0x1 0x2>;
 
-                        eeprom@50 {
+                        eeprom0: eeprom@50 {
                                 compatible = "atmel,at24";
                                 status = "okay";
                                 reg = <0x50>;
@@ -224,15 +225,15 @@
                                 xlnx,rxcsum = <0x0>;
                                 xlnx,txcsum = <0x0>;
                                 status = "okay";
-                                phy-handle = <&lpddrmc_0_ddr_memory>;
+                                phy-handle = <&axi_ethernetphy1>;
                         };
 
-                        mdio {
+                        axi_ethernet_mdio: mdio {
                                 #address-cells = <0x1>;
                                 #size-cells = <0x0>;
                                 compatible = "xlnx,axi-ethernet-1.00.a-mdio";
 
-                                phy@1 {
+                                axi_ethernetphy1: phy@1 {
                                         device_type = "ethernet-phy";
                                         compatible = "ti,dp83867";
                                         reg = <0x1>;

@@ -2,6 +2,7 @@
 / {
         board = "kc705";
         compatible = "xlnx,kc705-riscv", "qemu,mbv", "amd,mbv";
+        vivado-version = "2025.2";
         device_id = "7k325t";
         #address-cells = <0x1>;
         variant = "kintex7";
@@ -108,7 +109,7 @@
                         reg = <0x40e00000 0x10000>;
                         compatible = "xlnx,xps-ethernetlite-3.00.a";
 
-                        axi_ethernetlite_mac: axi-ethernet-lite-mac {
+                        axi_ethernet_lite_mac: axi-ethernet-lite-mac {
                                 status = "okay";
                                 xlnx,tx-ping-pong;
                                 xlnx,rx-ping-pong;
@@ -116,16 +117,16 @@
                                 interrupts = <0x1 0x0>;
                                 interrupt-parent = <&microblaze_riscv_0_axi_intc>;
                                 compatible = "xlnx,xps-ethernetlite-3.00.a-mac";
-                                phy-handle = <&ddr3_sdram_memory>;
+                                phy-handle = <&eth_phy0>;
                         };
 
-                        mdio {
+                        axi_ethernetlite_0_mdio: mdio {
                                 #address-cells = <0x1>;
                                 #size-cells = <0x0>;
                                 compatible = "xlnx,xps-ethernetlite-3.00.a-mdio";
                                 status = "okay";
 
-                                phy@7 {
+                                eth_phy0: phy@7 {
                                         compatible = "ethernet-phy";
                                         reg = <0x7>;
                                         default-speeds = "10BASE Half-Duplex", "10BASE Full-Duplex", "100BASE Half-Duplex", "100BASE Full-Duplex";
