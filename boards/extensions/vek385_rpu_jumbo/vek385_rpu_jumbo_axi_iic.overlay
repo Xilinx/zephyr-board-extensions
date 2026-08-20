@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: Apache-2.0
+/*
+ * (C) Copyright 2025 - 2026, Advanced Micro Devices, Inc.
+ *
+ */
+
+/* Placeholder for inserting slave peripheral nodes. */
+
+/ {
+	axi_iic_clk: axi-iic-clock {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <100000000>;
+	};
+};
+&gem0 {
+	gem0_mac: ethernet_mac {
+		phy-handle = <&phy0>;
+	};
+	gem0_mdio: mdio {
+		compatible = "xlnx,gem-mdio";
+		status = "okay";
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		phy0: ethernet-phy@1 {
+			reg = <0x1>;
+			compatible = "ti,dp83867";
+			ti,rx-internal-delay = <0x8>;
+			ti,tx-internal-delay = <0xa>;
+			ti,interface-type = "rgmii-id";
+			status="okay";
+		};
+	};
+};
+/*
+ * Two PL AXI IIC cores wired in an internal open-drain loopback
+ * (axi_iic_0 <-> axi_iic_1). Virtual EEPROM targets exercise the Xilinx
+ * AXI IIC driver, including 10-bit target addressing on eeprom0.
+ */
+&axi_iic_1 {
+	clock-frequency = <100000>;
+	clocks = <&axi_iic_clk>;
+
+	eeprom0: eeprom@123 {
+		compatible = "zephyr,i2c-target-eeprom";
+		reg = <0x123>;
+		i2c-10-bit-address;
+		size = <256>;
+	};
+};
+&axi_iic_0 {
+	clock-frequency = <100000>;
+	clocks = <&axi_iic_clk>;
+
+	eeprom1: eeprom@56 {
+		compatible = "zephyr,i2c-target-eeprom";
+		reg = <0x56>;
+		size = <256>;
+	};
+};
