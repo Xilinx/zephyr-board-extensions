@@ -1,0 +1,18 @@
+#
+# Copyright (c) 2026 Advanced Micro Devices, Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+identifier: vek385_rpu_jumbo/amd_versal2_rpu/axi_iic
+name: AMD Development board for Versal Gen 2 RPU (AXI IIC)
+arch: arm
+toolchain:
+  - zephyr
+supported:
+  - i2c
+testing:
+  timeout_multiplier: 6
+  ignore_tags:
+    - net
+    - bluetooth
+vendor: amd

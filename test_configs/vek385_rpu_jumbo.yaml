@@ -14,6 +14,9 @@
 # - I2C (Cadence I2C): Inter-Integrated Circuit bus driver
 #   Tests: drivers.i2c.target_api.single_role
 #
+# - I2C (Xilinx AXI IIC): 10-bit target addressing over the PL loopback
+#   Tests: drivers.i2c.xilinx_axi
+#
 # Additional validated features:
 # - Timer/Counter: Tests: kernel.timer.monotonic
 # - Interrupt handling: Tests: arch.interrupt, arch.shared_interrupt
@@ -45,6 +48,7 @@ levels:
       - kernel.memory_protection
       - kernel.threads.apis
       - drivers.i2c.target_api.single_role
+      - drivers.i2c.xilinx_axi
   - name: sanity_and_system
     description: >
       Combined sanity and system level tests - runs both basic and comprehensive tests

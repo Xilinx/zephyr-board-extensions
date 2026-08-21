@@ -8,4 +8,6 @@ board:
   full_name: VEK385 RPU Jumbo design
   vendor: amd
   socs:
-  - name: amd_versal2_rpu
+    - name: amd_versal2_rpu
+      variants:
+      - name: axi_iic
