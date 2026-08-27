@@ -14,6 +14,9 @@
 # - GPIO: General Purpose Input/Output driver
 #   Tests: drivers.gpio.kv260_r5, drivers.gpio.2pin
 #
+# - RTC: Real-Time Clock
+#   Tests: drivers.rtc.rtc_api.rtc_counter, sample.drivers.rtc
+#
 # Additional validated features:
 # - Timer/Counter: Tests: kernel.timer.monotonic
 # - Interrupt handling: Tests: arch.interrupt, arch.shared_interrupt
@@ -44,6 +47,8 @@ levels:
       - kernel.threads.apis
       - drivers.gpio.2pin
       - drivers.gpio.kv260_r5
+      - drivers.rtc.rtc_api.rtc_counter
+      - sample.drivers.rtc
   - name: sanity_and_system
     description: >
       Combined sanity and system level tests - runs both basic and comprehensive tests
