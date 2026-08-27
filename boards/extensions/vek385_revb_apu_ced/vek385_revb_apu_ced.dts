@@ -1490,6 +1490,16 @@
                 };
         };
 
+        reserved-memory {
+                #address-cells = <0x2>;
+                #size-cells = <0x2>;
+
+                scmi_buffer: memory@20000000 {
+                        no-map;
+                        reg = <0x0 0x20000000 0x0 0x20000>;
+                };
+        };
+
         amba_pl: amba_pl {
                 ranges;
                 compatible = "simple-bus";
