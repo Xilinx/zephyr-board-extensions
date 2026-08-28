@@ -238,7 +238,7 @@
                                         compatible = "ti,dp83867";
                                         reg = <0x1>;
                                         ti,interface-type = "gmii";
-                                        ti,dp83867-rxctrl-strap-quirk = "";
+                                        ti,dp83867-rxctrl-strap-quirk;
                                 };
                         };
                 };
