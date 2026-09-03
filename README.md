@@ -37,6 +37,7 @@ test_configs/       Twister test configuration files per board
 | `vek385_apu_ced` | Cortex-A78 | VEK385 APU CED (+ SMP variant) |
 | `vek385_rpu_ced` | Cortex-R52 | VEK385 RPU CED |
 | `vek385_rpu_jumbo` | Cortex-R52 | VEK385 RPU Jumbo |
+| `vek385_mbv32_jumbo` | MicroBlaze-V | VEK385 MicroBlaze-V Jumbo |
 | `vek385_revb_apu_ced` | Cortex-A78 | VEK385 Rev B APU CED (+ SMP variant) |
 | `vek385_revb_rpu_ced` | Cortex-R52 | VEK385 Rev B RPU CED |
 

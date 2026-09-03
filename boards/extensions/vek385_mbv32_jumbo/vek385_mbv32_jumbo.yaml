@@ -1,0 +1,36 @@
+#
+# Copyright (c) 2026 Advanced Micro Devices, Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+
+identifier: vek385_mbv32_jumbo
+name: MBV32 softcore CPU for VEK385
+type: mcu
+arch: riscv
+toolchain:
+  - zephyr
+ram: 512
+supported:
+  - counter
+  - gpio
+  - ipm
+  - uart
+  - mbox
+testing:
+  timeout_multiplier: 10
+  ignore_tags:
+    - bluetooth
+    - coredump
+    - crypto
+    - jwt
+    - logging
+    - lwm2m
+    - mcumgr
+    - sensor
+    - shell
+    - smf
+    - tinycrypt
+    - xip
+    - zdsp
+vendor: amd
