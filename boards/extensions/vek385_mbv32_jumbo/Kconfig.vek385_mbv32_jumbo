@@ -1,0 +1,8 @@
+#
+# Copyright (c) 2026 Advanced Micro Devices, Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+
+config BOARD_VEK385_MBV32_JUMBO
+	select SOC_MBV32

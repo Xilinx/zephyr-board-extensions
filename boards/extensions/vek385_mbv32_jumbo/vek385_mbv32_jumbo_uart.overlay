@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: Apache-2.0
+/*
+ * (C) Copyright 2026, Advanced Micro Devices, Inc.
+ *
+ */
+
+/*
+ * UART overlay for console/shell UART test cases.
+ * Append this overlay at build time to select axi_uartlite_0 as the
+ * Zephyr console and shell UART.
+ *
+ * Usage:
+ *   west build -p -b vek385_mbv32_jumbo <test> -- \
+ *       -DEXTRA_DTC_OVERLAY_FILE="<board_dir>/vek385_mbv32_jumbo_uart.overlay"
+ */
+
+/ {
+	chosen {
+		zephyr,console = &axi_uartlite_0;
+		zephyr,shell-uart = &axi_uartlite_0;
+	};
+};

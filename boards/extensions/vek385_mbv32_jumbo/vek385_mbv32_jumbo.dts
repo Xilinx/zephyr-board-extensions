@@ -1,0 +1,281 @@
+/*
+ * dts file for AMD Versal Gen 2
+ *
+ * Copyright (C) 2025-2026, Advanced Micro Devices, Inc.
+ *
+ * Michal Simek <michal.simek@amd.com>
+ */
+
+/dts-v1/;
+/ {
+        compatible = "xlnx,vek385";
+        model = "AMD Versal Gen 2";
+        #address-cells = <0x2>;
+        #size-cells = <0x2>;
+        board = "vek385";
+        device_id = "xc2ve3858";
+        slrcount = <0x1>;
+        family = "Versal_2VE_2VM";
+        speed_grade = "2MP";
+        pruned-sdt = <0x1>;
+
+        aliases {
+                serial0 = "/soc/serial@f1920000";
+                serial1 = "/soc/serial@40600000";
+        };
+
+        cpus_microblaze_riscv_0: cpus {
+                phandle = <0x17e>;
+                #cpu-mask-cells = <0x1>;
+                #address-cells = <0x1>;
+                bootph-all;
+                #size-cells = <0x0>;
+                #ranges-address-cells = <0x1>;
+                #ranges-size-cells = <0x1>;
+
+                microblaze_riscv_0: cpu@0 {
+                        phandle = <0x17f>;
+                        reg = <0x0>;
+                        clock-frequency = <0xbebc200>;
+                        riscv,isa = "rv32imafcb_zicsr_zifencei_zbc";
+                        compatible = "amd,mbv32", "riscv";
+                        device_type = "cpu";
+
+                        cpu_intc: interrupt-controller {
+                                phandle = <0x181>;
+                                compatible = "riscv,cpu-intc";
+                                #interrupt-cells = <0x1>;
+                                interrupt-controller;
+                        };
+                };
+        };
+
+        clock: clocks {
+                phandle = <0x180>;
+                #address-cells = <0x1>;
+                #size-cells = <0x0>;
+
+                clk_cpu_0: clk_cpu {
+                        phandle = <0xcc>;
+                        compatible = "fixed-clock";
+                        clock-frequency = <0xbebc200>;
+                        #clock-cells = <0x0>;
+                };
+        };
+
+        microblaze_riscv_0_local_memory_dlmb_bram_if_cntlr_memory: memory@0 {
+                phandle = <0xc4>;
+                compatible = "mmio-sram";
+                #address-cells = <0x2>;
+                device_type = "memory";
+                #size-cells = <0x2>;
+                reg = <0x0 0x0 0x0 0x20000>;
+        };
+
+        ps_wizard_0_ps11_0_ocm_ram_0_memory: memory@BBF00000 {
+                phandle = <0x5>;
+                compatible = "xlnx,ocm-ram-11.0", "mmio-sram";
+                device_type = "memory";
+                reg = <0x0 0xbbf00000 0x0 0x80000>;
+        };
+
+        ps_wizard_0_ps11_0_ocm_ram_1_memory: memory@BBF80000 {
+                phandle = <0x6>;
+                compatible = "xlnx,ocm-ram-11.0", "mmio-sram";
+                device_type = "memory";
+                reg = <0x0 0xbbf80000 0x0 0x80000>;
+        };
+
+        ps_wizard_0_ps11_0_ocm_ram_2_memory: memory@BBE00000 {
+                phandle = <0x7>;
+                compatible = "xlnx,ocm-ram-11.0", "mmio-sram";
+                device_type = "memory";
+                reg = <0x0 0xbbe00000 0x0 0x80000>;
+        };
+
+        ps_wizard_0_ps11_0_ocm_ram_3_memory: memory@BBE80000 {
+                phandle = <0x8>;
+                compatible = "xlnx,ocm-ram-11.0", "mmio-sram";
+                device_type = "memory";
+                reg = <0x0 0xbbe80000 0x0 0x80000>;
+        };
+
+        chosen {
+                stdout-path = "serial0:115200n8";
+                zephyr,console = "serial0";
+                zephyr,shell-uart = "serial0";
+                zephyr,sram = "/memory@BBF80000";
+        };
+
+        amba_pl: soc {
+                phandle = <0xcb>;
+                firmware-name = "design_1_wrapper_pld.pdi";
+                #size-cells = <0x2>;
+                #address-cells = <0x2>;
+                compatible = "simple-bus";
+                ranges;
+
+                misc_clk_0: misc_clk_0 {
+                        phandle = <0xcd>;
+                        #clock-cells = <0x0>;
+                        clock-frequency = <0xbebc200>;
+                        compatible = "fixed-clock";
+                };
+
+                microblaze_riscv_0_axi_intc: interrupt-controller@41200000 {
+                        phandle = <0xc3>;
+                        interrupt-controller;
+                        xlnx,is-fast = <0x1>;
+                        xlnx,num-intr-inputs = <0x5>;
+                        reg = <0x0 0x41200000 0x0 0x10000>;
+                        compatible = "xlnx,axi-intc-4.1", "xlnx,xps-intc-1.00.a";
+                        xlnx,kind-of-intr = <0x2>;
+                        #interrupt-cells = <0x2>;
+                        interrupt-parent = <&cpu_intc>;
+                        interrupts-extended = <&cpu_intc 11>;
+                };
+
+                axi_gpio_0: gpio@40000000 {
+                        phandle = <0xc7>;
+                        xlnx,all-inputs = <0x0>;
+                        xlnx,tri-default = <0xffffffff>;
+                        xlnx,gpio2-width = <0x4>;
+                        xlnx,dout-default-2 = <0x0>;
+                        gpio-controller;
+                        xlnx,all-outputs-2 = <0x0>;
+                        xlnx,all-inputs-2 = <0x1>;
+                        reg = <0x0 0x40000000 0x0 0x10000>;
+                        xlnx,tri-default-2 = <0xffffffff>;
+                        xlnx,is-dual = <0x1>;
+                        xlnx,dout-default = <0x0>;
+                        interrupt-parent = <&microblaze_riscv_0_axi_intc>;
+                        xlnx,gpio-width = <0x4>;
+                        #gpio-cells = <0x2>;
+                        xlnx,all-outputs = <0x1>;
+                        compatible = "xlnx,xps-gpio-1.00.a";
+                        interrupts = <0x3 0x2>;
+
+                        axi_gpio_0_1: gpio2 {
+                                phandle = <0x1>;
+                                #gpio-cells = <0x2>;
+                                gpio-controller;
+                                compatible = "xlnx,xps-gpio-1.00.a-gpio2";
+                        };
+                };
+
+                axi_gpio_1: gpio@40010000 {
+                        phandle = <0xc8>;
+                        xlnx,all-inputs = <0x0>;
+                        xlnx,tri-default = <0xffffffff>;
+                        xlnx,gpio2-width = <0x20>;
+                        xlnx,dout-default-2 = <0x0>;
+                        gpio-controller;
+                        xlnx,all-outputs-2 = <0x0>;
+                        xlnx,all-inputs-2 = <0x0>;
+                        reg = <0x0 0x40010000 0x0 0x10000>;
+                        xlnx,tri-default-2 = <0xffffffff>;
+                        xlnx,is-dual = <0x0>;
+                        xlnx,dout-default = <0x0>;
+                        interrupt-parent = <&microblaze_riscv_0_axi_intc>;
+                        xlnx,gpio-width = <0x2>;
+                        #gpio-cells = <0x2>;
+                        xlnx,all-outputs = <0x0>;
+                        compatible = "xlnx,xps-gpio-1.00.a";
+                        interrupts = <0x4 0x2>;
+                };
+
+                axi_timer_0: timer@41c00000 {
+                        phandle = <0xca>;
+                        clocks = <&misc_clk_0>;
+                        reg = <0x0 0x41c00000 0x0 0x10000>;
+                        xlnx,one-timer-only = <0x0>;
+                        interrupt-parent = <&microblaze_riscv_0_axi_intc>;
+                        compatible = "amd,xps-timer-1.00.a";
+                        interrupts = <0x0 0x2>;
+                };
+
+                axi_uartlite_0: serial@40600000 {
+                        phandle = <0xc9>;
+                        current-speed = <0x1c200>;
+                        clocks = <&misc_clk_0>;
+                        reg = <0x0 0x40600000 0x0 0x10000>;
+                        interrupt-parent = <&microblaze_riscv_0_axi_intc>;
+                        compatible = "xlnx,axi-uartlite-2.0", "xlnx,xps-uartlite-1.00.a";
+                        interrupts = <0x1 0x0>;
+                };
+
+                serial0: serial@f1920000 {
+                        phandle = <0x2>;
+                        current-speed = <0x1c200>;
+                        reg = <0x0 0xf1920000 0x0 0x1000>;
+                        status = "okay";
+                        compatible = "arm,sbsa-uart";
+                };
+
+                ipi2: mailbox@eb350000 {
+                        phandle = <0x3>;
+                        reg-names = "ctrl", "msg";
+                        #size-cells = <0x2>;
+                        #address-cells = <0x2>;
+                        xlnx,ipi-id = <0x4>;
+                        reg = <0x0 0xeb350000 0x0 0x10000 0x0 0xeb3f0800 0x0 0x200>;
+                        interrupts = <0x2 0x2>;
+                        interrupt-parent = <&microblaze_riscv_0_axi_intc>;
+                        compatible = "xlnx,mbox-versal-ipi-mailbox";
+
+                        ipi_2_to_ipi_asu: child@eb310000 {
+                                phandle = <0x4>;
+                                reg-names = "ctrl", "msg";
+                                reg = <0x0 0xeb310000 0x0 0x10000 0x0 0xeb3f0000 0x0 0x200>;
+                                xlnx,ipi-id = <0x0>;
+                                #mbox-cells = <0x1>;
+                                compatible = "xlnx,mbox-versal-ipi-dest-mailbox";
+                        };
+
+                        ipi_2_to_ipi_0: child@eb330000 {
+                                phandle = <0x9>;
+                                reg-names = "ctrl", "msg";
+                                reg = <0x0 0xeb330000 0x0 0x10000 0x0 0xeb3f0400 0x0 0x200>;
+                                xlnx,ipi-id = <0x2>;
+                                #mbox-cells = <0x1>;
+                                compatible = "xlnx,mbox-versal-ipi-dest-mailbox";
+                        };
+
+                        ipi_2_to_ipi_1: child@eb340000 {
+                                phandle = <0xa>;
+                                reg-names = "ctrl", "msg";
+                                reg = <0x0 0xeb340000 0x0 0x10000 0x0 0xeb3f0600 0x0 0x200>;
+                                xlnx,ipi-id = <0x3>;
+                                #mbox-cells = <0x1>;
+                                compatible = "xlnx,mbox-versal-ipi-dest-mailbox";
+                        };
+
+                        ipi_2_to_ipi_2: child@eb350000 {
+                                phandle = <0xb>;
+                                reg-names = "ctrl", "msg";
+                                reg = <0x0 0xeb350000 0x0 0x10000 0x0 0xeb3f0800 0x0 0x200>;
+                                xlnx,ipi-id = <0x4>;
+                                #mbox-cells = <0x1>;
+                                compatible = "xlnx,mbox-versal-ipi-dest-mailbox";
+                        };
+
+                        ipi_2_to_ipi_pmc: child@eb320000 {
+                                phandle = <0xc>;
+                                reg-names = "ctrl", "msg";
+                                reg = <0x0 0xeb320000 0x0 0x10000 0x0 0xeb3f0200 0x0 0x200>;
+                                xlnx,ipi-id = <0x1>;
+                                #mbox-cells = <0x1>;
+                                compatible = "xlnx,mbox-versal-ipi-dest-mailbox";
+                        };
+
+                        ipi_2_to_ipi_pmc_nobuf: child@eb390000 {
+                                phandle = <0xd>;
+                                reg-names = "ctrl";
+                                reg = <0x0 0xeb390000 0x0 0x10000>;
+                                xlnx,ipi-id = <0x8>;
+                                #mbox-cells = <0x1>;
+                                compatible = "xlnx,mbox-versal-ipi-dest-mailbox";
+                        };
+                };
+        };
+};

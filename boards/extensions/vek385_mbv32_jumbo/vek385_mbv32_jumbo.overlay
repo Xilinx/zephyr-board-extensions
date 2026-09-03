@@ -1,0 +1,19 @@
+/*
+ * Copyright (c) 2026 Advanced Micro Devices, Inc.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/ {
+	resources {
+		compatible = "test-gpio-basic-api";
+		out-gpios = <&axi_gpio_1 0 0>;
+		in-gpios = <&axi_gpio_1 1 0>;
+	};
+
+	mbox-consumer {
+		compatible = "vnd,mbox-consumer";
+		mboxes = <&ipi_2_to_ipi_2 0>, <&ipi_2_to_ipi_2 1>;
+		mbox-names = "tx", "rx";
+	};
+};

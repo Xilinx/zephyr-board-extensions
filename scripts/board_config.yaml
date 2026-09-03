@@ -65,6 +65,9 @@ boards:
     processor: "microblaze_riscv_0"
     board_overlay: "sp701.dts"
 
+  vek385_mbv32_jumbo:
+    processor: "microblaze_riscv_0"
+
   # ---------- Versal2 APU (cortexa78) boards ----------
   vek385_apu_ced:
     processor: "cortexa78_0"

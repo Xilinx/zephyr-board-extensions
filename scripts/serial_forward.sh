@@ -91,6 +91,11 @@ configure_board_serial() {
             BAUDRATE="115200"
             ;;
 
+        vek385_mbv32_jumbo/mbv32)
+            SERIAL_PORT="com3"
+            BAUDRATE="115200"
+            ;;
+
         # Default configuration for unknown boards
         *)
             SERIAL_PORT="${SERIAL_PORT:-com0}"
