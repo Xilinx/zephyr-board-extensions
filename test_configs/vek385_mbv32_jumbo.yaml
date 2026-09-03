@@ -1,0 +1,63 @@
+#
+# Copyright (c) 2026 Advanced Micro Devices, Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Board: vek385_mbv32_jumbo
+# Description: Test configuration for VEK385 MicroBlaze V32 Jumbo configuration
+#
+# Supported Drivers and Tests:
+# ----------------------------
+# - UART (SBSA UART + AXI UARTLite): Console and communication driver
+#   Tests: drivers.console.uart
+#   Manual: drivers.uart.uart_basic_api (requires uart overlay)
+#
+# - GPIO (AXI GPIO): General Purpose Input/Output driver
+#   Tests: drivers.gpio.gpio_basic_api
+#
+# - IPM (IPI Mailbox): Inter-Processor Messaging driver
+#   Tests: drivers.ipm
+#
+# - MBOX (IPI Mailbox): Mailbox driver via IPI-2 loopback
+#   Tests: sample.drivers.mbox, sample.drivers.mbox_data
+#
+# - Counter (AXI Timer): Timer/Counter driver
+#   Tests: kernel.timer.monotonic
+#
+# Additional validated drivers:
+# - Kernel subsystems (context switching, threads, timers)
+# - Performance benchmarking
+
+platforms:
+  override_default_platforms: true
+levels:
+  - name: sanity
+    description: >
+      Sanity tests for vek385_mbv32_jumbo - basic functionality verification
+    adds:
+      - drivers.console.uart
+      - kernel.common
+      - kernel.timer.monotonic
+  - name: system
+    description: >
+      System level tests for vek385_mbv32_jumbo - comprehensive driver and kernel tests
+    adds:
+      - kernel.threads.apis
+      - kernel.timer.timepoints
+      - kernel.timer.timer
+      - drivers.gpio.2pin
+      - drivers.ipc.mailbox
+      - sample.drivers.mbox
+      - sample.drivers.mbox_data.real_hw
+  - name: sanity_and_system
+    description: >
+      Combined sanity and system level tests - runs both basic and comprehensive tests
+    inherits:
+      - sanity
+      - system
+  - name: performance
+    description: >
+      Performance tests for vek385_mbv32_jumbo - benchmarking and optimization
+    adds:
+      - benchmark.kernel.core
+      - benchmark.kernel.latency
