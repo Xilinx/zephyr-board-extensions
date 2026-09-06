@@ -11,10 +11,14 @@ simulation:
   - name: qemu
 toolchain:
   - zephyr
+supported:
+  - net
+  - netif
+  - http
+  - socket
 testing:
   timeout_multiplier: 6
   ignore_tags:
-    - net
     - bluetooth
     - fpu
 vendor: amd

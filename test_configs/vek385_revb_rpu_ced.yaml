@@ -14,6 +14,9 @@
 # - UFS (Universal Flash Storage): Storage subsystem driver
 #   Tests: ufs.ufs_api
 #
+# - GEM (Gigabit Ethernet MAC): PS Ethernet with MDIO/PHY
+#   Tests: sample.net.dhcpv4_client, sample.net.sockets.packet
+#
 # - CANFD: Controller Area Network Flexible Data Rate
 #   Tests: sample.drivers.can.counter.xilinx_canfd, drivers.can.api, drivers.can.api.rtr
 #
@@ -57,6 +60,8 @@ levels:
       - drivers.dma.chan_blen_transfer
       - drivers.dma.chan_blen_transfer.low_footprint
       - drivers.dma.scatter_gather
+      - sample.net.dhcpv4_client
+      - sample.net.sockets.packet
       - sample.drivers.can.counter.xilinx_canfd
       - drivers.can.api
       - drivers.can.api.rtr
