@@ -210,6 +210,12 @@
                         interrupts = <0x8 0x0>;
                 };
 
+                pmcbridge_0_pmcl_trng_0: pmcbridge_0_pmcl_trng_0@4120000 {
+                        reg = <0x4120000 0x10000>;
+                        status = "okay";
+                        compatible = "xlnx,pmcl-trng-11.0";
+                };
+
                 axi_enet: axi-ethernet-subsystem@40c00000 {
                         status = "okay";
                         compatible = "xlnx,axi-ethernet-subsystem-7.2";

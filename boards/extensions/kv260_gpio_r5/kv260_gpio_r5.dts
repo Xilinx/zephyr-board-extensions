@@ -19,6 +19,7 @@
         #size-cells = <0x2>;
         model = "Xilinx ZynqMP";
         board = "kv260_som_som240_1_connector_kv260_carrier_som240_1_connector";
+        vivado-version = "2025.1.0";
         device_id = "xck26";
         slrcount = <0x1>;
         family = "ZynqMP";

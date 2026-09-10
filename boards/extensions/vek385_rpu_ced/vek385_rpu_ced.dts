@@ -181,6 +181,23 @@
                                 discard-rx-fcs;
                                 unicast-hash;
                                 local-mac-address = [00 0A 35 00 01 02];
+                                phy-handle = <&phy0>;
+                        };
+
+                        gem0_mdio: mdio {
+                                compatible = "xlnx,gem-mdio";
+                                status = "okay";
+                                #address-cells = <0x1>;
+                                #size-cells = <0x0>;
+
+                                phy0: ethernet-phy@1 {
+                                        reg = <0x1>;
+                                        compatible = "ti,dp83867";
+                                        ti,rx-internal-delay = <0x8>;
+                                        ti,tx-internal-delay = <0xa>;
+                                        ti,interface-type = "rgmii-id";
+                                        status = "okay";
+                                };
                         };
                 };
 
