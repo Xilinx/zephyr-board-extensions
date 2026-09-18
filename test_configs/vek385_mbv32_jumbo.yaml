@@ -13,13 +13,10 @@
 #   Manual: drivers.uart.uart_basic_api (requires uart overlay)
 #
 # - GPIO (AXI GPIO): General Purpose Input/Output driver
-#   Tests: drivers.gpio.gpio_basic_api
-#
-# - IPM (IPI Mailbox): Inter-Processor Messaging driver
-#   Tests: drivers.ipm
+#   Tests: drivers.gpio.2pin
 #
 # - MBOX (IPI Mailbox): Mailbox driver via IPI-2 loopback
-#   Tests: sample.drivers.mbox, sample.drivers.mbox_data
+#   Tests: sample.drivers.mbox, sample.drivers.mbox_data.real_hw
 #
 # - Counter (AXI Timer): Timer/Counter driver
 #   Tests: kernel.timer.monotonic
@@ -46,7 +43,6 @@ levels:
       - kernel.timer.timepoints
       - kernel.timer.timer
       - drivers.gpio.2pin
-      - drivers.ipc.mailbox
       - sample.drivers.mbox
       - sample.drivers.mbox_data.real_hw
   - name: sanity_and_system
