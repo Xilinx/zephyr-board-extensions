@@ -1,0 +1,11 @@
+# Copyright (c) 2026, Advanced Micro Devices, Inc.
+# SPDX-License-Identifier: Apache-2.0
+
+board:
+  name: vpk360_apu_ced
+  full_name: AMD Versal APU Development Board
+  vendor: amd
+  socs:
+  - name: versal_apu
+    variants:
+    - name: smp
