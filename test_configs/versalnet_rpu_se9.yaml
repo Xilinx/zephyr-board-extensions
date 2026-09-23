@@ -30,6 +30,9 @@
 # - CANFD: Controller Area Network Flexible Data Rate
 #   Tests: sample.drivers.can.counter.xilinx_canfd, drivers.can.api, drivers.can.api.rtr
 #
+# - GEM (Gigabit Ethernet MAC): PS Ethernet with MDIO/PHY
+#   Tests: sample.net.dhcpv4_client, sample.net.sockets.packet
+#
 # Additional validated features:
 # - Timer/Counter: Tests: kernel.timer.monotonic
 # - Interrupt handling: Tests: arch.interrupt, arch.shared_interrupt
@@ -72,6 +75,8 @@ levels:
       - drivers.rtc.rtc_api.rtc_counter
       - sample.drivers.rtc
       - drivers.dma.scatter_gather
+      - sample.net.dhcpv4_client
+      - sample.net.sockets.packet
       - sample.drivers.can.counter.xilinx_canfd
       - drivers.can.api
       - drivers.can.api.rtr
