@@ -346,6 +346,14 @@
                         clocks = <&spi1_ref_clock>;
                 };
 
+                sysmon0: sysmon@f1270000 {
+                        compatible = "xlnx,versal-sysmon";
+                        status = "okay";
+                        reg = <0x0 0xf1270000 0x0 0x4000>;
+                        interrupts = <0x0 0xca 0x4 0xa0>;
+                        xlnx,numchannels = <0x00>;
+                };
+
                 ttc0: timer@f1dc0000 {
                         compatible = "xlnx,ttc";
                         status = "okay";

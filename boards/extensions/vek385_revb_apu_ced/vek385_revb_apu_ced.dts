@@ -1519,6 +1519,16 @@
                         #clock-cells = <0x0>;
                 };
 
+                pl_mmi_clk_wiz: clock-controller@b2010000 {
+                        compatible = "xlnx,clkx5-wiz-1.0", "xlnx,versal-clk-wizard";
+                        reg = <0x0 0xb2010000 0x0 0x10000>;
+                        clocks = <&misc_clk_0>,
+                         <&misc_clk_1>;
+                        #clock-cells = <0x1>;
+                        xlnx,num-out-clks = <0x1>;
+                        status = "okay";
+                };
+
                 axi_gpio_0: gpio@b2020000 {
                         compatible = "xlnx,xps-gpio-1.00.a";
                         xlnx,all-outputs = <0x1>;
