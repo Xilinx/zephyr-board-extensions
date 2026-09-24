@@ -352,48 +352,6 @@
                         interrupt-names = "serial1";
                 };
 
-                sysmon0: sysmon@f1270000 {
-                        compatible = "xlnx,versal-sysmon";
-                        status = "okay";
-                        reg = <0x0 0xf1270000 0x0 0x4000>;
-                        xlnx,numchannels = <0x07>;
-
-                        vccaux {
-                                xlnx,name = "vccaux";
-                                xlnx,register = <0x0>;
-                        };
-
-                        vcc_soc {
-                                xlnx,name = "vcc_soc";
-                                xlnx,register = <0x25>;
-                        };
-
-                        vccaux_lpd {
-                                xlnx,name = "vccaux_lpd";
-                                xlnx,register = <0x21>;
-                        };
-
-                        vcc_pmc {
-                                xlnx,name = "vcc_pmc";
-                                xlnx,register = <0x22>;
-                        };
-
-                        vcc_psfp {
-                                xlnx,name = "vcc_psfp";
-                                xlnx,register = <0x23>;
-                        };
-
-                        vcc_pslp {
-                                xlnx,name = "vcc_pslp";
-                                xlnx,register = <0x24>;
-                        };
-
-                        vp_vn {
-                                xlnx,name = "vp_vn";
-                                xlnx,register = <0x26>;
-                        };
-                };
-
                 ttc0: timer@f1e60000 {
                         compatible = "xlnx,ttc";
                         status = "okay";
