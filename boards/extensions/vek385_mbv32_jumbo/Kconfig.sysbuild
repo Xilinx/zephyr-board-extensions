@@ -1,0 +1,13 @@
+#
+# Copyright (c) 2026 Advanced Micro Devices, Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+
+# Remote image board for the mailbox samples (samples/drivers/mbox and
+# mbox_data). Provided board-side so the in-tree samples stay board-agnostic;
+# sysbuild osources this before the sample's own REMOTE_BOARD defaults, so it
+# takes precedence. No manual -DSB_CONFIG_REMOTE_BOARD needed in west/twister.
+
+config REMOTE_BOARD
+	default "vek385_mbv32_jumbo/mbv32" if BOARD_VEK385_MBV32_JUMBO
