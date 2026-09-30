@@ -44,4 +44,12 @@ config 2ND_LVL_ISR_TBL_OFFSET
 config MAX_IRQ_PER_AGGREGATOR
 	default 32
 
+# IPI mailbox supports a maximum message size of 32 bytes, hence configure
+# MBOX_DATA_MAX_MSG_SIZE to 32 for samples/drivers/mbox_data.
+# Typed here because the symbol only exists in that sample; this file is
+# sourced before the sample's own default of 4.
+config MBOX_DATA_MAX_MSG_SIZE
+	int
+	default 32
+
 endif
