@@ -1,0 +1,56 @@
+#
+# Copyright (c) 2026 Advanced Micro Devices, Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Board: scu35_mbv32_jumbo
+# Description: Test configuration for SCU35 MicroBlaze V32 Jumbo board
+#
+# Supported Drivers and Tests:
+# ----------------------------
+# - UART (IOModule UART): Console and communication driver
+#   Tests: drivers.console.uart
+#
+# - GPIO (IOModule GPIO): General Purpose Input/Output driver
+#   Tests:
+#     - drivers.gpio.get_direction
+#
+# Additional validated drivers:
+# ----------------------------
+# - Timer/Counter (IOModule PIT)
+#   Tests:
+#     - kernel.timer.monotonic
+#     - kernel.timer.timepoints
+#     - kernel.timer
+
+platforms:
+  override_default_platforms: true
+
+levels:
+  - name: sanity
+    description: >
+      Sanity tests for scu35_mbv32_jumbo - basic bring-up and UART/timer and GPIO validation
+    adds:
+      - drivers.console.uart
+      - kernel.timer.monotonic
+
+  - name: system
+    description: >
+      System level timer and GPIO tests for scu35_mbv32_jumbo
+    adds:
+      - kernel.timer.timepoints
+      - kernel.timer
+      - drivers.gpio.get_direction
+
+  - name: sanity_and_system
+    description: >
+      Combined sanity and system level tests for scu35_mbv32_jumbo
+    inherits:
+      - sanity
+      - system
+
+  - name: performance
+    description: >
+      Latency benchmarking tests for scu35_mbv32_jumbo
+    adds:
+      - benchmark.kernel.latency
