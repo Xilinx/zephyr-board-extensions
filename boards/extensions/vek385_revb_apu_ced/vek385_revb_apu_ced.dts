@@ -95,7 +95,6 @@
                 serial1 = "/axi/serial@f1930000";
                 i2c0 = "/axi/i2c@f1940000";
                 i2c1 = "/axi/i2c@f1950000";
-                serial2 = "/amba_pl/serial@b2000000";
                 ethernet0 = "/axi/ethernet@f1a60000";
                 ufs0 = "/axi/ufs@f10b0000";
                 rtc = "/axi/rtc@f12a0000/rtc-counter";
@@ -1585,14 +1584,6 @@
                         xlnx,gpio2-width = <0x20>;
                         xlnx,tri-default = <0xffffffff>;
                         xlnx,all-inputs = <0x1>;
-                };
-
-                axi_uart16550_0: serial@b2000000 {
-                        compatible = "ns16550";
-                        reg = <0x0 0xb2000000 0x0 0x10000>;
-                        clock-frequency = <0x5f5dd18>;
-                        reg-shift = <0x2>;
-                        current-speed = <0x2580>;
                 };
 
                 aie_core_ref_clk_0: aie_core_ref_clk_0 {
