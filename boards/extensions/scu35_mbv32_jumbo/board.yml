@@ -1,0 +1,11 @@
+#
+# Copyright (c) 2026 Advanced Micro Devices, Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+boards:
+  - name: scu35_mbv32_jumbo
+    full_name: SCU35 MBV32 JUMBO
+    vendor: amd
+    socs:
+      - name: mbv32

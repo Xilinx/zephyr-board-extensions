@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: Apache-2.0
+/*
+ * (C) Copyright 2026, Advanced Micro Devices, Inc.
+ *
+ */
+
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
+/ {
+    aliases {
+        sw0 = &sw0;
+        led0 = &led0;
+    };
+
+    buttons {
+        compatible = "gpio-keys";
+
+        sw0: button_0 {
+            gpios = <&iomodule_gpi1 2 GPIO_ACTIVE_LOW>;
+            label = "IOModule GPI1 push button";
+        };
+    };
+
+    leds {
+        compatible = "gpio-leds";
+
+        led0: led_0 {
+            gpios = <&iomodule_gpo3 2 GPIO_ACTIVE_HIGH>;
+            label = "IOModule GPO3 LED";
+        };
+    };
+};

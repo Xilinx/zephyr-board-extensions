@@ -1,0 +1,187 @@
+// SPDX-License-Identifier: Apache-2.0
+/*
+ * (C) Copyright 2026, Advanced Micro Devices, Inc.
+ *
+ */
+/dts-v1/;
+/ {
+        board = "scu35";
+        compatible = "xlnx,scu35-riscv", "qemu,mbv", "amd,mbv";
+        device_id = "xcsu35p";
+        #address-cells = <0x1>;
+        variant = "spartanuplus";
+        model = "SCU35 AMD Microblaze RISCV 32bit";
+        #size-cells = <0x1>;
+        slrcount = <0x1>;
+        family = "microblaze_riscv";
+        speed_grade = "2";
+        pruned-sdt = <0x1>;
+
+        cpus_microblaze_riscv_0: cpus {
+                phandle = <0x6>;
+                #cpu-mask-cells = <0x1>;
+                #address-cells = <0x1>;
+                bootph-all;
+                #size-cells = <0x0>;
+                #ranges-address-cells = <0x1>;
+                #ranges-size-cells = <0x1>;
+
+                microblaze_riscv_0: cpu@0 {
+                        phandle = <0x7>;
+                        reg = <0x0>;
+                        clock-frequency = <0x5f5e100>;
+                        riscv,isa = "rv32imac_zicsr_zifencei";
+                        compatible = "amd,mbv32", "riscv";
+                        device_type = "cpu";
+
+                        cpu_intc: interrupt-controller {
+                                phandle = <0x9>;
+                                compatible = "riscv,cpu-intc";
+                                #interrupt-cells = <0x1>;
+                                interrupt-controller;
+                        };
+                };
+        };
+
+        clock: clocks {
+                phandle = <0x8>;
+                #address-cells = <0x1>;
+                #size-cells = <0x0>;
+
+                clk_cpu_0: clk_cpu {
+                        phandle = <0x5>;
+                        compatible = "fixed-clock";
+                        clock-frequency = <0x5f5e100>;
+                        #clock-cells = <0x0>;
+                };
+        };
+
+        dlmb_bram_if_cntlr_memory: memory@0 {
+                phandle = <0x1>;
+                compatible = "mmio-sram";
+                #address-cells = <0x1>;
+                device_type = "memory";
+                #size-cells = <0x1>;
+                reg = <0x0 0x20000>;
+        };
+
+        chosen {
+                stdout-path = "serial0:115200n8";
+                zephyr,console = "serial0";
+                zephyr,shell-uart = "serial0";
+                zephyr,sram = "/memory@0";
+        };
+
+        aliases {
+                serial0 = "/soc/iomodule@80000000/serial";
+        };
+
+        amba_pl: soc {
+                phandle = <0x4>;
+                #size-cells = <0x1>;
+                bootph-all;
+                #address-cells = <0x1>;
+                compatible = "simple-bus";
+                ranges;
+
+                iomodule_0: iomodule@80000000 {
+                        phandle = <0x3>;
+                        interrupts = <0xb>;
+                        interrupt-parent = <&cpu_intc>;
+                        compatible = "xlnx,iomodule";
+                        reg = <0x80000000 0x10000 0xffffffff 0xffffffff 0x0 0x2>;
+
+                        iomodule_intc: iomodule-interrupt-controller {
+                                xlnx,intc-positive = <0xffff>;
+                                xlnx,intc-level-edge = <0x1e7fff>;
+                                #interrupt-cells = <0x2>;
+                                interrupt-controller;
+                                compatible = "xlnx,iomodule-intc";
+                        };
+
+                        iomodule_uart: serial {
+                                status = "okay";
+                                xlnx,uart-data-bits = <0x8>;
+                                xlnx,uart-baudrate = <0x1c200>;
+                                current-speed = <0x1c200>;
+                                compatible = "xlnx,iomodule-uart";
+                        };
+
+                        iomodule_pit0: timer0 {
+                                phandle = <0xa>;
+                                xlnx,clock-freq = <0x5f5e100>;
+                                xlnx,pit-readable;
+                                xlnx,pit-prescaler = <0x0>;
+                                xlnx,pit-size = <0x20>;
+                                xlnx,pit-timer-id = <0x0>;
+                                compatible = "xlnx,iomodule-pit";
+                        };
+
+                        iomodule_pit1: timer1 {
+                                phandle = <0xb>;
+                                status = "disabled";
+                                xlnx,clock-freq = <0x5f5e100>;
+                                xlnx,pit-readable;
+                                xlnx,pit-prescaler = <0x0>;
+                                xlnx,pit-size = <0x20>;
+                                xlnx,pit-timer-id = <0x1>;
+                                compatible = "xlnx,iomodule-pit";
+                        };
+
+                        iomodule_pit2: timer2 {
+                                phandle = <0xc>;
+                                status = "disabled";
+                                xlnx,clock-freq = <0x5f5e100>;
+                                xlnx,pit-readable;
+                                xlnx,pit-prescaler = <0x0>;
+                                xlnx,pit-size = <0x20>;
+                                xlnx,pit-timer-id = <0x2>;
+                                compatible = "xlnx,iomodule-pit";
+                        };
+
+                        iomodule_pit3: timer3 {
+                                phandle = <0xd>;
+                                status = "disabled";
+                                xlnx,clock-freq = <0x5f5e100>;
+                                xlnx,pit-readable;
+                                xlnx,pit-prescaler = <0x0>;
+                                xlnx,pit-size = <0x20>;
+                                xlnx,pit-timer-id = <0x3>;
+                                compatible = "xlnx,iomodule-pit";
+                        };
+
+                        iomodule_gpi1: gpi1 {
+                                phandle = <0xe>;
+                                xlnx,gpio-interrupt-type = <0x1>;
+                                ngpios = <0x5>;
+                                xlnx,gpio-direction = "input";
+                                xlnx,gpio-port = <0x1>;
+                                #gpio-cells = <0x2>;
+                                gpio-controller;
+                                compatible = "xlnx,iomodule-gpio";
+                        };
+
+                        iomodule_gpo2: gpo2 {
+                                phandle = <0xf>;
+                                xlnx,gpio-init = <0x0>;
+                                ngpios = <0x3>;
+                                xlnx,gpio-direction = "output";
+                                xlnx,gpio-port = <0x2>;
+                                #gpio-cells = <0x2>;
+                                gpio-controller;
+                                compatible = "xlnx,iomodule-gpio";
+                        };
+
+                        iomodule_gpo3: gpo3 {
+                                phandle = <0x10>;
+                                xlnx,gpio-init = <0x0>;
+                                ngpios = <0x3>;
+                                xlnx,gpio-direction = "output";
+                                xlnx,gpio-port = <0x3>;
+                                #gpio-cells = <0x2>;
+                                gpio-controller;
+                                compatible = "xlnx,iomodule-gpio";
+                        };
+                };
+        };
+};
