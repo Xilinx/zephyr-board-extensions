@@ -65,7 +65,6 @@ levels:
       - kernel.memory_protection
       - kernel.threads.apis
       - drivers.eeprom.api
-      - drivers.eeprom.api.build
       - sample.drivers.dma
       - sample.drivers.dma.scatter_gather
       - sample.drivers.mbox
@@ -100,3 +99,4 @@ levels:
       - drivers.disk
       - sample.drivers.watchdog.xilinx_wwdt
       - drivers.watchdog.xilinx_wwdt
+      - drivers.eeprom.api.build

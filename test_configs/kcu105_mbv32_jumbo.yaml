@@ -46,7 +46,6 @@ levels:
       - kernel.timer.timepoints
       - kernel.timer.timer
       - drivers.eeprom.api
-      - drivers.eeprom.api.build
       - drivers.flash.common.default
       - drivers.gpio.2pin
   - name: sanity_and_system
@@ -66,3 +65,4 @@ levels:
       Build-only tests for kcu105_mbv32_jumbo - compilation verification
     adds:
       - sample.drivers.watchdog.xlnx
+      - drivers.eeprom.api.build

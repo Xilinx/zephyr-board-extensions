@@ -46,7 +46,6 @@ levels:
       - sample.net.dhcpv4_client
       - sample.net.sockets.packet
       - drivers.eeprom.api
-      - drivers.eeprom.api.build
       - sample.drivers.dma
       - sample.drivers.dma.scatter_gather
       - drivers.dma.scatter_gather
@@ -64,3 +63,8 @@ levels:
     adds:
       - benchmark.kernel.core
       - benchmark.kernel.latency
+  - name: build_only
+    description: >
+      Build-only tests for versalnet_apu_se9 - compilation verification
+    adds:
+      - drivers.eeprom.api.build
