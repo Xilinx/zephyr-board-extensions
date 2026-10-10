@@ -37,7 +37,6 @@ levels:
       - kernel.timer.timepoints
       - kernel.timer.timer
       - drivers.eeprom.api
-      - drivers.eeprom.api.build
   - name: sanity_and_system
     description: >
       Combined sanity and system level tests - runs both basic and comprehensive tests
@@ -50,3 +49,8 @@ levels:
     adds:
       - benchmark.kernel.core
       - benchmark.kernel.latency
+  - name: build_only
+    description: >
+      Build-only tests for scu200_mbv32_ced - compilation verification
+    adds:
+      - drivers.eeprom.api.build
