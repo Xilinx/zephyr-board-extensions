@@ -25,7 +25,7 @@
 
                 storage_partition: partition@0 {
                         label = "storage";
-                        reg = <0x00000000 0x20000>;
+                        reg = <0x00000000 0x2000000>;
                 };
         };
 };
