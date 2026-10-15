@@ -189,6 +189,63 @@
                         clocks = <&adma_ref_clk>, <&adma_ref_clk>;
                 };
 
+                gpio: gpio@ff0a0000 {
+                        compatible = "xlnx,ps-gpio";
+                        status = "okay";
+                        interrupts = <0x0 0x10 0x4 0xa0>;
+                        reg = <0x0 0xff0a0000 0x0 0x1000>;
+                        #address-cells = <0x1>;
+                        #size-cells = <0x0>;
+
+                        gpio_bank0: gpio_bank@0 {
+                                compatible = "xlnx,ps-gpio-bank";
+                                reg = <0x0>;
+                                #gpio-cells = <0x2>;
+                                gpio-controller;
+                                ngpios = <0x1a>;
+                        };
+
+                        gpio_bank1: gpio_bank@1 {
+                                compatible = "xlnx,ps-gpio-bank";
+                                reg = <0x1>;
+                                #gpio-cells = <0x2>;
+                                gpio-controller;
+                                ngpios = <0x1a>;
+                        };
+
+                        gpio_bank2: gpio_bank@2 {
+                                compatible = "xlnx,ps-gpio-bank";
+                                reg = <0x2>;
+                                #gpio-cells = <0x2>;
+                                gpio-controller;
+                                ngpios = <0x1a>;
+                        };
+
+                        gpio_bank3: gpio_bank@3 {
+                                compatible = "xlnx,ps-gpio-bank";
+                                reg = <0x3>;
+                                #gpio-cells = <0x2>;
+                                gpio-controller;
+                                ngpios = <0x20>;
+                        };
+
+                        gpio_bank4: gpio_bank@4 {
+                                compatible = "xlnx,ps-gpio-bank";
+                                reg = <0x4>;
+                                #gpio-cells = <0x2>;
+                                gpio-controller;
+                                ngpios = <0x20>;
+                        };
+
+                        gpio_bank5: gpio_bank@5 {
+                                compatible = "xlnx,ps-gpio-bank";
+                                reg = <0x5>;
+                                #gpio-cells = <0x2>;
+                                gpio-controller;
+                                ngpios = <0x20>;
+                        };
+                };
+
                 i2c1: i2c@ff030000 {
                         compatible = "cdns,i2c";
                         status = "okay";
