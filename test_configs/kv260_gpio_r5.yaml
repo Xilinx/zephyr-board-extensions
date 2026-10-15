@@ -14,6 +14,10 @@
 # - GPIO: General Purpose Input/Output driver
 #   Tests: drivers.gpio.kv260_r5, drivers.gpio.2pin
 #
+# - SPI (ZynqMP GQSPI): Serial Peripheral Interface driver
+#   Tests: drivers.flash.common.default
+#   Samples: sample.drivers.spi.flash
+#
 # - RTC: Real-Time Clock
 #   Tests: drivers.rtc.rtc_api.rtc_counter, sample.drivers.rtc
 #
@@ -49,6 +53,8 @@ levels:
       - drivers.gpio.kv260_r5
       - drivers.rtc.rtc_api.rtc_counter
       - sample.drivers.rtc
+      - drivers.flash.common.default
+      - sample.drivers.spi.flash
   - name: sanity_and_system
     description: >
       Combined sanity and system level tests - runs both basic and comprehensive tests
