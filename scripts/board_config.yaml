@@ -145,6 +145,7 @@ boards:
   # ---------- Zynq UltraScale+ RPU boards ----------
   kv260_gpio_r5:
     processor: "psu_cortexr5_0"
+    board_overlay: "kv260.dts"
 
   zcu102_rpu_ced:
     processor: "psu_cortexr5_0"
