@@ -179,6 +179,7 @@
                 #size-cells = <0x2>;
                 ranges;
                 interrupt-parent = <&gic>;
+                /* Proxy Interrupt Controller */
 
                 adma0: dma-controller@ebd00000 {
                         compatible = "xlnx,zynqmp-dma-1.0";

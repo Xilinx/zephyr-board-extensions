@@ -53,6 +53,7 @@
                 ranges;
                 interrupt-parent = <&gic>;
                 bootph-all;
+                /* Proxy Interrupt Controller */
 
                 can1: can@ff070000 {
                         compatible = "xlnx,canfd-2.0";
@@ -874,6 +875,18 @@
                                 reg = <0x0 0xff310000 0x0 0x10000 0x0 0xff3f0000 0x0 0x200>;
                                 reg-names = "ctrl", "msg";
                         };
+                };
+
+                CIPS_0_pspmc_0_psv_r5_0_atcm_lockstep: CIPS-0-pspmc-0-psv-r5-0-atcm-lockstep@ffe10000 {
+                        compatible = "xlnx,psv-r5-0-atcm-lockstep-1.0", "mmio-sram";
+                        status = "okay";
+                        reg = <0x0 0xffe10000 0x0 0x10000>;
+                };
+
+                CIPS_0_pspmc_0_psv_r5_0_btcm_lockstep: CIPS-0-pspmc-0-psv-r5-0-btcm-lockstep@ffe30000 {
+                        compatible = "xlnx,psv-r5-0-btcm-lockstep-1.0", "mmio-sram";
+                        status = "okay";
+                        reg = <0x0 0xffe30000 0x0 0x10000>;
                 };
 
                 gic: interrupt-controller@f9000000 {
