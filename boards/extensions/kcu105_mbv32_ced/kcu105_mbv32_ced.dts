@@ -75,7 +75,7 @@
 
         aliases {
                 serial0 = "/soc/serial@40600000";
-                spi0 = "/soc/axi_quad_spi@44a00000";
+                spi0 = "/soc/axi-quad-spi@44a00000";
                 i2c0 = "/soc/i2c@40800000";
                 eeprom-0 = "/soc/i2c@40800000/i2c-mux@75/i2c@3/eeprom@54";
                 i2c-channel-0 = "/soc/i2c@40800000/i2c-mux@75/i2c@1";
@@ -189,7 +189,7 @@
                         };
                 };
 
-                axi_quad_spi_0: axi_quad_spi@44a00000 {
+                axi_quad_spi_0: axi-quad-spi@44a00000 {
                         #size-cells = <0x0>;
                         #address-cells = <0x1>;
                         xlnx,num-transfer-bits = <0x8>;

@@ -13,6 +13,7 @@
         #address-cells = <0x2>;
         #size-cells = <0x2>;
         interrupt-parent = <&gic>;
+        /* SCMI shared memory carve-out, shared with TF-A and Linux */
         board = "vek385";
         vivado-version = "2026.2.0";
         device_id = "xc2ve3858";
@@ -116,6 +117,8 @@
                 #size-cells = <0x2>;
                 ranges;
                 interrupt-parent = <&gic>;
+                // check imux entries
+                /* Proxy Interrupt Controller */
 
                 mmi_gpu_slcr@ed720000 {
                         reg = <0x0 0xed720000 0x0 0x20000>;
@@ -221,6 +224,7 @@
                         interrupts = <0x0 0x60 0x4 0xa0>;
                         clocks = <&can3_ref_clock>;
                 };
+                /* can4 and can5 are for small variants of versal_2ve_2vm devices */
 
                 gem0: ethernet@f1a60000 {
                         compatible = "xlnx,gem-controller";
@@ -1509,6 +1513,7 @@
         reserved-memory {
                 #address-cells = <0x2>;
                 #size-cells = <0x2>;
+                ranges;
 
                 scmi_buffer: memory@20000000 {
                         no-map;

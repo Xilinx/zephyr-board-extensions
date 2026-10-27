@@ -12,6 +12,7 @@
         model = "AMD Versal Gen 2";
         #address-cells = <0x2>;
         #size-cells = <0x2>;
+        /* SCMI shared memory carve-out, shared with TF-A and Linux */
         board = "vek385";
         vivado-version = "2026.1";
         device_id = "xc2ve3858";

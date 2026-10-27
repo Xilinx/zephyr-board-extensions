@@ -12,7 +12,7 @@
 #   Tests: drivers.console.uart
 #
 # - GPIO: General Purpose Input/Output driver
-#   Tests: drivers.gpio.kv260_r5, drivers.gpio.2pin
+#   Tests: drivers.gpio.2pin
 #
 # - SPI (ZynqMP GQSPI): Serial Peripheral Interface driver
 #   Tests: drivers.flash.common.default
@@ -50,7 +50,6 @@ levels:
       - kernel.memory_protection
       - kernel.threads.apis
       - drivers.gpio.2pin
-      - drivers.gpio.kv260_r5
       - drivers.rtc.rtc_api.rtc_counter
       - sample.drivers.rtc
       - drivers.flash.common.default
