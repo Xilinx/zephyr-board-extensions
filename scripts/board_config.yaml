@@ -91,6 +91,7 @@ boards:
   vek385_rpu_jumbo:
     processor: "cortexr52_0"
     board_overlay: "vek385.dts"
+    chosen_serial_alias: "serial1"
 
   # ---------- VersalNet APU (psx_cortexa78) boards ----------
   versalnet_apu_se9:
